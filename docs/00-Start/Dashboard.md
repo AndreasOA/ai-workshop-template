@@ -29,3 +29,4 @@ Willkommen im zentralen Obsidian-Vault für unser Praxis-Projekt **AskBoard** (L
 ## 4. Knowledge Base
 - [[06-Knowledge-Base/Fachliche-Doku|Fachliche Dokumentation]]
 - [[06-Knowledge-Base/Technische-Doku|Technische Dokumentation]]
+
