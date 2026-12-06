@@ -30,7 +30,7 @@ Nimm, was du kennst: VS Code, Cursor, JetBrains oder nur ein Terminal. Öffne de
 Installiere deinen Agenten nach seiner offiziellen Anleitung und melde dich an; ein Abo für etwa 20 $ im Monat reicht. Prüfen: z. B. `claude --version`.
 Lies `AGENTS.md` einmal ganz. Für Claude Code enthält `CLAUDE.md` nur die Zeile `@AGENTS.md`; Gemini CLI liest `GEMINI.md` mit demselben Inhalt.
 Richte Vordix Security ein; es prüft Pakete vor der Installation. Öffne security.vordix.ai, kopier im oberen Bereich den Setup-Prompt und gib ihn deinem Agenten. Prüfen: „Prüfe das Paket `express` mit Vordix.“
-Installiere die Werkzeuge deines Stacks, z. B. Node.js LTS oder Python 3.12. Prüfen: `node -v` bzw. `python3 --version`.
+Node.js oder Python installierst du noch nicht: Den Stack entscheidest du in Kapitel 4, nach den Requirements.
 
 ## 8. Render-Account anlegen
 Melde dich auf render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo; für den Free Tier ist keine Kreditkarte nötig.
@@ -45,7 +45,6 @@ Committe den Ausgangsstand: `git status` prüfen (keine `.env`), dann `git add -
 gh auth status
 git --version
 claude --version          # oder dein Agent
-node -v                   # oder: python3 --version
 ```
 Alles grün? Dann bist du bereit für Kapitel 2, die Produktvision.
 
@@ -90,7 +89,7 @@ Alles, was im Workshop vorkommt, falls du tiefer einsteigen willst.
 **Skills und Task-Format**
 - skills.sh (Verzeichnis und Installer): https://skills.sh
 - Superpowers: https://github.com/obra/superpowers
-- Matt Pocock Skills (u. a. grill-me): https://github.com/mattpocock/skills
+- Matt Pocock Skills (u. a. grill-me, grill-with-docs, to-tickets): https://github.com/mattpocock/skills
 - agenttasks.dev (Task-Ordner mit `task.md` und `state.md`): https://agenttasks.dev
 - Model Context Protocol (MCP): https://modelcontextprotocol.io
 
