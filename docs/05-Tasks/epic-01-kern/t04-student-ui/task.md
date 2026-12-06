@@ -1,0 +1,35 @@
+---
+version: 2
+id: epic-01-kern/t04-student-ui
+title: "T04: Student-UI in Vite"
+status: scheduled
+priority: high
+owner: frontend
+depends_on:
+  - epic-01-kern/t01-setup-healthcheck
+  - epic-01-kern/t03-upvoting-sorting
+gates:
+  - build_green
+  - verified
+---
+# T04: Student-UI in Vite
+
+Bezug: [[03-Requirements/Requirements|Requirements]] (`FR-1`–`FR-5`, `NFR-1`, `NFR-4`) · [[02-Architektur/Architektur|Architektur]]
+
+## 1. Ist-Zustand
+Das Backend stellt alle Endpoints für Räume, Fragen, Upvotes und Sortierung bereit; das Vite-Frontend zeigt noch nur das Starter-Template.
+
+## 2. Zielzustand
+- **Startseite (`/`):** Formular „Raum erstellen“ (`Raum-Titel`, optional `Wunsch-Code`, Button `Raum erstellen`) inkl. einmaliger Anzeige von `join_code` & `moderator_pin` + Formular „Raum beitreten“ (`Join-Code`, Button `Beitreten`).
+- **Raum-Ansicht (`/room/{code}`):** Raum-Titel, Join-Code + Link kopieren, Formular „Frage einreichen“ (`Deine Frage`, `Dein Name (optional)`, Button `Frage absenden`), Sortierung (`Top` / `Neueste`), Fragenliste mit `data-testid="vote-count"` & `Upvote`-Button (persistente `voter_id` in `localStorage`), 5s Polling.
+- Mobile-First (390×844 ohne horizontales Scrollen) & accessible Labels (`getByRole` / `getByLabel`).
+
+## 3. Verifikation
+- [ ] `cd frontend && npm run build` (inkl. `tsc`) erfolgreich (`build_green`).
+- [ ] Manueller Check gegen laufendes Backend: Raum → Frage → Upvote → Reload bestanden (`verified`).
+
+## 4. Ansatz
+1. Typisierten API-Client (`frontend/src/api.ts`) gemäß `Architektur.md` anlegen.
+2. Startseite und Raum-Ansicht mit semantischem HTML umsetzen.
+3. Responsive Styling & 5s Polling ergänzen.
+4. Build & Browser-Test prüfen, `state.md` aktualisieren, `status: done` setzen und committen.

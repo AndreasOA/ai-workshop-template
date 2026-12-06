@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: askboard-workshop
+    runtime: python
+    plan: free
+    buildCommand: |
+      cd frontend && npm ci && npm run build
+      cd ../backend && pip install -r requirements.txt
+    startCommand: |
+      cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    autoDeployTrigger: checksPass   # deploy main only after all GitHub checks are green
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: NODE_VERSION
+        value: "22.14.0"
+      - key: DATABASE_PATH
+        value: /tmp/askboard.db

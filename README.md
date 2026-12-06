@@ -1,0 +1,20 @@
+# AI-Workshop-Template: AskBoard
+
+Startpunkt für den Workshop „Software Development with AI“. Du baust an einem Tag **AskBoard**, ein Live-Q&A-Board, mit einem Coding-Agenten.
+
+## Loslegen
+```bash
+gh repo create mein-projekt --template AndreasOA/ai-workshop-template --private --clone
+cd mein-projekt
+```
+Dann folge [`PROJEKT-INTRO.md`](PROJEKT-INTRO.md) Schritt für Schritt, oder lass deinen Agenten dich durchführen.
+
+## Inhalt
+| Pfad | Zweck |
+| --- | --- |
+| `PROJEKT-INTRO.md` | Setup in acht Schritten |
+| `AGENTS.md` | Regeln für jeden Agenten (`CLAUDE.md` und `GEMINI.md` verweisen darauf) |
+| `docs/` | Obsidian-Vault: Vision, Architektur, Requirements, Epics und Tasks |
+| `.claude/`, `.codex/`, `.opencode/`, `.agents/`, `.github/agents/`, `.gemini/` | Rollen für Sub-Agents, je Werkzeug |
+| `.github/workflows/ci.yml` | Quality Gates; läuft erst, wenn es `backend/` gibt |
+| `render.yaml` | Hosting auf Render, Deploy nach grüner CI |

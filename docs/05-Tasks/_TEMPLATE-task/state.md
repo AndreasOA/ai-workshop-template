@@ -1,0 +1,24 @@
+---
+task: epic-XX-name/tXX-kurzname
+updated_at: ""
+last_session: ""
+---
+# State & Resume Point
+
+## Completed
+- (noch nichts erledigt)
+
+## Next Step
+- Lies `task.md` und beginne mit Schritt 1 des Ansatzes.
+
+## Gates
+- [ ] `packages_checked`
+- [ ] `tests_red`
+- [ ] `tests_green`
+- [ ] `verified`
+
+## Evidence (Outputs, Commits, Links)
+- (nach jedem Prüflauf hier konkrete Befehle + Ergebnis notieren)
+
+## Blockers / Open Questions
+- Keine

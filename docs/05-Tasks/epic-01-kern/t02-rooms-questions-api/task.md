@@ -1,0 +1,37 @@
+---
+version: 2
+id: epic-01-kern/t02-rooms-questions-api
+title: "T02: Räume & Fragen API (Backend)"
+status: scheduled
+priority: high
+owner: backend
+depends_on:
+  - epic-01-kern/t01-setup-healthcheck
+gates:
+  - tests_red
+  - tests_green
+  - verified
+---
+# T02: Räume & Fragen API (Backend)
+
+Bezug: [[03-Requirements/Requirements|Requirements]] (`FR-1`, `FR-2`, `FR-3`) · [[02-Architektur/Architektur|Architektur]]
+
+## 1. Ist-Zustand
+Nur `GET /api/health` existiert. Räume und Fragen können noch weder erstellt noch persistent in SQLite gespeichert werden.
+
+## 2. Zielzustand
+- SQLite-Datenbank (Pfad via `DATABASE_PATH`, Default `askboard.db`) mit Tabellen `rooms` und `questions`.
+- `POST /api/rooms`: Erstellt Raum, liefert `join_code`, `title` und einmalig `moderator_pin`; speichert nur den Hash des PINs.
+- `GET /api/rooms/{code}`: Gibt Raum-Metadaten (ohne PIN/Hash) oder `404`.
+- `POST /api/rooms/{code}/questions`: Validiert `text` (5–280 Zeichen, getrimmt; sonst `422`), Default `author = "Anonym"`.
+- `GET /api/rooms/{code}/questions`: Liefert alle Fragen des Raums.
+
+## 3. Verifikation
+- [ ] TDD: Fehlschlagende Tests in `backend/tests/test_askboard_api.py` für AC-1, AC-2, AC-3 und `404` geschrieben & rot laufen lassen (`tests_red`).
+- [ ] `cd backend && pytest -v` komplett grün (`tests_green`).
+- [ ] `cd backend && ruff check .` meldet 0 Fehler (`verified`).
+
+## 4. Ansatz
+1. Tests in `backend/tests/test_askboard_api.py` mit isolierter Temp-SQLite-DB schreiben und RED-Output in `state.md` notieren.
+2. `backend/app/db.py`, `schemas.py` und Endpunkte mit parametrisiertem SQL implementieren.
+3. `pytest` + `ruff` ausführen, `state.md` aktualisieren, `status: done` setzen und committen.
