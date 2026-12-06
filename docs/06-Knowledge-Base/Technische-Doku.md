@@ -13,7 +13,8 @@ status: template
 askboard/
 ├── AGENTS.md                   # Verbindliche Regeln für AI-Agents
 ├── render.yaml                 # Render Hosting Blueprint (IaC)
-├── .github/workflows/ci.yml    # CI Pipeline (Pytest + Build + Playwright E2E)
+├── .github/workflows/pr.yml    # PR: nur betroffene Tests, Gitleaks
+├── .github/workflows/main.yml  # main: volle Suite, Gitleaks, Trivy
 ├── docs/                       # Obsidian Vault (Vision, Architektur, Tasks, KB)
 ├── backend/                    # Python + FastAPI + SQLite + Pytest
 ├── frontend/                   # Vite + React + TypeScript

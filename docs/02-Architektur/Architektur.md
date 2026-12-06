@@ -20,7 +20,7 @@ flowchart LR
 - **Backend:** Python 3.12+, FastAPI, Uvicorn, Pydantic v2, SQLite (`DATABASE_PATH` konfigurierbar), `pytest`, `httpx`, `ruff`.
 - **Frontend:** Vite, React, TypeScript (strict). Im Dev-Modus proxyt Vite `/api` auf `http://localhost:8000`.
 - **E2E Tests:** Playwright (TypeScript, Chromium) gegen die real gebaute Anwendung.
-- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`).
+- **CI/CD:** GitHub Actions: `.github/workflows/pr.yml` prüft nur, was ein PR ändert; `.github/workflows/main.yml` läuft nach dem Merge mit voller Suite, Gitleaks und Trivy. Render deployt erst, wenn main grün ist.
 - **Hosting:** Render Single Web Service (`render.yaml`). FastAPI serviert in Production `frontend/dist` inkl. SPA-Fallback auf `index.html`.
 
 ## Datenmodell (SQLite)

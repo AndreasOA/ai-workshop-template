@@ -16,5 +16,7 @@ Dann folge [`PROJEKT-INTRO.md`](PROJEKT-INTRO.md) Schritt für Schritt, oder las
 | `AGENTS.md` | Regeln für jeden Agenten (`CLAUDE.md` und `GEMINI.md` verweisen darauf) |
 | `docs/` | Obsidian-Vault: Vision, Architektur, Requirements, Epics und Tasks |
 | `.claude/`, `.codex/`, `.opencode/`, `.agents/`, `.github/agents/`, `.gemini/` | Rollen für Sub-Agents, je Werkzeug |
-| `.github/workflows/ci.yml` | Quality Gates; läuft erst, wenn es `backend/` gibt |
+| `.github/workflows/pr.yml` | PR-Pipeline: nur betroffene Tests, Gitleaks, Trivy bei neuen Paketen |
+| `.github/workflows/main.yml` | Nach dem Merge: volle Suite, Gitleaks, Trivy; erst dann deployt Render |
+| `.github/dependabot.yml` | Hält die gepinnten Actions aktuell |
 | `render.yaml` | Hosting auf Render, Deploy nach grüner CI |
