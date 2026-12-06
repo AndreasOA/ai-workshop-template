@@ -13,7 +13,7 @@ Installiere `gh`: `brew install gh` (macOS), `winget install GitHub.cli` (Window
 Melde dich mit `gh auth login` an; das richtet auch `git push` ein. Prüfen: `gh auth status` und `git --version` (fehlt git: Windows `winget install Git.Git`).
 
 ## 3. Projekt-Repo auschecken
-Lege dein Repo aus dem Workshop-Template an: `gh repo create mein-projekt --template [ORG/TEMPLATE-REPO] --private --clone`.
+Lege dein Repo aus dem Workshop-Template an: `gh repo create mein-projekt --template AndreasOA/ai-workshop-template --private --clone`.
 Wechsle hinein mit `cd mein-projekt`. Ab jetzt startest du deinen Agenten immer in diesem Ordner.
 
 ## 4. Obsidian installieren
