@@ -4,8 +4,8 @@
 !.env.example
 
 # Obsidian: personal layout, not project content
-docs/.obsidian/workspace*.json
-docs/.obsidian/cache
+**/.obsidian/workspace*.json
+**/.obsidian/cache
 
 # Build and tools
 node_modules/

@@ -1,4 +1,4 @@
-# AGENTS.md — AskBoard Workshop Leitplanken
+# AGENTS.md — Leitplanken für dieses Projekt
 
 Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 
@@ -18,25 +18,34 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
   - Die Epic-Datei heißt wie der Epic-Ordner (`epic-01-kern.md`). Ein Epic ist erst fertig, wenn alle Tasks darin fertig sind.
   - Verweise sind Wikilinks, auch im Frontmatter: `epic: "[[epic-01-kern]]"`, `depends_on: ["[[t01-setup-healthcheck]]"]`. Im Text verlinkst du Requirements und Architektur, z. B. `[[Requirements]]`. Jeder Link ist eine Linie im Graph.
   - Neuer Task: Ordner `_TEMPLATE-task/` kopieren und Ordner und Dateien auf die Task-ID umbenennen.
-- Lies vor jedem Task zuerst `docs/02-Architektur/Architektur.md`, `docs/03-Requirements/Requirements.md` sowie Task-Datei **und** State-Datei des jeweiligen Task-Ordners.
+- Ein ausgefülltes Beispiel (AskBoard) liegt unter `beispiel-askboard/docs/`. Nutze es als Vorbild für Form und Tiefe, nicht als Inhalt.
+- Lies vor jedem Task zuerst `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, `docs/03-Requirements/Requirements.md` sowie Task-Datei **und** State-Datei des jeweiligen Task-Ordners.
 
-## Tech Stack (verbindlich)
-- **Backend:** Python 3.12+, FastAPI, SQLite, Pydantic v2, `pytest`, `ruff`.
-- **Frontend:** Vite, React, TypeScript (strict), semantisches HTML (accessible labels & roles für Playwright).
-- **E2E Tests:** Playwright (TypeScript, Chromium).
-- **Hosting:** Render Single Web Service (`render.yaml`) — in Production liefert FastAPI das gebaute `frontend/dist` aus.
+## Leitplanken für die Produktidee
+- Das Produkt braucht ein **web-basiertes Frontend und ein Backend** (eine API mit Daten).
+- **Kein Login-System** und kein Auth-Anbieter. Ein **PIN** für einen Admin-Bereich ist erlaubt.
+- Keine bezahlten Fremd-APIs, keine Zahlungen.
+- Es läuft auf dem **Render Free Tier**.
+
+## Tech Stack
+- Die Person wählt den Stack in Kapitel 4. Er steht verbindlich in `docs/02-Architektur/ADR-001-Stack.md`. Ohne ausgefüllten ADR legst du keinen Code an.
+- **Frontend:** web-basiert, baut zu HTML, CSS und JS. Semantisches HTML (Labels und Rollen für Playwright).
+- **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere per `Dockerfile`.
+- **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`.
+- **Hosting:** ein einziger Render Web Service (`render.yaml`). Das Backend liefert das gebaute Frontend selbst aus.
+- **Repo-Aufbau:** `backend/`, `frontend/`, `e2e/`. Die Workflows unter `.github/workflows/` sind als Beispiel für Python und Node geschrieben. Passe Pfade und Befehle beim ersten Deploy-Task an den Stack an, damit kein Test-Job still übersprungen wird.
 
 ## Dependency & Supply-Chain Security (`https://security.vordix.ai/`)
-- Prüfe **vor jedem** `pip install` oder `npm install` alle neuen Pakete über Vordix Security (MCP `check_packages` auf `https://security.vordix.ai/mcp` oder per `curl`).
+- Prüfe **vor jedem** Install (`npm`, `pip`, `go get`, `cargo add`, …) alle neuen Pakete über Vordix Security (MCP `check_packages` auf `https://security.vordix.ai/mcp` oder per `curl`).
 - Installiere **niemals** Pakete mit Verdict `do_not_install` (Malware) oder `does_not_exist` (Slopsquatting).
-- Prüfe **nach** dem Installieren bzw. vor dem Release das Lockfile (`package-lock.json` / `requirements.txt`) via:
+- Prüfe **nach** dem Installieren bzw. vor dem Release das Lockfile des Stacks (z. B. `package-lock.json`, `requirements.txt`, `go.sum`) via:
   ```bash
   curl -sS --data-binary @frontend/package-lock.json 'https://security.vordix.ai/v1/check/file?filename=package-lock.json'
   ```
 
 ## Arbeitsregeln
-1. **Kein Scope Creep:** Halte dich strikt an die Task-Datei und die Non-Goals in `docs/01-Vision/Produktvision.md`. Kein Login/OAuth, kein WebSocket-Overkill.
-2. **Test-First (TDD):** Schreibe für neue Backend-Endpunkte und Business-Regeln zuerst fehlschlagende `pytest`-Tests (RED), dann die minimale Implementierung (GREEN).
+1. **Kein Scope Creep:** Halte dich strikt an die Task-Datei und die Non-Goals in `docs/01-Vision/Produktvision.md`. Kein Login/OAuth, keine Extras, nach denen niemand gefragt hat.
+2. **Test-First (TDD):** Schreibe für neue Backend-Endpunkte und Business-Regeln zuerst fehlschlagende Unit-Tests (RED), dann die minimale Implementierung (GREEN).
 3. **Verifikation & Handover (State-Datei):** Ein Task ist erst `done`, wenn alle Gates in der Task-Datei grün sind. Trage den echten Test-Output und Commit-Hash in die State-Datei ein, bevor du `status: done` in der Task-Datei setzt.
 4. **Playwright-Qualität:** Nutze `getByRole`, `getByLabel`, `getByTestId`. Niemals `waitForTimeout(...)`. Jeder E2E-Test erstellt seinen eigenen isolierten Raum.
 5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden.
@@ -53,10 +62,10 @@ import { test, expect } from '@playwright/test';
 
 test.use({ video: { mode: 'on', size: { width: 1280, height: 720 } } });
 
-test('Beweis: T05 Moderator blendet Frage aus', async ({ page }) => {
+test('Beweis: T03 Eintrag erscheint in der Liste', async ({ page }) => {
   await page.goto('/');
   // Ablauf des Features, mit echten Prüfungen
-  await expect(page.getByRole('heading', { name: 'AskBoard' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.screenshot({ path: 'proof/desktop.png', fullPage: true });
@@ -69,8 +78,9 @@ test('Beweis: T05 Moderator blendet Frage aus', async ({ page }) => {
 ```
 
 ## Lokale Befehle
-- Backend starten: `cd backend && uvicorn app.main:app --reload --port 8000`
-- Backend testen: `cd backend && pytest -v`
-- Frontend starten: `cd frontend && npm run dev`
-- Frontend bauen & prüfen: `cd frontend && npm run build`
+Trag die Befehle ein, sobald der Stack in `ADR-001-Stack.md` steht. Halte sie aktuell.
+- Backend starten: `…`
+- Backend testen: `…`
+- Frontend starten: `…`
+- Frontend bauen & prüfen: `…`
 - E2E testen: `cd e2e && npx playwright test`

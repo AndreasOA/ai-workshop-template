@@ -1,0 +1,66 @@
+{
+  "collapse-filter": true,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "file:-state",
+      "color": {
+        "a": 1,
+        "rgb": 12170406
+      }
+    },
+    {
+      "query": "file:epic-",
+      "color": {
+        "a": 1,
+        "rgb": 1184796
+      }
+    },
+    {
+      "query": "path:05-Tasks",
+      "color": {
+        "a": 1,
+        "rgb": 3428817
+      }
+    },
+    {
+      "query": "path:03-Requirements",
+      "color": {
+        "a": 1,
+        "rgb": 15030074
+      }
+    },
+    {
+      "query": "path:02-Architektur",
+      "color": {
+        "a": 1,
+        "rgb": 3050327
+      }
+    },
+    {
+      "query": "path:01-Vision",
+      "color": {
+        "a": 1,
+        "rgb": 9072593
+      }
+    },
+    {
+      "query": "path:06-Knowledge-Base",
+      "color": {
+        "a": 1,
+        "rgb": 9080734
+      }
+    }
+  ],
+  "collapse-display": true,
+  "showArrow": true,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1.2,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": true
+}

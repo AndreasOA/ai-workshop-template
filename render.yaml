@@ -1,6 +1,10 @@
+# Render Blueprint: ein Web Service für Frontend und Backend.
+# Beispiel für ein Python-Backend mit Node-Frontend. Passe runtime, buildCommand und
+# startCommand an den Stack aus docs/02-Architektur/ADR-001-Stack.md an.
+# Native runtimes: node, python, ruby, go, rust, elixir; sonst docker (mit Dockerfile).
 services:
   - type: web
-    name: askboard-workshop
+    name: mein-projekt            # dein Projektname, wird Teil der URL
     runtime: python
     plan: free
     buildCommand: |
@@ -10,10 +14,3 @@ services:
       cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     autoDeployTrigger: checksPass   # deploy main only after all GitHub checks are green
     healthCheckPath: /api/health
-    envVars:
-      - key: PYTHON_VERSION
-        value: "3.12.3"
-      - key: NODE_VERSION
-        value: "22.14.0"
-      - key: DATABASE_PATH
-        value: /tmp/askboard.db

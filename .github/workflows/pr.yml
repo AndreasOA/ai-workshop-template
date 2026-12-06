@@ -1,6 +1,6 @@
 # PR pipeline: fast feedback for AI-written changes.
 # Runs only the parts a PR touches. A change to a shared part (dependencies, test setup, CI) runs everything.
-# Adapt the paths and commands to the stack in docs/02-Architektur/ADR-001.md.
+# Adapt the paths and commands to the stack in docs/02-Architektur/ADR-001-Stack.md.
 name: PR Checks
 
 on:

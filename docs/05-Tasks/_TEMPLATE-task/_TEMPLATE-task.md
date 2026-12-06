@@ -6,7 +6,7 @@ epic: "[[epic-XX-name]]"
 status: scheduled
 priority: normal
 owner: team
-depends_on: []          # z. B. ["[[t01-setup-healthcheck]]"]
+depends_on: []          # z. B. ["[[t01-grundgeruest]]"]
 gates:
   - packages_checked
   - tests_red
@@ -15,7 +15,7 @@ gates:
 ---
 # TXX: Kurzer, klarer Titel
 
-> Format angelehnt an [agenttasks.dev](https://agenttasks.dev/): ein Ordner pro Task. Task-Datei und State-Datei heißen wie der Ordner (`t05-moderator-filter.md`, `t05-moderator-filter-state.md`), damit der Obsidian-Graph lesbare Namen zeigt. `epic` und `depends_on` sind Wikilinks, also Linien im Graph.
+> Format angelehnt an [agenttasks.dev](https://agenttasks.dev/): ein Ordner pro Task. Task-Datei und State-Datei heißen wie der Ordner (z. B. `t02-eintraege-api.md`, `t02-eintraege-api-state.md`), damit der Obsidian-Graph lesbare Namen zeigt. `epic` und `depends_on` sind Wikilinks, also Linien im Graph.
 
 ## 1. Ist-Zustand
 Was ist heute wahr? (Beleg: fehlende Datei, fehlgeschlagener Test, aktuelles Verhalten.)

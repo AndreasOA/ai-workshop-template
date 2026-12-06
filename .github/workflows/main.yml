@@ -1,6 +1,6 @@
 # Main pipeline: runs on every push to main. Render deploys only when all of these checks are green
 # (render.yaml: autoDeployTrigger: checksPass). Full suite plus the security scans.
-# Adapt the paths and commands to the stack in docs/02-Architektur/ADR-001.md.
+# Adapt the paths and commands to the stack in docs/02-Architektur/ADR-001-Stack.md.
 name: Main Pipeline
 
 on:
