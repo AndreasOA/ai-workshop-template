@@ -7,16 +7,18 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 
 ## Arbeitsweise mit Sub-Agents
 - Rollen-Dateien liegen je Agent bereit: `.claude/agents/`, `.codex/agents/`, `.opencode/agents/`, `.agents/agents/` (Antigravity), `.github/agents/` (Copilot), `.gemini/agents/` (Gemini CLI, nur `implementer` und `reviewer`).
-- **Session + Sub-Agents:** Arbeitest du als normale Haupt-Session, gib jeden Task an den Sub-Agenten `implementer` und lass ihn danach vom Sub-Agenten `reviewer` prüfen. Lies selbst nur deren Zusammenfassung und die `state.md`.
+- **Session + Sub-Agents:** Arbeitest du als normale Haupt-Session, gib jeden Task an den Sub-Agenten `implementer` und lass ihn danach vom Sub-Agenten `reviewer` prüfen. Lies selbst nur deren Zusammenfassung und die State-Datei.
 - **Drei Ebenen:** Läufst du als `hauptsession`, gib Epics an `manager`. Der manager verteilt an `implementer` und `reviewer`.
 
 ## Projekt & Single Source of Truth
 - Produktvision, Architektur, Requirements, Epics, Tasks und Knowledge Base liegen im Obsidian-Vault unter `docs/`.
-- **Task-Format (`agenttasks.dev`-Stil):** Jeder Task ist ein eigener Ordner unter `docs/05-Tasks/<epic>/<task-id>/` (Beispiel: `docs/05-Tasks/epic-01-kern/t01-setup-healthcheck/`). Der Epic-Ordner hat eine eigene `task.md`; er ist erst fertig, wenn alle Tasks darin fertig sind.
-  Jeder Task-Ordner enthält:
-  - `task.md` (YAML-Frontmatter mit `status`, `depends_on`, `gates` + die 4 Pflichtteile: Ist-Zustand, Zielzustand, Verifikation, Ansatz)
-  - `state.md` (aktueller Fortschritt, Gates, Beweis-Outputs und Resume-Point für die nächste Session)
-- Lies vor jedem Task zuerst `docs/02-Architektur/Architektur.md`, `docs/03-Requirements/Requirements.md` sowie `task.md` **und** `state.md` des jeweiligen Task-Ordners.
+- **Task-Format (angelehnt an `agenttasks.dev`):** Jeder Task ist ein eigener Ordner unter `docs/05-Tasks/<epic>/<task-id>/`. Die Dateien heißen wie ihr Ordner, damit der Obsidian-Graph lesbare Namen zeigt:
+  - **Task-Datei** `<task-id>.md`, z. B. `t01-setup-healthcheck.md`: YAML-Frontmatter mit `status`, `epic`, `depends_on`, `gates` und die 4 Pflichtteile (Ist-Zustand, Zielzustand, Verifikation, Ansatz).
+  - **State-Datei** `<task-id>-state.md`: aktueller Fortschritt, Gates, Beweis-Outputs und Resume-Point für die nächste Session.
+  - Die Epic-Datei heißt wie der Epic-Ordner (`epic-01-kern.md`). Ein Epic ist erst fertig, wenn alle Tasks darin fertig sind.
+  - Verweise sind Wikilinks, auch im Frontmatter: `epic: "[[epic-01-kern]]"`, `depends_on: ["[[t01-setup-healthcheck]]"]`. Im Text verlinkst du Requirements und Architektur, z. B. `[[Requirements]]`. Jeder Link ist eine Linie im Graph.
+  - Neuer Task: Ordner `_TEMPLATE-task/` kopieren und Ordner und Dateien auf die Task-ID umbenennen.
+- Lies vor jedem Task zuerst `docs/02-Architektur/Architektur.md`, `docs/03-Requirements/Requirements.md` sowie Task-Datei **und** State-Datei des jeweiligen Task-Ordners.
 
 ## Tech Stack (verbindlich)
 - **Backend:** Python 3.12+, FastAPI, SQLite, Pydantic v2, `pytest`, `ruff`.
@@ -33,9 +35,9 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
   ```
 
 ## Arbeitsregeln
-1. **Kein Scope Creep:** Halte dich strikt an `task.md` und die Non-Goals in `docs/01-Vision/Produktvision.md`. Kein Login/OAuth, kein WebSocket-Overkill.
+1. **Kein Scope Creep:** Halte dich strikt an die Task-Datei und die Non-Goals in `docs/01-Vision/Produktvision.md`. Kein Login/OAuth, kein WebSocket-Overkill.
 2. **Test-First (TDD):** Schreibe für neue Backend-Endpunkte und Business-Regeln zuerst fehlschlagende `pytest`-Tests (RED), dann die minimale Implementierung (GREEN).
-3. **Verifikation & Handover (`state.md`):** Ein Task ist erst `done`, wenn alle Gates in `task.md` grün sind. Trage den echten Test-Output und Commit-Hash in `state.md` ein, bevor du `status: done` in `task.md` setzt.
+3. **Verifikation & Handover (State-Datei):** Ein Task ist erst `done`, wenn alle Gates in der Task-Datei grün sind. Trage den echten Test-Output und Commit-Hash in die State-Datei ein, bevor du `status: done` in der Task-Datei setzt.
 4. **Playwright-Qualität:** Nutze `getByRole`, `getByLabel`, `getByTestId`. Niemals `waitForTimeout(...)`. Jeder E2E-Test erstellt seinen eigenen isolierten Raum.
 5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden.
 6. **Doku synchron halten:** Aktualisiere nach Änderungen `docs/06-Knowledge-Base/Technische-Doku.md` bzw. `Fachliche-Doku.md`.

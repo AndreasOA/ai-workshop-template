@@ -1,5 +1,5 @@
 ---
-task: epic-02-moderation-live/t05-moderator-filter
+task: "[[t05-moderator-filter]]"
 updated_at: ""
 last_session: ""
 ---

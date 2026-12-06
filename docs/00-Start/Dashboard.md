@@ -13,18 +13,18 @@ Willkommen im zentralen Obsidian-Vault für unser Praxis-Projekt **AskBoard** (L
 - [[03-Requirements/Requirements|Requirements & Acceptance Criteria]]
 
 ## 2. Planung & Epics
-- [[05-Tasks/epic-01-kern/task|Epic 1: Core MVP]]
-- [[05-Tasks/epic-02-moderation-live/task|Epic 2: Moderator, E2E & Live-Deploy]]
+- [[epic-01-kern|Epic 1: Core MVP]]
+- [[epic-02-moderation-live|Epic 2: Moderator, E2E & Live-Deploy]]
 
-## 3. Tasks (`agenttasks.dev`-Format: `task.md` + `state.md`)
+## 3. Tasks (angelehnt an `agenttasks.dev`: Task-Datei und State-Datei je Ordner)
 | Task-ID | Titel | Manifest | State / Resume | Status |
 | --- | --- | --- | --- | --- |
-| `epic-01-kern/t01` | Projekt-Setup & Healthcheck | [[05-Tasks/epic-01-kern/t01-setup-healthcheck/task\|task.md]] | [[05-Tasks/epic-01-kern/t01-setup-healthcheck/state\|state.md]] | `scheduled` |
-| `epic-01-kern/t02` | Räume & Fragen API | [[05-Tasks/epic-01-kern/t02-rooms-questions-api/task\|task.md]] | [[05-Tasks/epic-01-kern/t02-rooms-questions-api/state\|state.md]] | `scheduled` |
-| `epic-01-kern/t03` | Upvoting & Sortierung | [[05-Tasks/epic-01-kern/t03-upvoting-sorting/task\|task.md]] | [[05-Tasks/epic-01-kern/t03-upvoting-sorting/state\|state.md]] | `scheduled` |
-| `epic-01-kern/t04` | Student-UI in Vite | [[05-Tasks/epic-01-kern/t04-student-ui/task\|task.md]] | [[05-Tasks/epic-01-kern/t04-student-ui/state\|state.md]] | `scheduled` |
-| `epic-02-moderation-live/t05` | Moderator-Modus & Filter | [[05-Tasks/epic-02-moderation-live/t05-moderator-filter/task\|task.md]] | [[05-Tasks/epic-02-moderation-live/t05-moderator-filter/state\|state.md]] | `scheduled` |
-| `epic-02-moderation-live/t06` | Playwright E2E, CI & Render | [[05-Tasks/epic-02-moderation-live/t06-e2e-ci-render/task\|task.md]] | [[05-Tasks/epic-02-moderation-live/t06-e2e-ci-render/state\|state.md]] | `scheduled` |
+| `t01` | Projekt-Setup & Healthcheck | [[t01-setup-healthcheck\|Task]] | [[t01-setup-healthcheck-state\|State]] | `scheduled` |
+| `t02` | Räume & Fragen API | [[t02-rooms-questions-api\|Task]] | [[t02-rooms-questions-api-state\|State]] | `scheduled` |
+| `t03` | Upvoting & Sortierung | [[t03-upvoting-sorting\|Task]] | [[t03-upvoting-sorting-state\|State]] | `scheduled` |
+| `t04` | Student-UI in Vite | [[t04-student-ui\|Task]] | [[t04-student-ui-state\|State]] | `scheduled` |
+| `t05` | Moderator-Modus & Filter | [[t05-moderator-filter\|Task]] | [[t05-moderator-filter-state\|State]] | `scheduled` |
+| `t06` | Playwright E2E, CI & Render | [[t06-e2e-ci-render\|Task]] | [[t06-e2e-ci-render-state\|State]] | `scheduled` |
 
 ## 4. Knowledge Base
 - [[06-Knowledge-Base/Fachliche-Doku|Fachliche Dokumentation]]

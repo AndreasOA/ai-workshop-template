@@ -1,5 +1,5 @@
 ---
-task: epic-01-kern/t04-student-ui
+task: "[[t04-student-ui]]"
 updated_at: ""
 last_session: ""
 ---

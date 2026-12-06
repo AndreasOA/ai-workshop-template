@@ -1,12 +1,13 @@
 ---
 version: 2
-id: epic-01-kern/t02-rooms-questions-api
+id: t02-rooms-questions-api
 title: "T02: Räume & Fragen API (Backend)"
+epic: "[[epic-01-kern]]"
 status: scheduled
 priority: high
 owner: backend
 depends_on:
-  - epic-01-kern/t01-setup-healthcheck
+  - "[[t01-setup-healthcheck]]"
 gates:
   - tests_red
   - tests_green
@@ -32,6 +33,6 @@ Nur `GET /api/health` existiert. Räume und Fragen können noch weder erstellt n
 - [ ] `cd backend && ruff check .` meldet 0 Fehler (`verified`).
 
 ## 4. Ansatz
-1. Tests in `backend/tests/test_askboard_api.py` mit isolierter Temp-SQLite-DB schreiben und RED-Output in `state.md` notieren.
+1. Tests in `backend/tests/test_askboard_api.py` mit isolierter Temp-SQLite-DB schreiben und RED-Output in `t02-rooms-questions-api-state.md` notieren.
 2. `backend/app/db.py`, `schemas.py` und Endpunkte mit parametrisiertem SQL implementieren.
-3. `pytest` + `ruff` ausführen, `state.md` aktualisieren, `status: done` setzen und committen.
+3. `pytest` + `ruff` ausführen, `t02-rooms-questions-api-state.md` aktualisieren, `status: done` setzen und committen.

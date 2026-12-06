@@ -1,5 +1,5 @@
 ---
-task: epic-01-kern/t03-upvoting-sorting
+task: "[[t03-upvoting-sorting]]"
 updated_at: ""
 last_session: ""
 ---

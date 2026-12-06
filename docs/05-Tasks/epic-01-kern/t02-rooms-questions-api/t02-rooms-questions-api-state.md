@@ -1,5 +1,5 @@
 ---
-task: epic-01-kern/t02-rooms-questions-api
+task: "[[t02-rooms-questions-api]]"
 updated_at: ""
 last_session: ""
 ---

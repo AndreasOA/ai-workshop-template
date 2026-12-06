@@ -1,12 +1,13 @@
 ---
 version: 2
-id: epic-02-moderation-live/t06-e2e-ci-render
+id: t06-e2e-ci-render
 title: "T06: Playwright E2E, GitHub Actions CI & Render Deploy"
+epic: "[[epic-02-moderation-live]]"
 status: scheduled
 priority: high
 owner: qa-devops
 depends_on:
-  - epic-02-moderation-live/t05-moderator-filter
+  - "[[t05-moderator-filter]]"
 gates:
   - packages_checked
   - e2e_green
@@ -36,4 +37,4 @@ Backend-Tests und Frontend-Build laufen lokal, aber es gibt noch keine End-to-En
 1. `@playwright/test` über `security.vordix.ai` prüfen und in `e2e/` installieren.
 2. `playwright.config.ts` (`webServer` startet FastAPI mit Temp-DB) & Multi-Context-Tests in `askboard.spec.ts` schreiben.
 3. `pr.yml`, `main.yml` und `render.yaml` an den Stack anpassen, Lockfiles auditieren, pushen.
-4. Render Blueprint verbinden, Deploy & `/api/health` prüfen, `state.md` aktualisieren, `status: done` setzen.
+4. Render Blueprint verbinden, Deploy & `/api/health` prüfen, `t06-e2e-ci-render-state.md` aktualisieren, `status: done` setzen.

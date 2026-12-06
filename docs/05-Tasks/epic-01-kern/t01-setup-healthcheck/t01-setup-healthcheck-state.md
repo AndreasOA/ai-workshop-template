@@ -1,5 +1,5 @@
 ---
-task: epic-01-kern/t01-setup-healthcheck
+task: "[[t01-setup-healthcheck]]"
 updated_at: ""
 last_session: ""
 ---

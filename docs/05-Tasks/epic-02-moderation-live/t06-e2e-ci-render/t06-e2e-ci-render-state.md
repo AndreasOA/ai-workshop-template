@@ -1,5 +1,5 @@
 ---
-task: epic-02-moderation-live/t06-e2e-ci-render
+task: "[[t06-e2e-ci-render]]"
 updated_at: ""
 last_session: ""
 ---

@@ -1,12 +1,13 @@
 ---
 version: 2
-id: epic-01-kern/t03-upvoting-sorting
+id: t03-upvoting-sorting
 title: "T03: Upvoting & Sortierung"
+epic: "[[epic-01-kern]]"
 status: scheduled
 priority: high
 owner: backend
 depends_on:
-  - epic-01-kern/t02-rooms-questions-api
+  - "[[t02-rooms-questions-api]]"
 gates:
   - tests_red
   - tests_green
@@ -33,6 +34,6 @@ Fragen werden gespeichert und geliefert, unterstützen aber noch keine Upvotes u
 - [ ] `ruff check .` sauber (`verified`).
 
 ## 4. Ansatz
-1. Tests schreiben und RED-Output in `state.md` dokumentieren.
+1. Tests schreiben und RED-Output in `t03-upvoting-sorting-state.md` dokumentieren.
 2. Tabelle `question_votes`, Endpoint und `INSERT OR IGNORE`-Query implementieren (GREEN).
-3. Verifizieren, `state.md` aktualisieren, `status: done` setzen und committen.
+3. Verifizieren, `t03-upvoting-sorting-state.md` aktualisieren, `status: done` setzen und committen.

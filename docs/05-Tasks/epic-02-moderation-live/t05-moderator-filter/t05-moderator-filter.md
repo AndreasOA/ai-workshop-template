@@ -1,12 +1,13 @@
 ---
 version: 2
-id: epic-02-moderation-live/t05-moderator-filter
+id: t05-moderator-filter
 title: "T05: Moderator-Modus & Filter"
+epic: "[[epic-02-moderation-live]]"
 status: scheduled
 priority: high
 owner: fullstack
 depends_on:
-  - epic-01-kern/t04-student-ui
+  - "[[t04-student-ui]]"
 gates:
   - tests_red
   - tests_green
@@ -39,4 +40,4 @@ Teilnehmer können Fragen stellen und upvoten, aber Moderatoren können noch kei
 ## 4. Ansatz
 1. Backend-Tests zuerst (RED), dann PIN-Check, `PATCH`, `DELETE` & Filter implementieren (GREEN).
 2. Frontend um Filter-Tabs und Moderator-Panel erweitern (PIN niemals im Bundle hartcodieren).
-3. Verifizieren, `state.md` aktualisieren, `status: done` setzen und committen.
+3. Verifizieren, `t05-moderator-filter-state.md` aktualisieren, `status: done` setzen und committen.

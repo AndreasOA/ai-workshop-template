@@ -90,7 +90,7 @@ Alles, was im Workshop vorkommt, falls du tiefer einsteigen willst.
 - skills.sh (Verzeichnis und Installer): https://skills.sh
 - Superpowers: https://github.com/obra/superpowers
 - Matt Pocock Skills (u. a. grill-me, grill-with-docs, to-tickets): https://github.com/mattpocock/skills
-- agenttasks.dev (Task-Ordner mit `task.md` und `state.md`): https://agenttasks.dev
+- agenttasks.dev (Vorbild für unsere Task-Ordner mit Task- und State-Datei): https://agenttasks.dev
 - Model Context Protocol (MCP): https://modelcontextprotocol.io
 
 **Sub-Agents je Agent (offizielle Doku)**

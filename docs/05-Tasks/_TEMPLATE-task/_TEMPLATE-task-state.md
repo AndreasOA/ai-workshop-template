@@ -1,5 +1,5 @@
 ---
-task: epic-XX-name/tXX-kurzname
+task: "[[tXX-kurzname]]"
 updated_at: ""
 last_session: ""
 ---
@@ -9,7 +9,7 @@ last_session: ""
 - (noch nichts erledigt)
 
 ## Next Step
-- Lies `task.md` und beginne mit Schritt 1 des Ansatzes.
+- Lies `tXX-kurzname.md` und beginne mit Schritt 1 des Ansatzes.
 
 ## Gates
 - [ ] `packages_checked`

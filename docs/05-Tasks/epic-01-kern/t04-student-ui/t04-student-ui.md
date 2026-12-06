@@ -1,13 +1,14 @@
 ---
 version: 2
-id: epic-01-kern/t04-student-ui
+id: t04-student-ui
 title: "T04: Student-UI in Vite"
+epic: "[[epic-01-kern]]"
 status: scheduled
 priority: high
 owner: frontend
 depends_on:
-  - epic-01-kern/t01-setup-healthcheck
-  - epic-01-kern/t03-upvoting-sorting
+  - "[[t01-setup-healthcheck]]"
+  - "[[t03-upvoting-sorting]]"
 gates:
   - build_green
   - verified
@@ -32,4 +33,4 @@ Das Backend stellt alle Endpoints für Räume, Fragen, Upvotes und Sortierung be
 1. Typisierten API-Client (`frontend/src/api.ts`) gemäß `Architektur.md` anlegen.
 2. Startseite und Raum-Ansicht mit semantischem HTML umsetzen.
 3. Responsive Styling & 5s Polling ergänzen.
-4. Build & Browser-Test prüfen, `state.md` aktualisieren, `status: done` setzen und committen.
+4. Build & Browser-Test prüfen, `t04-student-ui-state.md` aktualisieren, `status: done` setzen und committen.

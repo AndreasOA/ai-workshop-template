@@ -6,15 +6,15 @@ status: scheduled
 priority: high
 containment: true
 depends_on:
-  - epic-01-kern
+  - "[[epic-01-kern]]"
 ---
 # Epic 2: Moderator, Quality Gates & Live-Deploy
 
 > **Containment-Regel (`agenttasks.dev`):** Dieser Parent-Task schließt erst, wenn alle Child-Tasks grün und verifiziert sind.
 
 ## Child-Tasks
-- [[05-Tasks/epic-02-moderation-live/t05-moderator-filter/task|T05: Moderator-Modus & Filter]]
-- [[05-Tasks/epic-02-moderation-live/t06-e2e-ci-render/task|T06: Playwright E2E, CI & Render Deploy]]
+- [[t05-moderator-filter|T05: Moderator-Modus & Filter]]
+- [[t06-e2e-ci-render|T06: Playwright E2E, CI & Render Deploy]]
 
 ## Epic-Verifikation
 - [ ] `pytest` und `npx playwright test` komplett grün (lokal & in GitHub Actions).
