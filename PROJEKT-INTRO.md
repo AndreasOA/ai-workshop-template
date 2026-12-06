@@ -29,7 +29,7 @@ Nimm, was du kennst: VS Code, Cursor, JetBrains oder nur ein Terminal. Öffne de
 ## 7. Coding-Agent installieren
 Installiere deinen Agenten nach seiner offiziellen Anleitung und melde dich an; ein Abo für etwa 20 $ im Monat reicht. Prüfen: z. B. `claude --version`.
 Lies `AGENTS.md` einmal ganz. Für Claude Code enthält `CLAUDE.md` nur die Zeile `@AGENTS.md`; Gemini CLI liest `GEMINI.md` mit demselben Inhalt.
-Füge Vordix Security als MCP hinzu; es prüft Pakete vor der Installation. Claude Code: `claude mcp add --transport http vordix-security https://security.vordix.ai/mcp`. Andere Agents: frag deinen Agenten, wie er einen HTTP-MCP-Server hinzufügt. Prüfen: „Prüfe das Paket `express` mit Vordix.“
+Richte Vordix Security ein; es prüft Pakete vor der Installation. Öffne security.vordix.ai, kopier im oberen Bereich den Setup-Prompt und gib ihn deinem Agenten. Prüfen: „Prüfe das Paket `express` mit Vordix.“
 Installiere die Werkzeuge deines Stacks, z. B. Node.js LTS oder Python 3.12. Prüfen: `node -v` bzw. `python3 --version`.
 
 ## 8. Render-Account anlegen
