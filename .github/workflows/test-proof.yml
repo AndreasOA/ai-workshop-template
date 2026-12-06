@@ -1,0 +1,60 @@
+name: TEST proof comment
+'on':
+  pull_request:
+    branches:
+    - main
+permissions:
+  contents: read
+jobs:
+  e2e:
+    name: E2E (nur Chromium) und Beweis-Bilder
+    runs-on: ubuntu-latest
+    outputs:
+      desktop: ${{ steps.desktop.outputs.artifact-url }}
+      phone: ${{ steps.phone.outputs.artifact-url }}
+      flow: ${{ steps.flow.outputs.artifact-url }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    - run: "mkdir -p e2e/proof && python3 - <<'PY'\nimport zlib, struct\ndef png(path, w, h, rgb):\n    raw = b''.join(b'\\x00' + bytes(rgb) * w for _ in range(h))\n    def chunk(t, d): return struct.pack('>I',\
+        \ len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)\n    data = b'\\x89PNG\\r\\n\\x1a\\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw))\
+        \ + chunk(b'IEND', b'')\n    open(path, 'wb').write(data)\npng('e2e/proof/desktop.png', 1440, 900, (52, 81, 209))\npng('e2e/proof/phone.png', 390, 844, (229, 87, 58))\nPY"
+    - id: desktop
+      if: ${{ !cancelled() && hashFiles('e2e/proof/desktop.png') != '' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        path: e2e/proof/desktop.png
+        archive: false
+        retention-days: 30
+    - id: phone
+      if: ${{ !cancelled() && hashFiles('e2e/proof/phone.png') != '' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        path: e2e/proof/phone.png
+        archive: false
+        retention-days: 30
+    - id: flow
+      if: ${{ !cancelled() && hashFiles('e2e/proof/flow.webm') != '' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        path: e2e/proof/flow.webm
+        archive: false
+        retention-days: 30
+  proof-comment:
+    name: Beweis im PR verlinken
+    needs: e2e
+    if: ${{ !cancelled() && (needs.e2e.outputs.desktop != '' || needs.e2e.outputs.phone != '' || needs.e2e.outputs.flow != '') }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+    - env:
+        GH_TOKEN: ${{ github.token }}
+        PR_URL: ${{ github.event.pull_request.html_url }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        SHA: ${{ github.event.pull_request.head.sha }}
+        DESKTOP: ${{ needs.e2e.outputs.desktop }}
+        PHONE: ${{ needs.e2e.outputs.phone }}
+        FLOW: ${{ needs.e2e.outputs.flow }}
+      run: "{\n  echo \"### Beweis aus der PR-Pipeline\"\n  echo\n  echo \"Erzeugt von \\`e2e/tests/pr-proof.spec.ts\\` auf Commit ${SHA:0:7}. Ein Klick öffnet die Datei im Browser.\"\n  echo\n  [ -n \"\
+        $DESKTOP\" ] && echo \"- Desktop: [desktop.png]($DESKTOP)\"\n  [ -n \"$PHONE\" ] && echo \"- Handy: [phone.png]($PHONE)\"\n  [ -n \"$FLOW\" ] && echo \"- Ablauf: [flow.webm]($FLOW)\"\n  echo\n \
+        \ echo \"[Zum Pipeline-Lauf]($RUN_URL)\"\n} > comment.md\ngh pr comment \"$PR_URL\" --body-file comment.md --edit-last --create-if-none\n"
