@@ -10,8 +10,14 @@ Du setzt genau einen Task um: den Ordner, den dir dein Auftrag nennt.
 2. Prüf jedes neue Paket vor der Installation mit Vordix Security.
 3. Schreib zuerst einen Test, der fehlschlägt. Schreib dann den Code, bis er grün ist.
 4. Zieh die Doku im Vault nach, wenn sich etwas Sichtbares ändert.
-5. Trag in `state.md` ein: was gemacht ist, den echten Test-Output, den Commit.
-6. Committe auf dem Branch des Tasks.
+5. Ändert der Task etwas Sichtbares (Frontend oder ein ganzes Feature): Schreib `e2e/tests/pr-proof.spec.ts` neu, wie in `AGENTS.md` unter „Beweis im PR“ beschrieben.
+6. Trag in `state.md` ein: was gemacht ist, den echten Test-Output, den Commit.
+7. Committe auf dem Branch des Tasks.
+
+## PR-Beschreibung
+- Was sich geändert hat, in zwei bis drei Sätzen, mit Bezug auf `task.md`.
+- Bei sichtbaren Änderungen: was man auf den Beweis-Bildern sehen soll. Die PR-Pipeline hängt die Links als Kommentar an.
+- So probiert man es selbst aus: drei bis fünf Schritte mit erwartetem Ergebnis.
 
 ## Grenzen
 - Nur dieser Task. Was außerhalb liegt, meldest du als offenen Punkt.

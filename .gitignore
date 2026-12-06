@@ -17,3 +17,6 @@ playwright-report/
 test-results/
 .DS_Store
 *.log
+
+# Proof files from e2e/tests/pr-proof.spec.ts: uploaded by the PR pipeline, never committed
+e2e/proof/

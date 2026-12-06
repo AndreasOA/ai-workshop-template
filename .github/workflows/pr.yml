@@ -106,10 +106,14 @@ jobs:
           npm test --if-present
 
   e2e:
-    name: E2E (nur Chromium)
+    name: E2E (nur Chromium) und Beweis-Bilder
     needs: [changes, backend, frontend]
     if: ${{ !cancelled() && !failure() && needs.changes.outputs.e2e == 'true' }}
     runs-on: ubuntu-latest
+    outputs:
+      desktop: ${{ steps.desktop.outputs.artifact-url }}
+      phone: ${{ steps.phone.outputs.artifact-url }}
+      flow: ${{ steps.flow.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -124,6 +128,29 @@ jobs:
           (cd backend && pip install -r requirements.txt)
           cd e2e && npm ci && npx playwright install --with-deps chromium
           npx playwright test --project=chromium
+      # Proof for the reviewer: e2e/tests/pr-proof.spec.ts writes these files (see AGENTS.md).
+      # archive: false keeps each file unzipped, so GitHub shows it directly in the browser.
+      - id: desktop
+        if: ${{ !cancelled() && hashFiles('e2e/proof/desktop.png') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: e2e/proof/desktop.png
+          archive: false
+          retention-days: 30
+      - id: phone
+        if: ${{ !cancelled() && hashFiles('e2e/proof/phone.png') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: e2e/proof/phone.png
+          archive: false
+          retention-days: 30
+      - id: flow
+        if: ${{ !cancelled() && hashFiles('e2e/proof/flow.webm') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: e2e/proof/flow.webm
+          archive: false
+          retention-days: 30
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -131,10 +158,42 @@ jobs:
           path: e2e/playwright-report/
           retention-days: 7
 
+  # Posts the proof links as one PR comment and updates it on every push.
+  # The only job that may write to the PR.
+  proof-comment:
+    name: Beweis im PR verlinken
+    needs: e2e
+    if: ${{ !cancelled() && (needs.e2e.outputs.desktop != '' || needs.e2e.outputs.phone != '' || needs.e2e.outputs.flow != '') }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          DESKTOP: ${{ needs.e2e.outputs.desktop }}
+          PHONE: ${{ needs.e2e.outputs.phone }}
+          FLOW: ${{ needs.e2e.outputs.flow }}
+        run: |
+          {
+            echo "### Beweis aus der PR-Pipeline"
+            echo
+            echo "Erzeugt von \`e2e/tests/pr-proof.spec.ts\` auf Commit ${SHA:0:7}. Ein Klick öffnet die Datei im Browser."
+            echo
+            [ -n "$DESKTOP" ] && echo "- Desktop: [desktop.png]($DESKTOP)"
+            [ -n "$PHONE" ] && echo "- Handy: [phone.png]($PHONE)"
+            [ -n "$FLOW" ] && echo "- Ablauf: [flow.webm]($FLOW)"
+            echo
+            echo "[Zum Pipeline-Lauf]($RUN_URL)"
+          } > comment.md
+          gh pr comment "$PR_URL" --body-file comment.md --edit-last --create-if-none
+
   # The one required check for branch protection: green when every job that ran is green.
   pr-ok:
     name: PR ok
-    needs: [changes, secrets, deps, backend, frontend, e2e]
+    needs: [changes, secrets, deps, backend, frontend, e2e, proof-comment]
     if: always()
     runs-on: ubuntu-latest
     steps:

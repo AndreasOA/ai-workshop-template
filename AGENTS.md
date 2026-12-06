@@ -40,6 +40,32 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden.
 6. **Doku synchron halten:** Aktualisiere nach Änderungen `docs/06-Knowledge-Base/Technische-Doku.md` bzw. `Fachliche-Doku.md`.
 
+## Beweis im PR (sichtbare Änderungen)
+- Ändert ein Task etwas Sichtbares (Frontend oder ein ganzes Feature), schreib `e2e/tests/pr-proof.spec.ts` neu. Die Datei zeigt immer den aktuellen PR; ihre alte Version wird ersetzt.
+- Der Test läuft den Ablauf des Features mit echten Prüfungen durch und speichert drei Dateien: `proof/desktop.png` (1440 × 900), `proof/phone.png` (390 × 844) und bei einem Ablauf `proof/flow.webm` (unter 30 Sekunden).
+- Die PR-Pipeline lädt die Dateien hoch und verlinkt sie als Kommentar im PR. Committe `e2e/proof/` nie; es steht in `.gitignore`.
+- Keine echten Personendaten, Tokens oder PINs auf den Bildern.
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test.use({ video: { mode: 'on', size: { width: 1280, height: 720 } } });
+
+test('Beweis: T05 Moderator blendet Frage aus', async ({ page }) => {
+  await page.goto('/');
+  // Ablauf des Features, mit echten Prüfungen
+  await expect(page.getByRole('heading', { name: 'AskBoard' })).toBeVisible();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.screenshot({ path: 'proof/desktop.png', fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: 'proof/phone.png', fullPage: true });
+
+  await page.close();
+  await page.video()?.saveAs('proof/flow.webm');
+});
+```
+
 ## Lokale Befehle
 - Backend starten: `cd backend && uvicorn app.main:app --reload --port 8000`
 - Backend testen: `cd backend && pytest -v`
