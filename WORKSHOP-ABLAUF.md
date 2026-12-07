@@ -117,7 +117,7 @@ Dann die Skills installieren (siehe „Skills“). Node.js oder Python installie
 
 **1.8 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig. Leg noch keinen Dienst an: Das passiert in Schritt 7.
 
-**Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable, in GitHub Actions als *Repository secret*. Für Claude Code sperrt `.claude/settings.json` das Lesen von `.env`. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
+**Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable. Wie das zusammenhängt, steht in Schritt 7 unter „Secrets: lokal und auf Render“. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
 
 **Check in einer Minute, dann erster Commit:**
 
@@ -348,6 +348,19 @@ Vier Fallen:
 | Ungefragte Extras (Login, Redis, Animationen) | auf Task-Datei und Non-Goals verweisen |
 | Kontextverfall: der Agent dreht sich im Kreis | State-Datei sichern, committen, frische Session |
 
+### Tests
+
+| Art | Prüft | Wann |
+| --- | --- | --- |
+| Unit-Tests (Backend) | jede Regel und jeden Endpunkt | Test zuerst rot, dann Code (TDD) |
+| E2E (Playwright, `e2e/`) | echte Abläufe im Browser, Handy und Desktop | pro Feature, das man sieht |
+| Beweis (`e2e/tests/pr-proof.spec.ts`) | das Feature des aktuellen PR, als Bild und Video | bei jeder sichtbaren Änderung |
+
+- Playwright findet Elemente über `getByRole`, `getByLabel`, `getByTestId`. Kein `waitForTimeout`.
+- Jeder E2E-Test legt seine eigenen Daten an (z. B. einen eigenen Raum). Kein Test hängt von einem anderen ab.
+- Lokal laufen die Tests des Tasks. Die PR-Pipeline testet die betroffenen Teile, `main` die volle Suite in allen Browsern.
+- Ein roter Test heißt: Code reparieren. Schwäche nie einen Test, damit er grün wird.
+
 **Fertig, wenn:** jeder Task `status: done` hat und seine State-Datei echten Test-Output zeigt.
 
 ---
@@ -365,7 +378,7 @@ Pass render.yaml und .github/workflows/pr.yml an den Stack aus ADR-001-Stack.md 
 
 Ablauf:
 1. Der Agent schreibt `render.yaml` (Beispiel im Repo: Python plus Node). Commit und Push.
-2. **Du:** Render → *New* → *Blueprint* → Repo wählen. Secrets mit `sync: false` (z. B. die Admin-PIN als Hash) im Render-Dashboard eintragen.
+2. **Du:** Render → *New* → *Blueprint* → Repo wählen. Render fragt nach den Werten aller Variablen mit `sync: false`. Trag sie ein (siehe „Secrets: lokal und auf Render“).
 3. `autoDeployTrigger: checksPass`: Render deployt `main` erst, wenn alle GitHub-Checks auf dem Commit grün sind. Der Standard wäre `commit`, also sofort.
 4. Der Healthcheck (`healthCheckPath: /api/health`) entscheidet, ob die neue Version Traffic bekommt.
 5. Der Agent prüft `/api/health` auf 200 und trägt die Live-URL in `docs/06-Knowledge-Base/Technische-Doku.md` ein.
@@ -381,7 +394,45 @@ Die PR-Pipeline (`.github/workflows/pr.yml`) prüft nur, was der PR berührt:
 | Workflow, Test-Setup, `render.yaml` | alles |
 
 „PR ok“ ist der eine Sammel-Check. Rot heißt kein Merge. Der Reviewer ist eine frische Session oder ein Mensch, nie der Autor-Agent.
-Beweis: `e2e/tests/pr-proof.spec.ts` schreibt `proof/desktop.png`, `proof/phone.png` und `proof/flow.webm`. Die Pipeline verlinkt sie als PR-Kommentar.
+
+### Beweis im PR: Bilder und Video
+
+- `e2e/tests/pr-proof.spec.ts` läuft das Feature des PR durch und speichert `proof/desktop.png` (1440 × 900), `proof/phone.png` (390 × 844) und bei einem Ablauf `proof/flow.webm` (unter 30 Sekunden).
+- Der E2E-Job lädt die drei Dateien als Artefakte des Pipeline-Laufs hoch, ungezippt (`archive: false`). Ein Klick öffnet sie direkt im Browser.
+- Der Job „Beweis im PR verlinken“ schreibt einen Kommentar mit den drei Links in den PR. Bei jedem Push aktualisiert er denselben Kommentar.
+- GitHub hebt die Dateien 30 Tage auf. Schlägt E2E fehl, liegt zusätzlich der `playwright-report` bereit (7 Tage).
+- `e2e/proof/` steht in `.gitignore` und kommt nie ins Repo. Keine echten Personendaten, Tokens oder PINs auf den Bildern.
+- Der Reviewer schaut zuerst den Kommentar an: Stimmt das Bild mit dem Mockup aus `docs/04-Design/mockups/` überein?
+
+### Secrets: lokal und auf Render
+
+Der Code liest jedes Secret aus einer Umgebungsvariable (`process.env.X`, `os.environ["X"]`). Woher der Wert kommt, hängt vom Ort ab:
+
+| Ort | Woher der Wert kommt | Im Repo |
+| --- | --- | --- |
+| Lokal | `.env` im Projektordner | nur `.env.example`: dieselben Namen, leere Werte |
+| Render | Env-Variablen im Dashboard (*Service → Environment*) | `render.yaml` nennt die Namen unter `envVars` |
+| Tests und CI | feste Test-Werte im Test-Setup | im Code, denn sie sind keine echten Secrets |
+
+So gehst du vor:
+1. Braucht ein Task ein neues Secret, trägt der Agent den Namen in `.env.example` und in `render.yaml` ein. Den Wert schreibt er nie hin.
+2. **Du:** `cp .env.example .env` und die Werte lokal eintragen. Den Hash für die Admin-PIN erzeugt ein Befehl, den dir der Agent nennt. Die PIN tippst du selbst ein, nicht in den Chat.
+3. In `render.yaml` gibt es zwei Arten:
+   - `sync: false`: Render fragt beim Anlegen des Blueprints nach dem Wert. Du trägst ihn im Dashboard ein. Im Repo steht nur der Name.
+   - `generateValue: true`: Render erzeugt selbst einen zufälligen Wert, z. B. für einen Signatur-Schlüssel. Niemand muss ihn kennen.
+4. Kommt später ein Secret dazu, trägst du es unter *Service → Environment* nach. Render startet den Dienst danach neu.
+5. Braucht ein Tool eine ganze Datei, nimm Renders *Secret Files*. Die Datei liegt zur Laufzeit unter `/etc/secrets/<name>`.
+
+```yaml
+    envVars:
+      - key: ADMIN_PIN_HASH
+        sync: false          # Wert im Render-Dashboard eintragen
+      - key: SESSION_SECRET
+        generateValue: true  # Render erzeugt einen Zufallswert
+```
+
+Für Claude Code sperrt `.claude/settings.json` das Lesen von `.env` und Varianten wie `.env.local` oder `.env.production`. `.env.example` darf der Agent lesen und ändern.
+GitHub Actions braucht für dieses Projekt keine eigenen Secrets. Braucht ein Job doch eins, kommt es unter *Settings → Secrets and variables → Actions* als *Repository secret* hinein.
 
 **Fertig, wenn:** `curl -s -o /dev/null -w "%{http_code}" <URL>/api/health` den Wert `200` liefert.
 
@@ -545,7 +596,7 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 - Obsidian: https://obsidian.md · Bases: https://help.obsidian.md/bases · Kanban-Plugin: https://github.com/mgmeyers/obsidian-kanban
 - GitHub CLI: https://cli.github.com
 - Vordix Security: https://security.vordix.ai
-- Render Free Tier: https://render.com/docs/free · Blueprint (`render.yaml`): https://render.com/docs/blueprint-spec · Native Runtimes: https://render.com/docs/native-runtimes
+- Render Free Tier: https://render.com/docs/free · Blueprint (`render.yaml`): https://render.com/docs/blueprint-spec · Native Runtimes: https://render.com/docs/native-runtimes · Env-Variablen und Secret Files: https://render.com/docs/configure-environment-variables
 - Playwright: https://playwright.dev
 - Gitleaks: https://github.com/gitleaks/gitleaks
 - Trivy: https://trivy.dev

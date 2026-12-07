@@ -51,7 +51,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 2. **Test-First (TDD):** Schreibe für neue Backend-Endpunkte und Business-Regeln zuerst fehlschlagende Unit-Tests (RED), dann die minimale Implementierung (GREEN).
 3. **Verifikation & Handover (State-Datei):** Ein Task ist erst `done`, wenn alle Gates in der Task-Datei grün sind. Trage den echten Test-Output und Commit-Hash in die State-Datei ein, bevor du `status: done` in der Task-Datei setzt.
 4. **Playwright-Qualität:** Nutze `getByRole`, `getByLabel`, `getByTestId`. Niemals `waitForTimeout(...)`. Jeder E2E-Test erstellt seinen eigenen isolierten Raum.
-5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden.
+5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden. Ein neues Secret bekommt seinen Namen in `.env.example` und unter `envVars` in `render.yaml` (`sync: false`), nie seinen Wert.
 6. **Doku synchron halten:** Aktualisiere nach Änderungen `docs/06-Knowledge-Base/Technische-Doku.md` bzw. `Fachliche-Doku.md`.
 
 ## Beweis im PR (sichtbare Änderungen)
