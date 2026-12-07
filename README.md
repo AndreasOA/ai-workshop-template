@@ -7,12 +7,13 @@ Startpunkt für den Workshop „Software Development with AI“. Du baust an ein
 gh repo create mein-projekt --template AndreasOA/ai-workshop-template --private --clone
 cd mein-projekt
 ```
-Dann folge [`PROJEKT-INTRO.md`](PROJEKT-INTRO.md) Schritt für Schritt, oder lass deinen Agenten dich durchführen.
+Dann folge [`WORKSHOP-ABLAUF.md`](WORKSHOP-ABLAUF.md): der Leitfaden mit allen Schritten von Setup bis live, mit Skills, Prompts und Links.
 
 ## Inhalt
 | Pfad | Zweck |
 | --- | --- |
-| `PROJEKT-INTRO.md` | Setup in acht Schritten |
+| `WORKSHOP-ABLAUF.md` | Alle Schritte von Setup bis live: Skills, Prompts, Haltepunkte, Ressourcen |
+| `.claude/settings.json` | Sperrt `.env` für Claude Code |
 | `AGENTS.md` | Regeln für jeden Agenten (`CLAUDE.md` und `GEMINI.md` verweisen darauf) |
 | `docs/` | Dein Obsidian-Vault: leere Seiten für Vision, Architektur, Requirements, dazu die Vorlage für Tasks |
 | `beispiel-askboard/docs/` | Ausgefülltes Beispiel (AskBoard, ein Live-Q&A-Board), zum Nachschauen |

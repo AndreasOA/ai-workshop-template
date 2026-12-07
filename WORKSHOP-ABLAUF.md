@@ -1,0 +1,482 @@
+# Workshop-Ablauf: vom leeren Repo bis live
+
+Diese Datei ist der Leitfaden für das Projekt, für dich und für deinen Coding-Agenten. Sie sagt, worum es geht, welche Schritte es gibt und in welcher Reihenfolge.
+Zu jedem Schritt stehen hier das Ziel, das Ergebnis im Repo, der passende Skill, der Prompt und woran man sieht, dass er fertig ist. Am Ende stehen alle Links.
+
+**Worum es geht:** Du baust an einem Tag ein eigenes kleines Web-Produkt mit Frontend und Backend, zusammen mit einem Coding-Agenten. Erst klärst du das Warum und die Grenzen, dann plant ihr im Vault, dann baut der Agent Task für Task, getestet und auf Render deployt.
+Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`. Ein ausgefülltes Beispiel (AskBoard) liegt unter `beispiel-askboard/docs/`.
+
+## Überblick
+
+| Schritt | Ergebnis im Repo | Skill | Was du entscheidest |
+| --- | --- | --- | --- |
+| 1 · Setup | Repo, Vault, Agent, Vordix, Render-Konto, Commit „Setup“ | – | – |
+| 2 · Produktvision | `docs/01-Vision/Produktvision.md` | `brainstorming` (optional) | Problem, Zielgruppe, Nutzen, Erfolgsmaß, Non-Goals |
+| 3 · Requirements | `docs/03-Requirements/Requirements.md` | `grill-me` | Features, Regeln, Design, Fehlerfälle |
+| 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, Glossar, Grundgerüst mit grünem Test | `grill-with-docs` | welcher der zwei vorgeschlagenen Stacks |
+| 5 · Tasks & Epics | Task-Baum unter `docs/05-Tasks/` | – (Schnitt wie `to-tickets`) | Freigabe des Task-Baums |
+| 6 · Implementierung | Code, Tests, Doku, State-Dateien, ein PR pro Task | Superpowers: `test-driven-development` u. a. | – |
+| 7 · Deployment & PR-Pipeline | `render.yaml`, `pr.yml`, Live-URL | – | Render *New → Blueprint*, Secrets eintragen |
+| 8 · Main-Pipeline | `main.yml`, Deploy nach grünen Checks | – | – |
+| 9 · Security | geprüfte Lockfiles, Review | – | – |
+| 10 · Iteration | ein neues Feature live | wie Schritt 3–6 | das nächste Feature, Live-Test am Handy |
+
+Schritt N entspricht Kapitel N auf den Folien und in den Vault-Seiten.
+Die Reihenfolge zählt: kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist, und keine Implementierung vor dem freigegebenen Task-Baum.
+
+---
+
+## Skills
+
+Ein Skill ist eine fertige Anleitung für den Agenten (eine `SKILL.md`). Verzeichnis und Installer: https://skills.sh
+
+### Installieren
+
+Prüf das Installer-Paket `skills` vorher mit Vordix (siehe Schritt 1.7). Lies jede `SKILL.md`, bevor du sie installierst: Ein Skill ist eine Anweisung an deinen Agenten, also ein Weg für Prompt Injection.
+
+```bash
+npx skills add mattpocock/skills
+npx skills add obra/superpowers
+```
+
+Der Installer fragt, welche Skills und welcher Agent. Nimm mindestens: `grill-me`, `grilling`, `grill-with-docs`, `domain-modeling`, `to-tickets` (Matt Pocock) und `brainstorming`, `test-driven-development`, `subagent-driven-development`, `verification-before-completion`, `systematic-debugging` (Superpowers).
+Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-skills@claude-plugins-official`. Nimm pro Agent nur einen Weg, sonst gibt es jeden Skill doppelt. Mit Plugin hat der Aufruf ein Präfix, z. B. `/superpowers:brainstorming`.
+
+### Welcher Skill in welchem Schritt
+
+| Schritt | Skill | Quelle | Wer startet ihn |
+| --- | --- | --- | --- |
+| 2 · Produktvision | `brainstorming` | Superpowers | Agent lädt ihn selbst (optional) |
+| 3 · Requirements | `grill-me` → ruft `grilling` | Matt Pocock | du tippst `/grill-me …` |
+| 4 · Architektur | `grill-with-docs` → ruft `grilling` und `domain-modeling` | Matt Pocock | du tippst `/grill-with-docs …` |
+| 5 · Tasks | `to-tickets` nur als Vorbild für den Schnitt | Matt Pocock | nicht nötig: der Prompt in Schritt 5 reicht |
+| 6 · Implementierung | `test-driven-development`, `subagent-driven-development`, `verification-before-completion` | Superpowers | Agent lädt sie selbst |
+| 6–9 · Fehler | `systematic-debugging` | Superpowers | Agent lädt ihn, wenn ein Test unerklärlich rot ist |
+
+### Aufrufregeln
+- Claude Code: `/name`. Codex: `$name`. Andere Agents: „Nutze den Skill `<name>`.“
+- `grill-me`, `grill-with-docs` und `to-tickets` sind auf manuellen Aufruf gestellt (`disable-model-invocation`): immer selbst tippen. Sie rufen intern `grilling` und `domain-modeling` auf.
+- Pro Schritt nur ein Interview-Skill. Sonst fragen zwei Skills dasselbe.
+- `grill-with-docs` legt ADRs sonst unter `docs/adr/` ab. Darum nennt der Prompt den Ort.
+
+---
+
+## Schritt 1 · Setup
+
+**Ziel:** Repo, Vault, Agent, Vordix und Render-Konto stehen. Der Commit „Setup“ liegt auf GitHub.
+Diese acht Schritte stehen auch auf der Aufgabenliste vor dem Workshop.
+
+**1.1 GitHub-Account.** Leg einen Account auf https://github.com/signup an und schalte den Zwei-Faktor-Login ein.
+
+**1.2 GitHub CLI.** Installier `gh` und melde dich an. Das richtet auch `git push` ein.
+
+```bash
+# macOS
+brew install gh
+# Windows
+winget install GitHub.cli
+# Linux
+sudo apt install gh
+
+gh auth login      # GitHub.com, HTTPS, im Browser bestätigen
+gh auth status
+git --version      # fehlt git: Windows winget install Git.Git
+```
+
+**1.3 Projekt-Repo.** Leg dein Repo aus dem Template an. Ab jetzt startest du den Agenten immer in diesem Ordner.
+
+```bash
+gh repo create mein-projekt --template AndreasOA/ai-workshop-template --private --clone
+cd mein-projekt
+```
+
+**1.4 Obsidian.** Installier Obsidian von https://obsidian.md. Es ist kostenlos.
+
+**1.5 Vault.** Empfohlen: *Open folder as vault* → den Ordner `docs/` im Repo. Der Agent braucht dann keine Sonderrechte, und alles liegt in Git. `docs/.obsidian/workspace*.json` steht schon in `.gitignore`.
+Eigener Ordner (z. B. `~/Notes/Projekt`): Inhalt von `docs/` hineinkopieren, dann den Agenten fragen:
+
+```text
+Mein Obsidian-Vault liegt unter ~/Notes/Projekt. Wie gebe ich dir Lese- und Schreibzugriff auf diesen Ordner?
+```
+
+Zugriff außerhalb des Projekts: Claude Code `--add-dir`, Codex `--add-dir` oder `writable_roots`, Gemini CLI `--include-directories`, OpenCode Regel `external_directory`.
+
+**1.6 IDE oder Terminal.** Nimm, was du kennst: VS Code, Cursor, JetBrains oder nur ein Terminal. Öffne den Projektordner, nicht deinen Home-Ordner.
+
+**1.7 Coding-Agent und Vordix.** Installier deinen Agenten nach seiner offiziellen Anleitung. Ein Abo für etwa 20 $ im Monat reicht. Prüfen: z. B. `claude --version`.
+`CLAUDE.md` enthält nur `@AGENTS.md`. `GEMINI.md` hat denselben Inhalt wie `AGENTS.md`. Codex, OpenCode und Copilot lesen `AGENTS.md` direkt.
+Richte Vordix Security ein: Öffne https://security.vordix.ai, kopier im oberen Bereich den Setup-Prompt und gib ihn deinem Agenten. Er richtet den MCP-Server selbst ein. Test:
+
+```text
+Prüfe das Paket express mit Vordix.
+```
+
+Dann die Skills installieren (siehe „Skills“). Node.js oder Python installierst du noch nicht: Den Stack entscheidest du in Schritt 4.
+
+**1.8 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig. Leg noch keinen Dienst an: Das passiert in Schritt 7.
+
+**Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable, in GitHub Actions als *Repository secret*. Für Claude Code sperrt `.claude/settings.json` das Lesen von `.env`. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
+
+**Check in einer Minute, dann erster Commit:**
+
+```bash
+gh auth status
+git --version
+claude --version          # oder dein Agent
+git status                # keine .env, keine Secrets
+git add -A
+git commit -m "Setup"
+git push
+```
+
+Hakt etwas:
+
+```text
+Lies WORKSHOP-ABLAUF.md und hilf mir bei Schritt 1.5. Prüf jeden Schritt mit einem Befehl.
+```
+
+**Fertig, wenn:** `gh auth status` grün ist und der Commit „Setup“ auf GitHub liegt.
+
+---
+
+## Schritt 2 · Produktvision
+
+**Ziel:** Problem, Zielgruppe, Kernnutzen, Erfolgsmaß und Non-Goals stehen schriftlich da.
+**Ergebnis:** `docs/01-Vision/Produktvision.md` · **Skill:** `brainstorming` (optional)
+
+Die Render-Grenzen gehören in die Non-Goals: keine Webhooks, die sofort antworten müssen, und keine Daten, die ewig halten müssen.
+Render Free: schläft nach 15 Minuten (erster Aufruf danach ~1 Minute), das Dateisystem ist flüchtig (SQLite-Daten sind nach Deploy, Neustart oder Schlaf weg), Free Postgres hält 30 Tage und 1 GB, 750 Instanz-Stunden im Monat, kein Zustand nur im Speicher.
+
+```text
+Stell mir Fragen, bis die fünf Bausteine klar sind. Prüf die Idee gegen die Leitplanken in AGENTS.md. Schreib dann Produktvision.md.
+```
+
+Optional, Marktrecherche:
+
+```text
+Recherchiere drei Wettbewerber und schreib je zwei Sätze dazu.
+```
+
+Vorbild für Form und Tiefe: `beispiel-askboard/docs/01-Vision/Produktvision.md`.
+Ist die Idee zu groß oder braucht sie Login: streichen und in die Non-Goals schreiben.
+
+**Fertig, wenn:** alle fünf Bausteine ausgefüllt sind und du zugestimmt hast (Frontmatter `status: approved`). Commit „Produktvision“.
+
+---
+
+## Schritt 3 · Requirements
+
+**Ziel:** Jede Anforderung hat ein Akzeptanzkriterium, das ein Test prüfen kann. Etwa 6 FR, 4 NFR, 10 Akzeptanzkriterien.
+**Ergebnis:** `docs/03-Requirements/Requirements.md` · **Skill:** `grill-me` (Agent allein: `grilling`)
+
+Funktional heißt: was das System tut (Features, Regeln, Rollen). Nicht-funktional heißt: wie gut (Sicherheit, Tempo, Mobil, Barrierefreiheit).
+Wunsch: „Nutzer können gut voten.“ Prüfbar: „Eine Session kann pro Frage einmal voten; der zweite Klick ändert nichts.“ Nur die zweite Form wird zum Test.
+Das Interview klärt: Features mit Rollen (Besucher, Admin mit PIN), Regeln und Grenzwerte, Design (mobil zuerst, Dark Mode, Sprache), Fehlerfälle (leere Eingabe, falsche PIN, Reload), Sicherheit, Barrierefreiheit, Antwortzeit, und was ausdrücklich nicht gebaut wird.
+
+```text
+/grill-me Interviewe mich zu Produktvision.md, bis alle Features, Regeln, Design-Wünsche und Fehlerfälle klar sind. Schreib das Ergebnis nach docs/03-Requirements/Requirements.md: FR, NFR und prüfbare Akzeptanzkriterien.
+```
+
+Nach dem Interview streichst du, was zu groß für einen Tag ist. Vorbild: `beispiel-askboard/docs/03-Requirements/Requirements.md`.
+
+**Fertig, wenn:** jede FR und NFR mindestens ein prüfbares Akzeptanzkriterium hat und du zugestimmt hast (Frontmatter `status: approved`). Commit „Requirements“.
+
+---
+
+## Schritt 4 · Architektur & Stack
+
+**Ziel:** Architektur und Stack sind entschieden und begründet. Ein Grundgerüst läuft mit grünem Test.
+**Ergebnis:** `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, Glossar in `docs/06-Knowledge-Base/Fachliche-Doku.md`, Code mit `/api/health`, einer leeren Seite und einem grünen Test.
+**Skill:** `grill-with-docs` (Agent allein: `grilling` und `domain-modeling`)
+
+Erst die Architektur, dann der Stack. Die Stack-Regeln:
+- Frontend: alles, was zu HTML, CSS und JS baut (React, Vue, Svelte, schlichtes HTML). Das Backend liefert die gebauten Dateien aus.
+- Backend: direkt auf Render Node.js oder Bun, Python, Ruby, Go, Rust, Elixir. PHP, Java, .NET per `Dockerfile`.
+- E2E-Tests immer mit Playwright (TypeScript) unter `e2e/`.
+- Ein einziger Render-Dienst liefert das gebaute Frontend selbst aus: keine zweite URL, keine CORS-Probleme.
+- AI-freundlich: starke Typen, wenig Magie, schnelle Tests.
+
+**Prompt 1, Architektur und ADR:**
+
+```text
+/grill-with-docs Interviewe mich zur Architektur für Requirements.md. Schlag zwei passende Stacks vor. Füll damit docs/02-Architektur/ADR-001-Stack.md aus und schreib die Begriffe ins Glossar.
+```
+
+Das Glossar ist der Abschnitt „Glossar“ in `docs/06-Knowledge-Base/Fachliche-Doku.md`. Nach deiner Wahl bekommt der ADR `status: accepted`.
+
+**Prompt 2, Stack installieren:**
+
+```text
+Installier die Werkzeuge für den Stack aus ADR-001-Stack.md und prüf jedes Paket vorher mit Vordix. Leg das Grundgerüst an: /api/health, eine leere Seite, ein grüner Test.
+```
+
+Danach trägt der Agent die lokalen Befehle (Start, Test, Build, E2E) unter „Lokale Befehle“ in `AGENTS.md` ein. Vorbild: `beispiel-askboard/docs/02-Architektur/`.
+
+**Fertig, wenn:** der ADR `status: accepted` hat, der Test für `/api/health` grün ist und die Befehle in `AGENTS.md` stehen. Commit „Stack und Grundgerüst“.
+
+---
+
+## Schritt 5 · Tasks & Epics
+
+**Ziel:** Ein freigegebener, committeter Task-Baum. Das ist die eine Freigabe des Tages.
+**Ergebnis:** `docs/05-Tasks/<epic>/<epic>.md`, je Task `docs/05-Tasks/<epic>/<task-id>/<task-id>.md` und `<task-id>-state.md` · **Skill:** keiner (Schnitt wie `to-tickets`)
+
+So sind Tasks gebaut (angelehnt an https://agenttasks.dev):
+- AI-Sessions sind flüchtig, Tasks nicht. Jeder Task ist ein Ordner im Vault. Die Dateien heißen wie der Ordner.
+- Task-Datei: `status`, `epic`, `depends_on`, `gates` und die vier Teile Ist-Zustand, Zielzustand, Verifikation, Ansatz.
+- State-Datei: was erledigt ist, mit Beweis, und wo die nächste Session weitermacht.
+- Epic = Elternordner mit der Datei `<epic>/<epic>.md`. Ein Epic ist erst fertig, wenn alle Tasks fertig sind.
+- Vertikal schneiden: jeder Task liefert einen lauffähigen Durchstich (Daten → API → UI → Test). Nicht „erst die ganze DB, dann die ganze UI“.
+- Das letzte Epic enthält einen Task für CI und Render: Workflows an den Stack anpassen, `render.yaml`, Proof-Test. Vorbild: `t06-e2e-ci-render` im Beispiel.
+
+```text
+Lies Vision, ADR-001 und Requirements. Schneid die Arbeit in 2–3 Epics mit je 2–4 vertikalen Tasks unter docs/05-Tasks/, nach der Vorlage _TEMPLATE-task. Jedes Akzeptanzkriterium steht in genau einem Task.
+```
+
+Baum und Frontmatter:
+
+```text
+05-Tasks/
+├── epic-01-kern/
+│   ├── epic-01-kern.md
+│   ├── t01-grundgeruest/
+│   │   ├── t01-grundgeruest.md
+│   │   └── t01-grundgeruest-state.md
+│   └── t02-eintraege-api/
+└── epic-02-admin/
+    ├── epic-02-admin.md
+    └── t03-pin-login/
+```
+
+```yaml
+status: scheduled
+epic: "[[epic-01-kern]]"
+depends_on: ["[[t01-grundgeruest]]"]
+```
+
+`epic` und `depends_on` sind Wikilinks: Der Obsidian-Graph zeigt sie als Linien. Status bleibt ein Feld, kein Ordner. Ein Board nach `status` liefert Obsidian Bases oder das Kanban-Plugin.
+
+**Deine Freigabe:** Hat jede Task-Datei alle vier Teile? Ist das erste Epic ein echter Durchstich? Steht jedes Akzeptanzkriterium in genau einem Task?
+
+**Fertig, wenn:** du freigegeben hast. Commit „Task-Baum freigegeben“ und push.
+
+---
+
+## Schritt 6 · Implementierung
+
+**Ziel:** Der Agent arbeitet die freigegebenen Tasks ab. Jeder Task hat grüne Tests, Doku und eine State-Datei mit Beweis.
+**Ergebnis:** Code in `backend/`, `frontend/`, `e2e/`, aktualisierte `docs/`, ein Branch und ein PR pro Task.
+**Skills:** `test-driven-development`, `subagent-driven-development`, `verification-before-completion` (lädt der Agent meist selbst)
+
+Pro Task derselbe Ablauf:
+1. Task- und State-Datei lesen, dazu Architektur, ADR und Requirements.
+2. Neue Pakete mit Vordix prüfen.
+3. Test schreiben, er ist rot.
+4. Code schreiben, bis der Test grün ist.
+5. Doku im Vault nachziehen (`Fachliche-Doku.md`, `Technische-Doku.md`; Requirements oder ADR, wenn der Task abweicht).
+6. Sichtbare Änderung: `e2e/tests/pr-proof.spec.ts` neu schreiben (siehe `AGENTS.md`, „Beweis im PR“).
+7. State-Datei mit echtem Test-Output und Commit-Hash, dann `status: done`.
+8. Branch pushen, PR mit `gh pr create` öffnen, frischen `reviewer` prüfen lassen, bei grünem „PR ok“ mergen.
+
+```text
+Arbeite die Tasks in docs/05-Tasks/ in der Reihenfolge von depends_on ab. Pro Task: Test rot, Code, Test grün, Doku, State-Datei mit Output, Commit. Halte an, wenn ein Task nicht wie geplant geht.
+```
+
+Mit Sub-Agents (empfohlen): siehe „Sub-Agents“ unten. Eine Session pro Task, dann frisch starten.
+
+Vier Fallen:
+
+| Falle | Gegenmittel |
+| --- | --- |
+| „Fertig!“ ohne Beweis | echter Test-Output in der State-Datei |
+| Erfundene oder alte Pakete (Slopsquatting) | Vordix vor jedem Install, Lockfile prüfen |
+| Ungefragte Extras (Login, Redis, Animationen) | auf Task-Datei und Non-Goals verweisen |
+| Kontextverfall: der Agent dreht sich im Kreis | State-Datei sichern, committen, frische Session |
+
+**Fertig, wenn:** jeder Task `status: done` hat und seine State-Datei echten Test-Output zeigt.
+
+---
+
+## Schritt 7 · Deployment & PR-Pipeline
+
+**Ziel:** Der Dienst läuft auf Render. Jeder Task geht als PR durch die PR-Pipeline.
+**Ergebnis:** angepasste `render.yaml` und `.github/workflows/pr.yml`, Live-URL mit `/api/health` = 200
+
+Meist erledigt das der CI- und Render-Task aus Schritt 5. Sonst:
+
+```text
+Pass render.yaml und .github/workflows/pr.yml an den Stack aus ADR-001-Stack.md an, so dass kein Job still übersprungen wird. Öffne dafür einen PR, warte auf grünes „PR ok“ und merge. Sag mir dann genau, was ich in Render klicken und eintragen muss.
+```
+
+Ablauf:
+1. Der Agent schreibt `render.yaml` (Beispiel im Repo: Python plus Node). Commit und Push.
+2. **Du:** Render → *New* → *Blueprint* → Repo wählen. Secrets mit `sync: false` (z. B. die Admin-PIN als Hash) im Render-Dashboard eintragen.
+3. `autoDeployTrigger: checksPass`: Render deployt `main` erst, wenn alle GitHub-Checks auf dem Commit grün sind. Der Standard wäre `commit`, also sofort.
+4. Der Healthcheck (`healthCheckPath: /api/health`) entscheidet, ob die neue Version Traffic bekommt.
+5. Der Agent prüft `/api/health` auf 200 und trägt die Live-URL in `docs/06-Knowledge-Base/Technische-Doku.md` ein.
+
+Die PR-Pipeline (`.github/workflows/pr.yml`) prüft nur, was der PR berührt:
+
+| Der PR ändert … | Es laufen |
+| --- | --- |
+| nur Doku im Vault | Gitleaks, PR ok |
+| `backend/` | Backend-Tests, E2E in Chromium |
+| `frontend/` | Build und Unit-Tests, E2E in Chromium |
+| Lockfile oder `requirements.txt` | alles, dazu Trivy für die neuen Pakete |
+| Workflow, Test-Setup, `render.yaml` | alles |
+
+„PR ok“ ist der eine Sammel-Check. Rot heißt kein Merge. Der Reviewer ist eine frische Session oder ein Mensch, nie der Autor-Agent.
+Beweis: `e2e/tests/pr-proof.spec.ts` schreibt `proof/desktop.png`, `proof/phone.png` und `proof/flow.webm`. Die Pipeline verlinkt sie als PR-Kommentar.
+
+**Fertig, wenn:** `curl -s -o /dev/null -w "%{http_code}" <URL>/api/health` den Wert `200` liefert.
+
+---
+
+## Schritt 8 · Main-Pipeline
+
+**Ziel:** Ein Merge auf `main` startet volle Suite und Scans. Render deployt erst bei grünen Checks.
+**Ergebnis:** angepasste `.github/workflows/main.yml`, ein gemergter PR mit Deploy.
+
+Ablauf: PR gemergt → volle Suite in allen Browsern → Gitleaks (ganze Git-Historie) und Trivy (Pakete und Konfiguration, mit `Dockerfile` auch das Image) → alle Checks grün → Render deployt → Healthcheck → live. Kein Release-Tag nötig.
+
+```text
+Pass .github/workflows/main.yml an den Stack aus ADR-001-Stack.md an. Merge danach einen PR und zeig mir mit gh run list, dass Main grün ist und Render deployt hat.
+```
+
+- Gibt es auf dem Commit gar keinen Check, deployt Render bei `checksPass` nicht. Das ist die häufigste Falle.
+- Actions sind auf den Commit-SHA gepinnt, Scanner-Images auf den Digest. Grund: Im März 2026 wurde `trivy-action` gekapert (GHSA-69fq-xp46-6x23). Dependabot hält die gepinnten Actions aktuell.
+- Ein rotes Gate heißt: kein Deploy. Behebe den Fehler. Schwäche nie einen Test.
+
+**Fertig, wenn:** der letzte Lauf „Main“ auf `main` grün ist und Render diese Version ausliefert.
+
+---
+
+## Schritt 9 · Security
+
+**Ziel:** Lockfile geprüft, Befunde behoben und erneut geprüft, Review in frischer Session.
+
+| Ebene | Risiko mit AI | Gegenmaßnahme |
+| --- | --- | --- |
+| Lieferkette | erfundene Pakete, alte Versionen, gekaperte Actions | Vordix vor jedem Install, Lockfile-Audit, Actions per SHA, Trivy |
+| Secrets & Config | Keys im Chat, im Code, im Frontend-Bundle | `.env` plus `.gitignore`, Env-Variablen, Secret-Scan, Deny-Regel für `.env` |
+| Eigener Code | SQL-Injection, XSS, PIN im Klartext, fehlende Limits | frischer Reviewer, Tests für falsche PIN und böse Eingaben |
+
+Lockfile prüfen (Dateiname an den Stack anpassen):
+
+```bash
+curl -sS --data-binary @package-lock.json 'https://security.vordix.ai/v1/check/file?filename=package-lock.json'
+```
+
+```text
+Prüf alle Lockfiles mit Vordix, behebe die Befunde, prüf erneut und öffne dafür einen PR. Lass danach den reviewer in einer frischen Session den Code auf SQL-Injection, XSS, PIN-Handling und fehlende Limits prüfen.
+```
+
+Die Admin-PIN kommt aus einer Env-Variable, wird nur gehasht verglichen und steht in keiner API-Antwort. Ist ein Key im Repo gelandet: sofort widerrufen und neu erzeugen; die Git-Historie behält ihn.
+
+**Fertig, wenn:** der erneute Lockfile-Check keinen offenen Befund hat und der Review-PR gemergt ist.
+
+---
+
+## Schritt 10 · Iteration & Live-Test
+
+**Ziel:** Ein neues Feature geht einmal den ganzen Weg bis auf die Live-URL.
+
+Ablauf: neue Anforderung in `Requirements.md` → Agent legt den Task an, du gibst frei → Test zuerst, dann Code → Doku im selben PR → Pipeline grün, Merge → Render deployt → live testen.
+
+```text
+Neue Anforderung: <Feature in einem Satz>. Trag sie mit prüfbarem Akzeptanzkriterium in Requirements.md ein, leg den Task nach _TEMPLATE-task an und zeig ihn mir zur Freigabe. Arbeite ihn danach wie in Schritt 6 ab, bis er live ist.
+```
+
+Beispiele: Export als CSV, ein Filter, Dark Mode. Ruf die Live-URL vor dem Test einmal auf, damit der Dienst wach ist.
+
+---
+
+## Sub-Agents
+
+Im Repo liegen vier Rollen für jeden Agenten: `hauptsession`, `manager`, `implementer`, `reviewer`. Der Inhalt ist überall gleich, nur das Dateiformat unterscheidet sich.
+
+**Session + Sub-Agents:** Starte deinen Agenten normal und sag: „Setze den Task `<Ordner>` mit dem implementer um und lass ihn danach vom reviewer prüfen.“
+**Drei Ebenen (empfohlen):** Starte die Haupt-Session als Rolle `hauptsession` und gib ihr ein Epic. Der `manager` verteilt an `implementer` und `reviewer`. Jede Ebene sieht nur, was sie braucht.
+
+| Agent | Dateien | Haupt-Session starten | Hinweis |
+| --- | --- | --- | --- |
+| Claude Code | `.claude/agents/*.md` | `claude --agent hauptsession` | Sub-Agents dürfen bis drei Ebenen tief eigene Sub-Agents starten. |
+| Codex CLI | `.codex/agents/*.toml` | `codex`, dann: „Arbeite als Haupt-Session nach AGENTS.md.“ | Ohne Haupt-Session-Datei. Weitere Sub-Agents sind nicht dokumentiert: sonst zwei Ebenen. |
+| OpenCode | `.opencode/agents/*.md` | In der TUI mit Tab `hauptsession` wählen | Rechte über `permissions` (V2-Format). |
+| Antigravity (`agy`) | `.agents/agents/*.md` | Im Panel `/agents` `hauptsession` wählen | Ein falscher Tool-Name in `tools` kann den Sub-Agenten hängen lassen. |
+| Gemini CLI | `.gemini/agents/*.md` | `gemini`, dann: „Arbeite als Haupt-Session nach AGENTS.md.“ | Nur zwei Ebenen, darum nur `implementer` und `reviewer`. |
+| GitHub Copilot | `.github/agents/*.agent.md` | `copilot --agent hauptsession`, in VS Code im Agent-Menü | In VS Code drei Ebenen nur mit `chat.subagents.allowInvocationsFromSubagents: true`. |
+
+Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
+
+---
+
+## Wenn es hakt
+
+| Problem | Lösung |
+| --- | --- |
+| `git push` fragt nach Passwort | `gh auth login` (GitHub.com, HTTPS) neu, dann `gh auth status`. |
+| Render sieht das Repo nicht | GitHub → Settings → Applications → Render: Zugriff auf das Repo erlauben. |
+| Erster Render-Build dauert 4–5 Minuten | Weiterarbeiten, z. B. Doku im Vault nachziehen. |
+| Erster Aufruf der URL dauert ~1 Minute | Der Dienst schläft nach 15 Minuten. Vor dem Test einmal aufrufen. |
+| Daten sind nach Deploy weg | Das Dateisystem ist flüchtig. Für heute okay. |
+| Render deployt nicht | Bei `checksPass` braucht der Commit grüne Checks. Prüf, ob `main.yml` läuft. |
+| Ein Test-Job läuft nie | Pfade und Befehle in den Workflows an den Stack anpassen. |
+| `/grill-me` startet nicht | Skills installieren und den Namen tippen. In Codex `$grill-me`. |
+| Der Agent sieht den Vault nicht | Vault in `docs/` im Repo nutzen oder den Prompt aus 1.5 stellen. |
+| Der Agent erfindet ein Paket oder meldet „fertig“ ohne Beweis | Vordix vor jedem Install. Echten Test-Output in der State-Datei verlangen. |
+| Der Agent baut ungefragte Extras | Auf Task-Datei und Non-Goals verweisen. |
+| Der Agent dreht sich im Kreis | State-Datei sichern, committen, frische Session. Nur Task-Datei und exakten Fehler zeigen. |
+| Ein Secret ist im Chat oder Commit gelandet | Sofort widerrufen und neu erzeugen. |
+| API-Limit beim Agenten | Zweier-Team: eine Person tippt, eine liest mit. |
+
+---
+
+## Ressourcen
+
+**Coding-Agents**
+- Claude Code: https://code.claude.com/docs
+- Codex CLI: https://github.com/openai/codex
+- Gemini CLI: https://github.com/google-gemini/gemini-cli
+- OpenCode: https://opencode.ai
+- GitHub Copilot: https://github.com/features/copilot
+
+**Editoren und IDEs**
+- VS Code: https://code.visualstudio.com
+- Cursor: https://cursor.com
+- JetBrains AI: https://www.jetbrains.com/ai/
+
+**Remote und parallele Agents**
+- Rex (Superlogical): https://superlogical.com/rex
+- Herdr: https://herdr.dev · Code: https://github.com/ogulcancelik/herdr
+- T3 Code: https://t3.codes · Code: https://github.com/pingdotgg/t3code
+- Capy: https://capy.ai
+- Klassisch: tmux https://github.com/tmux/tmux · zellij https://zellij.dev · Tailscale https://tailscale.com
+
+**Skills und Task-Format**
+- skills.sh (Verzeichnis und Installer): https://skills.sh
+- Superpowers: https://github.com/obra/superpowers
+- Matt Pocock Skills (grill-me, grilling, grill-with-docs, domain-modeling, to-tickets): https://github.com/mattpocock/skills
+- agenttasks.dev (Vorbild für die Task-Ordner): https://agenttasks.dev
+- Model Context Protocol (MCP): https://modelcontextprotocol.io
+
+**Sub-Agents je Agent**
+- Claude Code: https://code.claude.com/docs/en/sub-agents
+- Codex: https://developers.openai.com/codex/subagents
+- OpenCode: https://opencode.ai/docs/agents
+- Antigravity: https://antigravity.google/docs/subagents
+- Gemini CLI: https://geminicli.com/docs/core/subagents/
+- GitHub Copilot CLI: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli · VS Code: https://code.visualstudio.com/docs/copilot/customization/custom-agents
+
+**Werkzeuge im Projekt**
+- Obsidian: https://obsidian.md · Bases: https://help.obsidian.md/bases · Kanban-Plugin: https://github.com/mgmeyers/obsidian-kanban
+- GitHub CLI: https://cli.github.com
+- Vordix Security: https://security.vordix.ai
+- Render Free Tier: https://render.com/docs/free · Blueprint (`render.yaml`): https://render.com/docs/blueprint-spec · Native Runtimes: https://render.com/docs/native-runtimes
+- Playwright: https://playwright.dev
+- Gitleaks: https://github.com/gitleaks/gitleaks
+- Trivy: https://trivy.dev
+- Dependabot: https://docs.github.com/en/code-security/dependabot
+
+**Git lernen**
+- Learn Git Branching (interaktiv im Browser): https://learngitbranching.js.org

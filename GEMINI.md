@@ -2,8 +2,10 @@
 
 Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 
-## Setup-Hilfe
-- Fragt jemand nach dem Setup (GitHub CLI, Obsidian, Vordix-MCP, Render, Secrets), führe ihn Schritt für Schritt durch `PROJEKT-INTRO.md` im Repo-Root und prüfe jeden Schritt mit einem Befehl.
+## Ablauf: `WORKSHOP-ABLAUF.md`
+- `WORKSHOP-ABLAUF.md` beschreibt, worum es im Projekt geht: die Schritte von Setup bis live, ihre Reihenfolge, Ergebnisse, Skills und Prompts.
+- Richte deine Arbeit danach aus. Kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist; keine Implementierung vor dem freigegebenen Task-Baum.
+- Fragt jemand nach dem Setup (GitHub CLI, Obsidian, Vordix-MCP, Render, Secrets), führ ihn durch Schritt 1 und prüf jeden Schritt mit einem Befehl.
 
 ## Arbeitsweise mit Sub-Agents
 - Rollen-Dateien liegen je Agent bereit: `.claude/agents/`, `.codex/agents/`, `.opencode/agents/`, `.agents/agents/` (Antigravity), `.github/agents/` (Copilot), `.gemini/agents/` (Gemini CLI, nur `implementer` und `reviewer`).
@@ -28,7 +30,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 - Es läuft auf dem **Render Free Tier**.
 
 ## Tech Stack
-- Die Person wählt den Stack in Kapitel 4. Er steht verbindlich in `docs/02-Architektur/ADR-001-Stack.md`. Ohne ausgefüllten ADR legst du keinen Code an.
+- Die Person wählt den Stack in Schritt 4. Er steht verbindlich in `docs/02-Architektur/ADR-001-Stack.md`. Ohne ausgefüllten ADR legst du keinen Code an.
 - **Frontend:** web-basiert, baut zu HTML, CSS und JS. Semantisches HTML (Labels und Rollen für Playwright).
 - **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere per `Dockerfile`.
 - **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`.
