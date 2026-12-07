@@ -534,7 +534,9 @@ Die Details stehen in [`VOM-WORKSHOP-ZUM-PRODUKT.md`](VOM-WORKSHOP-ZUM-PRODUKT.m
 | E-Mail | Resend zum Senden, Cloudflare Email Routing zum Empfangen, SPF/DKIM/DMARC |
 | Domain und DNS | Domain bei Cloudflare, Hetzner oder INWX, CNAME auf Render |
 | Hosting | Render bezahlt; später ein eigener Server (virtuell oder dediziert) bei Hetzner oder DigitalOcean, Cloudflare Workers, Azure |
+| Dateien | Object Storage (Cloudflare R2, Hetzner, S3) mit Presigned URLs, nicht die Server-Disk |
 | Login und Rechte | Clerk, Better Auth, Zitadel oder Keycloak; Rechte im eigenen Backend |
+| Zahlungen | Stripe oder Mollie (du verkaufst) oder Paddle, Lemon Squeezy (Merchant of Record); freischalten erst nach Webhook |
 | Impressum und Datenschutz | Impressum, Datenschutzerklärung, AVV mit jedem Anbieter |
 | Cookies und Analytics | Cloudflare Web Analytics oder Plausible, ohne Cookies |
 | Performance und SEO | Lighthouse in der Pipeline, Core Web Vitals, `title`, `description`, `sitemap.xml` |

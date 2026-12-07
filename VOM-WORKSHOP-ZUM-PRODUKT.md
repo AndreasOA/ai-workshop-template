@@ -21,12 +21,14 @@ Die Folien „Ausblick“ im Workshop zeigen dieselben Themen, eine Folie pro Th
 6. [E-Mail](#e-mail)
 7. [Domain und DNS](#domain-und-dns)
 8. [Hosting](#hosting)
-9. [Login und Rechte](#login-und-rechte)
-10. [Impressum und Datenschutz](#impressum-und-datenschutz)
-11. [Cookies und Analytics](#cookies-und-analytics)
-12. [Performance und SEO](#performance-und-seo)
-13. [Team und Prozess](#team-und-prozess)
-14. [Links](#links)
+9. [Dateien und Object Storage](#dateien-und-object-storage)
+10. [Login und Rechte](#login-und-rechte)
+11. [Zahlungen](#zahlungen)
+12. [Impressum und Datenschutz](#impressum-und-datenschutz)
+13. [Cookies und Analytics](#cookies-und-analytics)
+14. [Performance und SEO](#performance-und-seo)
+15. [Team und Prozess](#team-und-prozess)
+16. [Links](#links)
 
 ---
 
@@ -37,7 +39,7 @@ Nicht alles auf einmal. Diese Reihenfolge hat sich bewährt:
 | Wann | Was |
 | --- | --- |
 | Vor dem ersten echten Nutzer | Fehler-Tracking, Uptime-Check, Postgres mit Backups, eigene Domain, Impressum, Datenschutzerklärung |
-| Vor dem ersten zahlenden Kunden | Login mit Rollen, E-Mail mit SPF/DKIM/DMARC, AGB, getestete Wiederherstellung, Branch-Regeln mit menschlicher Freigabe, Notfall-Ablauf |
+| Vor dem ersten zahlenden Kunden | Login mit Rollen, Zahlungen, E-Mail mit SPF/DKIM/DMARC, AGB, getestete Wiederherstellung, Branch-Regeln mit menschlicher Freigabe, Notfall-Ablauf |
 | Mit dem Wachstum | Traces und Metriken, Produkt-Analytics, Feature Flags, Preview-Umgebungen, DORA-Kennzahlen, eigener Server |
 
 Ein Prompt für jeden Baustein, im Stil des Workshops:
@@ -287,6 +289,38 @@ Eine Spalte umbenennen oder löschen bricht die laufende alte Version. Deshalb i
 
 ---
 
+## Dateien und Object Storage
+
+**Frage:** Wohin mit Uploads, Bildern und Exporten?
+
+Nicht auf die Disk des Servers. Auf Render ist das Dateisystem flüchtig. Eine dauerhafte Disk gibt es nur im bezahlten Plan und nur für eine Instanz. Object Storage skaliert, ist günstig und vom Server unabhängig.
+
+| Werkzeug | Gut für | Achtung |
+| --- | --- | --- |
+| Cloudflare R2 | keine Gebühren für Downloads (Egress), passt zu Workers | — |
+| Amazon S3 | der Standard, sehr viele Optionen | Egress kostet |
+| Hetzner Object Storage | Rechenzentren in Deutschland und Finnland | — |
+| Backblaze B2 | günstig, gut für Backups | — |
+| DigitalOcean Spaces | mit eingebautem CDN | — |
+| Supabase Storage | wenn die Daten schon in Supabase liegen, mit Rechten pro Nutzer | — |
+
+Fast alle sprechen die **S3-API**. Der Code nutzt eine S3-Bibliothek (z. B. `boto3`, AWS SDK für JavaScript). Beim Wechsel ändern sich nur Adresse und Schlüssel.
+
+**Zum Start:** Cloudflare R2 oder Hetzner Object Storage in einer EU-Region.
+
+**Regeln**
+- Der Browser lädt direkt in den Bucket, über eine **Presigned URL**: Das Backend erzeugt eine kurz gültige URL für genau eine Datei. Die Datei geht nicht durch den eigenen Server.
+- In der Datenbank steht nur der Schlüssel der Datei, nicht die Datei.
+- Bucket privat. Öffentliche Bilder über ein CDN oder eine eigene Domain ausliefern.
+- Typ und Größe vor dem Upload prüfen. Dateinamen selbst vergeben (z. B. UUID), nie den Namen des Nutzers übernehmen.
+- Zugangsschlüssel sind Secrets auf Render, mit Rechten nur für diesen Bucket.
+- Versionierung oder Lifecycle-Regeln gegen versehentliches Löschen. Alte Exporte automatisch löschen.
+- Löscht ein Nutzer sein Konto, gehen seine Dateien mit (DSGVO Art. 17).
+
+**Hintergrund-Jobs:** E-Mails senden, Exporte bauen oder Bilder verkleinern läuft nicht in der Anfrage. Dafür gibt es Queues und geplante Jobs: Render Background Workers und Cron Jobs, Cloudflare Queues, bei Python z. B. Celery oder RQ, bei Node BullMQ.
+
+---
+
 ## Login und Rechte
 
 **Frage:** Wer bist du, und was darfst du?
@@ -315,6 +349,38 @@ Passwörter nie selbst speichern. Nimm einen Anbieter oder eine geprüfte Biblio
 - Login- und Reset-Endpunkte bekommen ein Rate Limit.
 - Für Firmenkunden später SSO (SAML oder OIDC) und SCIM für die Nutzer-Verwaltung.
 - Der Anbieter gehört in die Datenschutzerklärung. Bei US-Anbietern das EU-US Data Privacy Framework prüfen.
+
+---
+
+## Zahlungen
+
+**Frage:** Wie kommt Geld rein, und wer kümmert sich um Steuer und Rechnungen?
+
+Die wichtigste Entscheidung ist nicht der Anbieter, sondern das Modell:
+
+| Modell | Anbieter | Du machst | Gebühren |
+| --- | --- | --- | --- |
+| Du verkaufst selbst | Stripe, Mollie | Umsatzsteuer je EU-Land (OSS), Rechnungen, Rückerstattungen, Mahnungen | geringer |
+| Merchant of Record | Paddle, Lemon Squeezy | fast nichts davon: Der Anbieter verkauft in deinem Namen und erledigt Steuer, Rechnungen und Rückerstattungen | höher |
+
+| Anbieter | Gut für |
+| --- | --- |
+| Stripe | Zahlungen, Abos, Rechnungen, Kundenportal; Stripe Tax berechnet die Steuer |
+| Mollie | Anbieter aus den Niederlanden, EU-Zahlarten wie EPS, iDEAL, Klarna, SEPA |
+| Paddle | Merchant of Record für SaaS |
+| Lemon Squeezy | Merchant of Record für kleine SaaS und digitale Produkte (gehört seit 2024 zu Stripe) |
+
+**Zum Start:** Für ein kleines Team, das Software an Privatkunden in mehreren EU-Ländern verkauft, ist ein Merchant of Record oft einfacher. Wer an Firmen oder nur im Inland verkauft, fährt mit Stripe oder Mollie meist günstiger. Klär das mit der Steuerberatung.
+
+**Steuer in der EU:** Wer digitale Leistungen an Privatkunden in anderen EU-Ländern verkauft, zahlt ab 10.000 Euro Umsatz EU-weit die Umsatzsteuer des Kundenlandes. Gemeldet wird über das OSS-Verfahren (One-Stop-Shop).
+
+**Regeln**
+- Kartendaten nie selbst verarbeiten. Nur Checkout oder Payment-Element des Anbieters nutzen. Sonst gilt PCI-DSS in voller Breite.
+- Freischalten erst, wenn der **Webhook** die Zahlung bestätigt. Nie auf den Redirect nach dem Checkout vertrauen.
+- Webhooks mit der Signatur prüfen und idempotent verarbeiten: Jedes Ereignis wirkt nur einmal, auch wenn es zweimal kommt.
+- In Tests und Pipeline nur Testmodus und Test-Keys. Live-Keys sind Secrets auf Render.
+- Für jeden Zahlungs-Status ein Test: bezahlt, fehlgeschlagen, erstattet, Abo gekündigt.
+- AGB, Widerrufsbelehrung und Preise mit Steuer stehen, bevor die erste Zahlung kommt (siehe „Impressum und Datenschutz“).
 
 ---
 
@@ -485,6 +551,14 @@ Branch-Regeln auf privaten Repos brauchen je nach Funktion einen bezahlten GitHu
 - Cloudflare Workers: https://developers.cloudflare.com/workers/
 - Azure App Service: https://azure.microsoft.com/products/app-service · Container Apps: https://azure.microsoft.com/products/container-apps
 - Coolify: https://coolify.io · Dokploy: https://dokploy.com · Kamal: https://kamal-deploy.org · Caddy: https://caddyserver.com
+
+**Dateien und Zahlungen**
+- Cloudflare R2: https://developers.cloudflare.com/r2/ · Amazon S3: https://aws.amazon.com/s3/ · Hetzner Object Storage: https://www.hetzner.com/storage/object-storage/ · Backblaze B2: https://www.backblaze.com/cloud-storage · DigitalOcean Spaces: https://www.digitalocean.com/products/spaces · Supabase Storage: https://supabase.com/storage
+- Presigned URLs (S3): https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html
+- Render Background Workers und Cron Jobs: https://render.com/docs/background-workers · https://render.com/docs/cronjobs
+- Stripe: https://stripe.com · Webhooks: https://docs.stripe.com/webhooks · Stripe Tax: https://stripe.com/tax
+- Mollie: https://www.mollie.com · Paddle: https://www.paddle.com · Lemon Squeezy: https://www.lemonsqueezy.com
+- EU One-Stop-Shop (OSS): https://vat-one-stop-shop.ec.europa.eu
 
 **Login**
 - Clerk: https://clerk.com · Auth0: https://auth0.com · Supabase Auth: https://supabase.com/auth
