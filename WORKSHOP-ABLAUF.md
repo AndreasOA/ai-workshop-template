@@ -219,6 +219,20 @@ Vorbild: `beispiel-askboard/docs/04-Design/` (DESIGN.md, Style Tile, drei Mockup
 
 Eine Bleistiftskizze auf Papier geht auch: fotografieren und dem Agenten mit dem Prompt oben geben.
 
+**UI-Bibliotheken:** Fertige Komponenten (Buttons, Dialoge, Formulare, Tabellen) sparen Zeit und sind meist schon barrierefrei. Welche passt, hängt vom Frontend-Framework ab. Du wählst sie in Schritt 4 mit dem Stack und trägst sie in `ADR-001-Stack.md` ein.
+Die Tokens aus `DESIGN.md` werden dann das Theme der Bibliothek, z. B. die CSS-Variablen von shadcn/ui. `npx @google/design.md export --format css-tailwind` erzeugt dafür einen Tailwind-v4-`@theme`-Block. Jedes Paket vorher mit Vordix prüfen.
+
+| Framework | Empfehlung | Weitere verbreitete |
+| --- | --- | --- |
+| React | [shadcn/ui](https://ui.shadcn.com): Komponenten als Code im eigenen Repo, Tailwind und CSS-Variablen, auf Radix; eigener MCP-Server | [MUI](https://mui.com), [Mantine](https://mantine.dev), [Chakra UI](https://chakra-ui.com), [Ant Design](https://ant.design), [HeroUI](https://heroui.com), [Radix UI](https://www.radix-ui.com), [Headless UI](https://headlessui.com) |
+| Vue / Nuxt | [shadcn-vue](https://www.shadcn-vue.com): dieselbe Idee für Vue, auf Reka UI | [Vuetify](https://vuetifyjs.com), [PrimeVue](https://primevue.org), [Nuxt UI](https://ui.nuxt.com), [Quasar](https://quasar.dev), [Element Plus](https://element-plus.org), [Reka UI](https://reka-ui.com) |
+| Svelte | [shadcn-svelte](https://www.shadcn-svelte.com) | [Skeleton](https://www.skeleton.dev), [Bits UI](https://bits-ui.com) |
+| Angular | [Angular Material](https://material.angular.dev) | [PrimeNG](https://primeng.org) |
+| Ohne Framework (schlichtes HTML, Server-Templates) | `tokens.css` direkt, ergänzt um [Pico CSS](https://picocss.com) | [Tailwind CSS](https://tailwindcss.com), [daisyUI](https://daisyui.com), [Bootstrap](https://getbootstrap.com), [Web Awesome](https://webawesome.com) (Web Components), [Open Props](https://open-props.style) |
+
+Warum shadcn/ui als Empfehlung: Der Code liegt im Repo statt in `node_modules`. Der Agent kann ihn lesen und an `DESIGN.md` anpassen, und das Theme sind CSS-Variablen wie unsere Tokens. Agents kennen es gut.
+Für einen Tag reicht eine Bibliothek. Zwei mischen heißt doppelte Styles und doppelte Bugs.
+
 **Fertig, wenn:** `DESIGN.md` ohne Fehler durch den Lint läuft, jeder Hauptscreen aus den Requirements ein Mockup hat und du Style Tile und Mockups freigegeben hast (Frontmatter von `DESIGN.md` bleibt im DESIGN.md-Format; die Freigabe ist der Commit „Design freigegeben“).
 
 ---
@@ -231,6 +245,7 @@ Eine Bleistiftskizze auf Papier geht auch: fotografieren und dem Agenten mit dem
 
 Erst die Architektur, dann der Stack. Die Stack-Regeln:
 - Frontend: alles, was zu HTML, CSS und JS baut (React, Vue, Svelte, schlichtes HTML). Das Backend liefert die gebauten Dateien aus.
+- UI-Bibliothek: passend zum Framework (siehe Schritt 3b, „UI-Bibliotheken“). Sie übernimmt die Tokens aus `DESIGN.md` als Theme.
 - Backend: direkt auf Render Node.js oder Bun, Python, Ruby, Go, Rust, Elixir. PHP, Java, .NET per `Dockerfile`.
 - E2E-Tests immer mit Playwright (TypeScript) unter `e2e/`.
 - Ein einziger Render-Dienst liefert das gebaute Frontend selbst aus: keine zweite URL, keine CORS-Probleme.
@@ -518,6 +533,13 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 - Penpot (Open Source, selbst hostbar): https://penpot.app · Code: https://github.com/penpot/penpot · MCP: https://help.penpot.app/mcp/
 - Google Stitch: https://stitch.withgoogle.com
 - Kontrast prüfen (WCAG): https://webaim.org/resources/contrastchecker/
+
+**UI-Bibliotheken**
+- React: shadcn/ui https://ui.shadcn.com (Theming: https://ui.shadcn.com/docs/theming · MCP: https://ui.shadcn.com/docs/mcp) · MUI https://mui.com · Mantine https://mantine.dev · Chakra UI https://chakra-ui.com · Ant Design https://ant.design · HeroUI https://heroui.com · Radix UI https://www.radix-ui.com · Headless UI https://headlessui.com
+- Vue: shadcn-vue https://www.shadcn-vue.com · Vuetify https://vuetifyjs.com · PrimeVue https://primevue.org · Nuxt UI https://ui.nuxt.com · Quasar https://quasar.dev · Element Plus https://element-plus.org · Reka UI https://reka-ui.com
+- Svelte: shadcn-svelte https://www.shadcn-svelte.com · Skeleton https://www.skeleton.dev · Bits UI https://bits-ui.com
+- Angular: Angular Material https://material.angular.dev · PrimeNG https://primeng.org
+- Ohne Framework: Pico CSS https://picocss.com · Tailwind CSS https://tailwindcss.com · daisyUI https://daisyui.com · Bootstrap https://getbootstrap.com · Web Awesome https://webawesome.com · Open Props https://open-props.style
 
 **Werkzeuge im Projekt**
 - Obsidian: https://obsidian.md · Bases: https://help.obsidian.md/bases · Kanban-Plugin: https://github.com/mgmeyers/obsidian-kanban

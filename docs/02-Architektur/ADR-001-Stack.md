@@ -15,6 +15,7 @@ Was verlangen die Requirements (vor allem die NFR)? Was erlaubt das Render Free 
 | --- | --- | --- |
 | Backend | | |
 | Frontend | | |
+| UI-Bibliothek | | Theme aus `docs/04-Design/DESIGN.md` |
 | Daten | | |
 | Unit-Tests | | |
 | E2E-Tests | Playwright | gleiche Werkzeuge für alle |

@@ -32,7 +32,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 ## Tech Stack
 - Die Person wählt den Stack in Schritt 4. Er steht verbindlich in `docs/02-Architektur/ADR-001-Stack.md`. Ohne ausgefüllten ADR legst du keinen Code an.
 - **Frontend:** web-basiert, baut zu HTML, CSS und JS. Semantisches HTML (Labels und Rollen für Playwright).
-- **Design:** `docs/04-Design/DESIGN.md` ist verbindlich. Das Frontend nutzt nur die Tokens aus `docs/04-Design/tokens.css` (keine eigenen Farben, Größen oder Abstände) und folgt den Mockups. Weicht ein Screen ab, ändere zuerst `DESIGN.md` und das Mockup.
+- **Design:** `docs/04-Design/DESIGN.md` ist verbindlich. Das Frontend nutzt nur die Tokens aus `docs/04-Design/tokens.css`, direkt oder als Theme der UI-Bibliothek aus `ADR-001-Stack.md` (keine eigenen Farben, Größen oder Abstände), und folgt den Mockups. Weicht ein Screen ab, ändere zuerst `DESIGN.md` und das Mockup.
 - **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere per `Dockerfile`.
 - **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`.
 - **Hosting:** ein einziger Render Web Service (`render.yaml`). Das Backend liefert das gebaute Frontend selbst aus.
