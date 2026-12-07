@@ -3,7 +3,7 @@ type: dashboard
 ---
 # Dashboard
 
-Startseite deines Vaults. Alle Schritte, Skills und Prompts stehen in `WORKSHOP-ABLAUF.md` im Repo-Root. Ein fertiges Beispiel liegt unter `beispiel-askboard/docs/`.
+Startseite deines Vaults. Alle Schritte, Skills und Prompts stehen in `WORKSHOP-ABLAUF.md` im Repo-Root.
 
 ## 1. Produkt
 - [[Produktvision]]: Schritt 2, optional mit `brainstorming`

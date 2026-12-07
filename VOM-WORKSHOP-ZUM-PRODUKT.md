@@ -120,7 +120,7 @@ Wechselt man den Anbieter, ändert sich nur die Ziel-Adresse (`OTEL_EXPORTER_OTL
 ```bash
 pip install opentelemetry-distro opentelemetry-exporter-otlp
 opentelemetry-bootstrap -a install
-OTEL_SERVICE_NAME=askboard \
+OTEL_SERVICE_NAME=mein-projekt \
 OTEL_EXPORTER_OTLP_ENDPOINT=https://<ziel> \
 opentelemetry-instrument uvicorn app.main:app
 ```
@@ -131,7 +131,7 @@ Für Node gibt es `@opentelemetry/auto-instrumentations-node`. Pakete vorher mit
 
 ## Datenbank wählen
 
-**Faustregel:** Daten, die zusammenhängen (Nutzer, Räume, Fragen, Stimmen), gehören in eine relationale Datenbank. Für die meisten Produkte ist das PostgreSQL. Die eigentliche Frage ist: Wer betreibt sie?
+**Faustregel:** Daten, die zusammenhängen (Nutzer, Bestellungen, Einträge, Kommentare), gehören in eine relationale Datenbank. Für die meisten Produkte ist das PostgreSQL. Die eigentliche Frage ist: Wer betreibt sie?
 
 **Warum nicht SQLite auf Render?** Das Dateisystem eines Render-Dienstes ist flüchtig. Bei jedem Deploy sind die Daten weg. Im Workshop ist das in Ordnung, für ein Produkt nicht.
 
@@ -417,7 +417,7 @@ Keine Rechtsberatung. Prüf vor dem Start mit WKO, IHK oder einer Anwältin.
 | PostHog | einstellbar | Produkt-Analytics, Funnels, Feature Flags, Session Replay, EU-Cloud |
 | Google Analytics 4 | ja | Marketing und Werbung |
 
-**Zum Start:** Cloudflare Web Analytics oder Plausible. Ein Ereignis für das Erfolgsmaß, zum Beispiel „Frage gestellt“.
+**Zum Start:** Cloudflare Web Analytics oder Plausible. Ein Ereignis für das Erfolgsmaß, zum Beispiel „Eintrag angelegt“.
 
 **Regeln**
 - Technisch nötige Cookies (Session, Sprache, Warenkorb) brauchen keine Einwilligung.
@@ -464,7 +464,7 @@ Keine Rechtsberatung. Prüf vor dem Start mit WKO, IHK oder einer Anwältin.
 
 ### SEO
 
-SEO zählt vor allem für die Landing Page und öffentliche Inhalte. Für eine App hinter einem Raum-Code oder Login zählt es kaum.
+SEO zählt vor allem für die Landing Page und öffentliche Inhalte. Für eine App hinter einem Login zählt es kaum.
 
 **Regeln**
 - Jede öffentliche Seite hat einen eigenen `<title>` und eine `<meta name="description">`.
@@ -473,7 +473,7 @@ SEO zählt vor allem für die Landing Page und öffentliche Inhalte. Für eine A
 - Open-Graph- und Twitter-Card-Tags mit Bild, damit geteilte Links gut aussehen.
 - Inhalt steht im HTML. Eine Single-Page-App rendert erst per JavaScript; für öffentliche Seiten Server-Side Rendering oder Prerendering nutzen.
 - Semantisches HTML: eine `h1` pro Seite, Überschriften in Reihenfolge, Alt-Texte für Bilder. Das hilft SEO und Barrierefreiheit zugleich.
-- Seiten, die nicht in die Suche sollen (Admin, Räume), bekommen `noindex`.
+- Seiten, die nicht in die Suche sollen (Admin, private Bereiche), bekommen `noindex`.
 
 ---
 

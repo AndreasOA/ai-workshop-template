@@ -16,12 +16,11 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 ## Projekt & Single Source of Truth
 - Produktvision, Requirements, Design, Architektur, Epics, Tasks und Knowledge Base liegen im Obsidian-Vault unter `docs/`.
 - **Task-Format (angelehnt an `agenttasks.dev`):** Jeder Task ist ein eigener Ordner unter `docs/05-Tasks/<epic>/<task-id>/`. Die Dateien heißen wie ihr Ordner, damit der Obsidian-Graph lesbare Namen zeigt:
-  - **Task-Datei** `<task-id>.md`, z. B. `t01-setup-healthcheck.md`: YAML-Frontmatter mit `status`, `epic`, `depends_on`, `gates` und die 4 Pflichtteile (Ist-Zustand, Zielzustand, Verifikation, Ansatz).
+  - **Task-Datei** `<task-id>.md`, z. B. `t01-grundgeruest.md`: YAML-Frontmatter mit `status`, `epic`, `depends_on`, `gates` und die 4 Pflichtteile (Ist-Zustand, Zielzustand, Verifikation, Ansatz).
   - **State-Datei** `<task-id>-state.md`: aktueller Fortschritt, Gates, Beweis-Outputs und Resume-Point für die nächste Session.
   - Die Epic-Datei heißt wie der Epic-Ordner (`epic-01-kern.md`). Ein Epic ist erst fertig, wenn alle Tasks darin fertig sind.
-  - Verweise sind Wikilinks, auch im Frontmatter: `epic: "[[epic-01-kern]]"`, `depends_on: ["[[t01-setup-healthcheck]]"]`. Im Text verlinkst du Requirements und Architektur, z. B. `[[Requirements]]`. Jeder Link ist eine Linie im Graph.
+  - Verweise sind Wikilinks, auch im Frontmatter: `epic: "[[epic-01-kern]]"`, `depends_on: ["[[t01-grundgeruest]]"]`. Im Text verlinkst du Requirements und Architektur, z. B. `[[Requirements]]`. Jeder Link ist eine Linie im Graph.
   - Neuer Task: Ordner `_TEMPLATE-task/` kopieren und Ordner und Dateien auf die Task-ID umbenennen.
-- Ein ausgefülltes Beispiel (AskBoard) liegt unter `beispiel-askboard/docs/`. Nutze es als Vorbild für Form und Tiefe, nicht als Inhalt.
 - Lies vor jedem Task zuerst `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, `docs/03-Requirements/Requirements.md` sowie Task-Datei **und** State-Datei des jeweiligen Task-Ordners. Bei Frontend-Tasks zusätzlich `docs/04-Design/DESIGN.md` und das passende Mockup unter `docs/04-Design/mockups/`.
 
 ## Leitplanken für die Produktidee
@@ -51,7 +50,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 1. **Kein Scope Creep:** Halte dich strikt an die Task-Datei und die Non-Goals in `docs/01-Vision/Produktvision.md`. Kein Login/OAuth, keine Extras, nach denen niemand gefragt hat.
 2. **Test-First (TDD):** Schreibe für neue Backend-Endpunkte und Business-Regeln zuerst fehlschlagende Unit-Tests (RED), dann die minimale Implementierung (GREEN). Räum danach auf (REFACTOR): Duplikate raus, klare Namen, kleine Funktionen. Die Tests bleiben dabei grün.
 3. **Verifikation & Handover (State-Datei):** Ein Task ist erst `done`, wenn alle Gates in der Task-Datei grün sind. Trage den echten Test-Output und Commit-Hash in die State-Datei ein, bevor du `status: done` in der Task-Datei setzt. Das passiert im PR, vor dem Merge. Was erst live prüfbar ist (die Render-URL), prüft die Person nach dem Merge. Werte für `status`: `scheduled`, `in_progress`, `blocked`, `done`. Übliche Gates: `packages_checked`, `tests_red`, `tests_green`, `build_green`, `e2e_green`, `pr_ok`, `verified`.
-4. **Playwright-Qualität:** Nutze `getByRole`, `getByLabel`, `getByTestId`. Niemals `waitForTimeout(...)`. Jeder E2E-Test erstellt seinen eigenen isolierten Raum.
+4. **Playwright-Qualität:** Nutze `getByRole`, `getByLabel`, `getByTestId`. Niemals `waitForTimeout(...)`. Jeder E2E-Test legt seine eigenen Testdaten an und hängt von keinem anderen ab.
 5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden. Ein neues Secret bekommt seinen Namen in `.env.example` und unter `envVars` in `render.yaml` (`sync: false`), nie seinen Wert. Die Sicherheits-NFR in `Requirements.md` gelten immer: Security-Header ab dem Walking Skeleton, Rate Limit und Längenprüfung für jeden neuen Schreib-Endpunkt, jeweils mit Test.
 6. **Doku synchron halten:** Aktualisiere nach Änderungen `docs/06-Knowledge-Base/Technische-Doku.md` bzw. `Fachliche-Doku.md`.
 7. **Du mergst nie selbst:** Bei grünem „PR ok“ meldest du den PR als bereit, mit Link und einer Zusammenfassung in drei Sätzen. Den Merge macht die Person.

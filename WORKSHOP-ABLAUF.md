@@ -4,7 +4,7 @@ Diese Datei ist der Leitfaden für das Projekt, für dich und für deinen Coding
 Zu jedem Schritt stehen hier das Ziel, das Ergebnis im Repo, der passende Skill, der Prompt und woran man sieht, dass er fertig ist. Am Ende stehen alle Links.
 
 **Worum es geht:** Du baust an einem Tag ein eigenes kleines Web-Produkt mit Frontend und Backend, zusammen mit einem Coding-Agenten. Erst klärst du das Warum und die Grenzen, dann plant ihr im Vault, dann baut der Agent Task für Task, getestet und auf Render deployt.
-Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`. Ein ausgefülltes Beispiel (AskBoard) liegt unter `beispiel-askboard/docs/`.
+Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`.
 
 ## Überblick
 
@@ -161,7 +161,6 @@ Optional, Marktrecherche:
 Recherchiere drei Wettbewerber und schreib je zwei Sätze dazu.
 ```
 
-Vorbild für Form und Tiefe: `beispiel-askboard/docs/01-Vision/Produktvision.md`.
 Ist die Idee zu groß oder braucht sie Login: streichen und in die Non-Goals schreiben.
 
 **Fertig, wenn:** alle fünf Bausteine ausgefüllt sind und du zugestimmt hast (Frontmatter `status: approved`). Commit „Produktvision“.
@@ -185,7 +184,7 @@ Das Interview klärt, was das Produkt tut, nicht wie es aussieht; den Look klär
 /grill-me Interviewe mich zu Produktvision.md, bis alle Features, Regeln und Fehlerfälle klar sind. Schreib das Ergebnis nach docs/03-Requirements/Requirements.md: FR, NFR und prüfbare Akzeptanzkriterien.
 ```
 
-Nach dem Interview streichst du, was zu groß für einen Tag ist. Vorbild: `beispiel-askboard/docs/03-Requirements/Requirements.md`.
+Nach dem Interview streichst du, was zu groß für einen Tag ist.
 
 Die Vorlage `Requirements.md` bringt vier Sicherheits-NFR mit (NFR-S1 bis NFR-S4: Security-Header, Rate Limits, Längenprüfung, gehashte PIN). Sie gelten in jedem Projekt; passe nur die Zahlen an. Erklärt sind sie in Schritt 9.
 
@@ -210,7 +209,6 @@ Alles öffnet sich im Browser, ohne Design-Werkzeug. Obsidian zeigt `DESIGN.md`;
 
 Der Agent fragt dich zuerst nach dem Look, dann schreibt er die Dateien. Danach schaust du Style Tile und Mockups am Handy (390px) und am Desktop an und sagst, was sich ändern soll („Akzent zu laut“, „mehr Abstand“). Der Agent ändert zuerst `DESIGN.md`, dann den Rest.
 Prüfen: `npx @google/design.md lint docs/04-Design/DESIGN.md` meldet Kontrast unter 4,5 : 1, kaputte Verweise und ungenutzte Tokens. Prüf das Paket vorher mit Vordix.
-Vorbild: `beispiel-askboard/docs/04-Design/` (DESIGN.md, Style Tile, drei Mockups).
 
 **Mit Design-Werkzeug (optional):** Die Dateien im Repo bleiben die Quelle. Ein Werkzeug liefert nur zu.
 
@@ -271,7 +269,7 @@ Installier die Werkzeuge für den Stack aus ADR-001-Stack.md und prüf jedes Pak
 
 **Walking Skeleton** heißt: das kleinste Grundgerüst, das schon den ganzen Weg geht, vom Code über die Pipeline bis live. Jeder spätere Task geht denselben Weg. Fehler in Build, Pipeline oder Hosting zeigen sich so am ersten Tag, nicht am letzten.
 
-Danach trägt der Agent die lokalen Befehle (Start, Test, Lint, Build, E2E) unter „Lokale Befehle“ in `AGENTS.md` ein. Vorbild: `beispiel-askboard/docs/02-Architektur/` und der Task `t01-setup-healthcheck` im Beispiel.
+Danach trägt der Agent die lokalen Befehle (Start, Test, Lint, Build, E2E) unter „Lokale Befehle“ in `AGENTS.md` ein.
 
 ### Live auf Render
 
@@ -328,7 +326,7 @@ So sind Tasks gebaut (angelehnt an https://agenttasks.dev):
 - State-Datei: was erledigt ist, mit Beweis, und wo die nächste Session weitermacht.
 - Epic = Elternordner mit der Datei `<epic>/<epic>.md`. Ein Epic ist erst fertig, wenn alle Tasks fertig sind.
 - Vertikal schneiden: jeder Task liefert einen lauffähigen Durchstich (Daten → API → UI → Test). Nicht „erst die ganze DB, dann die ganze UI“.
-- Pipeline und Render laufen seit dem Walking Skeleton. Der erste sichtbare Task bringt den Beweis-Test `pr-proof.spec.ts` mit, das letzte Epic die volle E2E-Suite. Vorbild: `t06-e2e-beweis` im Beispiel.
+- Pipeline und Render laufen seit dem Walking Skeleton. Der erste sichtbare Task bringt den Beweis-Test `pr-proof.spec.ts` mit, das letzte Epic die volle E2E-Suite.
 
 ```text
 Lies Vision, ADR-001 und Requirements. Schneid die Arbeit in 2–3 Epics mit je 2–4 vertikalen Tasks unter docs/05-Tasks/, nach der Vorlage _TEMPLATE-task. Jedes Akzeptanzkriterium hat genau einen Task für die Unit- oder API-Ebene; die E2E-Suite darf alle abdecken.
@@ -404,7 +402,7 @@ Vier Fallen:
 | Beweis (`e2e/tests/pr-proof.spec.ts`) | das Feature des aktuellen PR, als Bild und Video | bei jeder sichtbaren Änderung |
 
 - Playwright findet Elemente über `getByRole`, `getByLabel`, `getByTestId`. Kein `waitForTimeout`.
-- Jeder E2E-Test legt seine eigenen Daten an (z. B. einen eigenen Raum). Kein Test hängt von einem anderen ab.
+- Jeder E2E-Test legt seine eigenen Daten an (z. B. einen eigenen Eintrag oder Nutzer). Kein Test hängt von einem anderen ab.
 - Lokal laufen die Tests des Tasks. Die PR-Pipeline testet die betroffenen Teile, `main` die volle Suite in allen Browsern.
 - Ein roter Test heißt: Code reparieren. Schwäche nie einen Test, damit er grün wird.
 
