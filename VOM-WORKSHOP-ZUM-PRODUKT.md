@@ -150,7 +150,7 @@ Für Node gibt es `@opentelemetry/auto-instrumentations-node`. Pakete vorher mit
 | Neon | Serverless, skaliert auf null, Branch pro PR für Tests | Kaltstart nach Leerlauf |
 | Supabase | Postgres mit Auth, Storage, Realtime und API | Free-Projekt pausiert nach Leerlauf |
 | PlanetScale | Postgres und MySQL, stark bei Last | kein Free-Tier |
-| DigitalOcean, Hetzner | Managed Databases bei DigitalOcean; bei Hetzner selbst auf dem VPS | selbst betrieben heißt: Updates und Backups machst du |
+| DigitalOcean, Hetzner | Managed Databases bei DigitalOcean; bei Hetzner selbst auf dem eigenen Server | selbst betrieben heißt: Updates und Backups machst du |
 | Azure, AWS, Google Cloud | Firmenkunden, viele Optionen | mehr Aufwand und Kosten |
 
 **Zum Start:** bezahltes Render Postgres in Frankfurt (gleiche Region wie die App) oder Neon in einer EU-Region.
@@ -269,19 +269,19 @@ Eine Spalte umbenennen oder löschen bricht die laufende alte Version. Deshalb i
 | Option | Gut für | Achtung |
 | --- | --- | --- |
 | Render, bezahlter Plan | weiter wie im Workshop: kein Schlaf, dauerhafte Disk, Postgres, Region Frankfurt | die einfachste Wahl |
-| Hetzner Cloud (VPS) | günstig, Rechenzentren in Deutschland und Finnland | du betreibst Updates, Firewall, Backups, TLS, Monitoring |
-| DigitalOcean | VPS, Managed Databases, App Platform | Region Frankfurt oder Amsterdam wählen |
+| Hetzner (virtuelle und dedizierte Server) | günstig, Rechenzentren in Deutschland und Finnland; Cloud-Server oder eigene Hardware (Dedicated) | du betreibst Updates, Firewall, Backups, TLS, Monitoring |
+| DigitalOcean | virtuelle Server (Droplets), Managed Databases, App Platform | Region Frankfurt oder Amsterdam wählen |
 | Cloudflare Workers | Serverless nah am Nutzer, mit D1, R2, KV, Queues | anderes Modell: kein dauerhafter Server, eigene Laufzeit; passt gut zu TypeScript |
 | Azure (App Service, Container Apps) | Firmenkunden, Microsoft-Umfeld, Startup-Credits | mehr Aufwand und Kosten |
-| Coolify, Dokploy | eigenes „Render“ auf dem VPS, Open Source | der Server bleibt deine Aufgabe |
-| Kamal, Docker Compose mit Caddy | Deploy per Container auf jeden VPS | mehr Handarbeit |
+| Coolify, Dokploy | eigenes „Render“ auf dem eigenen Server, Open Source | der Server bleibt deine Aufgabe |
+| Kamal, Docker Compose mit Caddy | Deploy per Container auf jeden eigenen Server | mehr Handarbeit |
 
-**Zum Start:** auf Render bleiben, bis Kosten oder Grenzen drücken. Ein VPS lohnt sich ab mehreren Diensten oder wenn die Kosten zählen, kostet aber Betriebszeit.
+**Zum Start:** auf Render bleiben, bis Kosten oder Grenzen drücken. Ein eigener Server (virtuell oder dediziert) lohnt sich ab mehreren Diensten oder wenn die Kosten zählen, kostet aber Betriebszeit.
 
 **Regeln**
 - Ein `Dockerfile` im Repo hält alle Wege offen.
 - Für Nutzer in der EU eine EU-Region wählen.
-- VPS: SSH nur mit Schlüssel, automatische Sicherheits-Updates (`unattended-upgrades`), Firewall nur für 80, 443 und SSH, Backups des Servers.
+- Eigener Server (virtuell oder dediziert): SSH nur mit Schlüssel, automatische Sicherheits-Updates (`unattended-upgrades`), Firewall nur für 80, 443 und SSH, Backups des Servers.
 - Der Deploy läuft weiter über die Main-Pipeline, nicht per Hand.
 
 ---

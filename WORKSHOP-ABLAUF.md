@@ -523,7 +523,7 @@ Die Details stehen in [`VOM-WORKSHOP-ZUM-PRODUKT.md`](VOM-WORKSHOP-ZUM-PRODUKT.m
 | Datenbank betreiben | Migrationen als Code, Backups mit getesteter Wiederherstellung, eigener DB-Nutzer |
 | E-Mail | Resend zum Senden, Cloudflare Email Routing zum Empfangen, SPF/DKIM/DMARC |
 | Domain und DNS | Domain bei Cloudflare, Hetzner oder INWX, CNAME auf Render |
-| Hosting | Render bezahlt; später VPS bei Hetzner oder DigitalOcean, Cloudflare Workers, Azure |
+| Hosting | Render bezahlt; später ein eigener Server (virtuell oder dediziert) bei Hetzner oder DigitalOcean, Cloudflare Workers, Azure |
 | Login und Rechte | Clerk, Better Auth, Zitadel oder Keycloak; Rechte im eigenen Backend |
 | Impressum und Datenschutz | Impressum, Datenschutzerklärung, AVV mit jedem Anbieter |
 | Cookies und Analytics | Cloudflare Web Analytics oder Plausible, ohne Cookies |
