@@ -3,7 +3,7 @@ version: 2
 id: tXX-kurzname
 title: "TXX: Kurzer, klarer Titel"
 epic: "[[epic-XX-name]]"
-status: scheduled
+status: scheduled       # scheduled | in_progress | blocked | done
 priority: normal
 owner: team
 depends_on: []          # z. B. ["[[t01-grundgeruest]]"]
@@ -12,8 +12,11 @@ gates:
   - tests_red
   - tests_green
   - verified
+  - pr_ok
 ---
 # TXX: Kurzer, klarer Titel
+
+Bezug: [[Requirements]] (FR-…, AC-…) · [[Architektur]]
 
 > Format angelehnt an [agenttasks.dev](https://agenttasks.dev/): ein Ordner pro Task. Task-Datei und State-Datei heißen wie der Ordner (z. B. `t02-eintraege-api.md`, `t02-eintraege-api-state.md`), damit der Obsidian-Graph lesbare Namen zeigt. `epic` und `depends_on` sind Wikilinks, also Linien im Graph.
 
@@ -31,4 +34,7 @@ Was ist konkret und beobachtbar wahr, wenn wir fertig sind?
 1. Neue Pakete zuerst über `https://security.vordix.ai/` prüfen.
 2. Tests zuerst schreiben (RED).
 3. Minimal implementieren bis grün (GREEN).
-4. Verifikations-Output in `tXX-kurzname-state.md` festhalten und `status: done` setzen.
+4. Aufräumen (REFACTOR), die Tests bleiben grün.
+5. Doku im Vault nachziehen. Sichtbare Änderung: `e2e/tests/pr-proof.spec.ts` neu schreiben.
+6. Verifikations-Output in `tXX-kurzname-state.md` festhalten und `status: done` setzen.
+7. PR öffnen. Bei grünem „PR ok“ als bereit melden; die Person mergt.

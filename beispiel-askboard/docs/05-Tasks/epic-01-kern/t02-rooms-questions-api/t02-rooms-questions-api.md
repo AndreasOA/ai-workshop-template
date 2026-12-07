@@ -28,7 +28,7 @@ Nur `GET /api/health` existiert. Räume und Fragen können noch weder erstellt n
 - `GET /api/rooms/{code}/questions`: Liefert alle Fragen des Raums.
 
 ## 3. Verifikation
-- [ ] TDD: Fehlschlagende Tests in `backend/tests/test_askboard_api.py` für AC-1, AC-2, AC-3, `404` und das Rate Limit aus NFR-6 (`429` ab der elften Frage pro Minute) geschrieben & rot laufen lassen (`tests_red`).
+- [ ] TDD: Fehlschlagende Tests in `backend/tests/test_askboard_api.py` für AC-1, AC-2, AC-3, `404`, die Längen aus NFR-6 (Raum-Titel 3–80, Name bis 40) und das Rate Limit aus NFR-6 (`429` ab der elften Frage oder dem elften neuen Raum pro Minute) geschrieben & rot laufen lassen (`tests_red`).
 - [ ] `cd backend && pytest -v` komplett grün (`tests_green`).
 - [ ] `cd backend && ruff check .` meldet 0 Fehler (`verified`).
 

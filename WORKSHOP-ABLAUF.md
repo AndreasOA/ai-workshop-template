@@ -331,7 +331,7 @@ So sind Tasks gebaut (angelehnt an https://agenttasks.dev):
 - Pipeline und Render laufen seit dem Walking Skeleton. Der erste sichtbare Task bringt den Beweis-Test `pr-proof.spec.ts` mit, das letzte Epic die volle E2E-Suite. Vorbild: `t06-e2e-beweis` im Beispiel.
 
 ```text
-Lies Vision, ADR-001 und Requirements. Schneid die Arbeit in 2–3 Epics mit je 2–4 vertikalen Tasks unter docs/05-Tasks/, nach der Vorlage _TEMPLATE-task. Jedes Akzeptanzkriterium steht in genau einem Task.
+Lies Vision, ADR-001 und Requirements. Schneid die Arbeit in 2–3 Epics mit je 2–4 vertikalen Tasks unter docs/05-Tasks/, nach der Vorlage _TEMPLATE-task. Jedes Akzeptanzkriterium hat genau einen Task für die Unit- oder API-Ebene; die E2E-Suite darf alle abdecken.
 ```
 
 Baum und Frontmatter:
@@ -357,7 +357,7 @@ depends_on: ["[[t01-grundgeruest]]"]
 
 `epic` und `depends_on` sind Wikilinks: Der Obsidian-Graph zeigt sie als Linien. Status bleibt ein Feld, kein Ordner. Ein Board nach `status` liefert Obsidian Bases oder das Kanban-Plugin.
 
-**Deine Freigabe:** Hat jede Task-Datei alle vier Teile? Ist das erste Epic ein echter Durchstich? Steht jedes Akzeptanzkriterium in genau einem Task?
+**Deine Freigabe:** Hat jede Task-Datei alle vier Teile? Ist das erste Epic ein echter Durchstich? Hat jedes Akzeptanzkriterium einen Task, der es testet?
 
 **Fertig, wenn:** du freigegeben hast. Commit „Task-Baum freigegeben“ und push.
 
@@ -426,7 +426,7 @@ Die PR-Pipeline (`.github/workflows/pr.yml`) prüft nur, was der PR berührt:
 | nur Doku im Vault | Gitleaks, PR ok |
 | `backend/` | Backend-Tests, E2E in Chromium |
 | `frontend/` | Build und Unit-Tests, E2E in Chromium |
-| Lockfile oder `requirements.txt` | alles, dazu Trivy für die neuen Pakete |
+| Abhängigkeiten (`requirements.txt`, `package.json`, ein Lockfile, `Dockerfile`) | alles, dazu Trivy für die neuen Pakete |
 | Workflow, Test-Setup, `render.yaml` | alles |
 
 „PR ok“ ist der eine Sammel-Check. Rot heißt kein Merge. Der Reviewer ist eine frische Session oder ein Mensch, nie der Autor-Agent.
@@ -457,12 +457,12 @@ Optional, aber im echten Projekt Pflicht: eine Branch-Regel (Ruleset) für `main
 ## Schritt 8 · Main-Pipeline
 
 **Ziel:** Ein Merge auf `main` startet volle Suite und Scans. Render deployt erst bei grünen Checks.
-**Ergebnis:** angepasste `.github/workflows/main.yml`, ein gemergter PR mit Deploy.
+**Ergebnis:** ein grüner Lauf „Main“ auf dem letzten Merge, Render liefert diese Version aus.
 
 Ablauf: PR gemergt → volle Suite in allen Browsern → Gitleaks (ganze Git-Historie) und Trivy (Pakete und Konfiguration, mit `Dockerfile` auch das Image) → alle Checks grün → Render deployt → Healthcheck → live. Kein Release-Tag nötig.
 
 ```text
-Pass .github/workflows/main.yml an den Stack aus ADR-001-Stack.md an und öffne einen PR. Wenn ich ihn gemergt habe, zeig mir mit gh run list, dass Main grün ist und Render deployt hat.
+Zeig mir mit gh run list den letzten Lauf „Main“ auf main und ob Render diese Version deployt hat. Ist etwas rot, erklär mir den Fehler und schlag einen Fix als PR vor.
 ```
 
 - Gibt es auf dem Commit gar keinen Check, deployt Render bei `checksPass` nicht. Das ist die häufigste Falle.
@@ -548,7 +548,7 @@ Jeder Baustein ist ein eigenes Feature: Requirements, ADR, Task, Test zuerst, PR
 
 ## Sub-Agents
 
-Im Repo liegen vier Rollen für jeden Agenten: `hauptsession`, `manager`, `implementer`, `reviewer`. Der Inhalt ist überall gleich, nur das Dateiformat unterscheidet sich.
+Im Repo liegen bis zu vier Rollen je Agent (Codex ohne `hauptsession`, Gemini nur `implementer` und `reviewer`): `hauptsession`, `manager`, `implementer`, `reviewer`. Der Inhalt ist überall gleich, nur das Dateiformat unterscheidet sich.
 
 **Session + Sub-Agents:** Starte deinen Agenten normal und sag: „Setze den Task `<Ordner>` mit dem implementer um und lass ihn danach vom reviewer prüfen.“
 **Drei Ebenen (empfohlen):** Starte die Haupt-Session als Rolle `hauptsession` und gib ihr ein Epic. Der `manager` verteilt an `implementer` und `reviewer`. Jede Ebene sieht nur, was sie braucht.

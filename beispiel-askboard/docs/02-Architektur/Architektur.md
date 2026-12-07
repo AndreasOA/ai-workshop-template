@@ -1,11 +1,11 @@
 ---
 type: architecture
 project: AskBoard
-status: draft
+status: approved
 ---
 # Architektur & Stack: AskBoard
 
-Siehe auch [[02-Architektur/ADR-001-Stack-und-Deployment|ADR-001: Stack & Single-Service Deployment]].
+Siehe auch [[02-Architektur/ADR-001-Stack|ADR-001: Stack & Single-Service Deployment]].
 
 ## Systemüberblick
 

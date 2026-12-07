@@ -29,7 +29,7 @@ Fragen werden gespeichert und geliefert, unterstützen aber noch keine Upvotes u
   - `newest`: `pinned DESC, created_at DESC`
 
 ## 3. Verifikation
-- [ ] TDD: `pytest`-Tests für AC-4, AC-5, Sortierung `newest` vs. `top` und fehlenden `X-Voter-Id` Header (`tests_red`).
+- [ ] TDD: `pytest`-Tests für AC-4, AC-5, Sortierung `newest` vs. `top`, fehlenden `X-Voter-Id` Header und das Rate Limit aus NFR-6 (`429` ab dem elften Vote pro Minute) (`tests_red`).
 - [ ] Alle Tests in `backend/tests/` grün (`tests_green`).
 - [ ] `ruff check .` sauber (`verified`).
 

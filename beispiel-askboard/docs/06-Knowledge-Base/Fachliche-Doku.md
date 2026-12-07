@@ -6,7 +6,7 @@ status: template
 ---
 # Fachliche Dokumentation: AskBoard
 
-> **Workshop-Aufgabe (Schritt 10):** Nach dem Deploy auf Render aktualisiert dein AI-Agent diese Seite anhand des tatsächlich gebauten Codes.
+> **Wächst mit jedem Task:** Der Agent aktualisiert diese Seite im selben PR anhand des gebauten Codes.
 
 ## 1. Produktüberblick
 AskBoard ist ein Live Q&A- und Voting-Board für Workshops, Vorlesungen und Meetups. Teilnehmer brauchen keinen Account, um Fragen zu stellen oder andere Fragen hochzuvoten.

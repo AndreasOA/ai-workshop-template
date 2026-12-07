@@ -6,7 +6,7 @@ status: template
 ---
 # Technische Dokumentation: AskBoard
 
-> **Workshop-Aufgabe (Schritt 10):** Nach dem Deploy auf Render prüft dein AI-Agent den echten Code und synchronisiert alle Pfade, Endpunkte, Befehle und Abweichungen hier.
+> **Wächst mit jedem Task:** Der Agent zieht Pfade, Endpunkte, Befehle und Abweichungen im selben PR nach.
 
 ## 1. Repository-Struktur
 ```text
@@ -58,7 +58,7 @@ npx playwright show-report
 - **Build Command:** Baut `frontend/dist` und installiert Python-Dependencies.
 - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
 - **Healthcheck:** `GET /api/health` → `200 {"status": "ok"}`.
-- **Bekannte Einschränkung (Free Tier):** SQLite liegt unter `/tmp/askboard.db` (flüchtig bei Redeploy/Spin-Down; siehe [[02-Architektur/ADR-001-Stack-und-Deployment|ADR-001]]).
+- **Bekannte Einschränkung (Free Tier):** SQLite liegt unter `/tmp/askboard.db` (flüchtig bei Redeploy/Spin-Down; siehe [[02-Architektur/ADR-001-Stack|ADR-001]]).
 
 ## 6. Abweichungen vom ursprünglichen Plan
-*(Wird am Ende von Schritt 10 dokumentiert — falls nichts abwich, explizit „Keine“ vermerken.)*
+*(Wird mit jedem Task ergänzt. Falls nichts abwich, explizit „Keine“ vermerken.)*

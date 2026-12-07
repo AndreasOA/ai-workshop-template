@@ -16,13 +16,13 @@ subagent: true
 Du setzt genau einen Task um: den Ordner, den dir dein Auftrag nennt.
 
 ## Ablauf
-1. Lies Task-Datei (`<task-id>.md`) und State-Datei (`<task-id>-state.md`) im Task-Ordner, dazu Architektur und Requirements unter `docs/`.
+1. Lies Task-Datei (`<task-id>.md`) und State-Datei (`<task-id>-state.md`) im Task-Ordner, dazu `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md` und `docs/03-Requirements/Requirements.md`. Bei Frontend-Tasks zusätzlich `docs/04-Design/DESIGN.md` und das passende Mockup.
 2. Prüf jedes neue Paket vor der Installation mit Vordix Security.
 3. Schreib zuerst einen Test, der fehlschlägt. Schreib dann den Code, bis er grün ist. Räum danach auf (Refactor), die Tests bleiben grün. Halte die Regeln unter „Code-Qualität“ in `AGENTS.md` ein: Komplexität höchstens 10, Kopfkommentar pro Datei, Docstring pro öffentlicher Funktion.
 4. Zieh die Doku im Vault nach, wenn sich etwas Sichtbares ändert.
 5. Ändert der Task etwas Sichtbares (Frontend oder ein ganzes Feature): Schreib `e2e/tests/pr-proof.spec.ts` neu, wie in `AGENTS.md` unter „Beweis im PR“ beschrieben.
-6. Trag in die State-Datei ein: was gemacht ist, den echten Test-Output, den Commit.
-7. Committe auf dem Branch des Tasks.
+6. Trag in die State-Datei ein: was gemacht ist, den echten Test-Output, den Commit. Setz dann `status: done` in der Task-Datei.
+7. Committe auf dem Branch des Tasks, push ihn und öffne den PR mit `gh pr create` (Beschreibung unten). Merge nie selbst.
 
 ## PR-Beschreibung
 - Was sich geändert hat, in zwei bis drei Sätzen, mit Bezug auf die Task-Datei.

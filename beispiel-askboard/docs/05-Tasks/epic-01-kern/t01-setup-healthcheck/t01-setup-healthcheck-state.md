@@ -13,9 +13,9 @@ last_session: ""
 
 ## Gates
 - [ ] `packages_checked`
+- [ ] `tests_red`
 - [ ] `tests_green`
-- [ ] `ci_green`
-- [ ] `live_healthy`
+- [ ] `pr_ok`
 
 ## Evidence
 - `pytest`, `npm run build` und Vordix-Check-Output:

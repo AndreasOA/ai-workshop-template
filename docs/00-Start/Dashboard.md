@@ -6,7 +6,7 @@ type: dashboard
 Startseite deines Vaults. Alle Schritte, Skills und Prompts stehen in `WORKSHOP-ABLAUF.md` im Repo-Root. Ein fertiges Beispiel liegt unter `beispiel-askboard/docs/`.
 
 ## 1. Produkt
-- [[Produktvision]]: Schritt 2, mit `/brainstorming`
+- [[Produktvision]]: Schritt 2, optional mit `brainstorming`
 - [[Requirements]]: Schritt 3a, mit `/grill-me`
 
 ## 2. Design

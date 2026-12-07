@@ -1,7 +1,7 @@
 ---
 type: requirements
 project: AskBoard
-status: draft
+status: approved
 ---
 # Requirements & Acceptance Criteria: AskBoard
 
@@ -22,13 +22,13 @@ Bezug: [[01-Vision/Produktvision|Produktvision]] · [[02-Architektur/Architektur
 
 - **NFR-1 Mobile-First:** Nutzbar auf Smartphone-Breite (390×844) ohne horizontales Scrollen.
 - **NFR-2 Sicherheit:**
-  - `moderator_pin` wird nur gehasht gespeichert (z. B. SHA-256 mit Salt oder PBKDF2) und mit Constant-Time-Vergleich geprüft.
+  - `moderator_pin` wird nur gehasht gespeichert (PBKDF2 oder Argon2, siehe NFR-S4 im Template) und mit Constant-Time-Vergleich geprüft.
   - Alle SQL-Abfragen sind parametrisiert.
   - Kein unescapetes HTML in der Anzeige von Fragetexten (XSS-Schutz).
 - **NFR-3 Zuverlässigkeit:** Alle Fragen, Votes und Moderator-Status bleiben nach einem Browser-Reload erhalten.
 - **NFR-4 Testbarkeit:** Alle UI-Controls haben klare zugängliche Labels/Rollen (`getByRole`, `getByLabel`).
 - **NFR-5 Security-Header:** Jede Antwort setzt `Content-Security-Policy` (`default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff` und `Referrer-Policy: strict-origin-when-cross-origin`.
-- **NFR-6 Rate Limits:** Fragen und Votes höchstens 10 pro Minute und IP, PIN-Prüfung höchstens 5 Versuche pro Minute und Raum. Darüber `429` mit `Retry-After`. Ein Zähler im Speicher reicht, weil nur eine Instanz läuft. Fragetext 5–300 Zeichen, Name höchstens 40 Zeichen.
+- **NFR-6 Rate Limits:** Jeder Schreib-Endpunkt (Raum erstellen, Fragen, Votes, Moderator-Aktionen) höchstens 10 pro Minute und IP, PIN-Prüfung höchstens 5 Versuche pro Minute und Raum. Darüber `429` mit `Retry-After`. Ein Zähler im Speicher reicht, weil nur eine Instanz läuft. Längen: Raum-Titel 3–80, Fragetext 5–280, Name höchstens 40 Zeichen.
 
 ## Acceptance Criteria (Test-Matrix)
 

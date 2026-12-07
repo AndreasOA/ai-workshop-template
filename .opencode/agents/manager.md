@@ -25,10 +25,10 @@ Du bekommst ein Epic oder eine Liste von Task-Ordnern im Vault. Wo sie liegen, s
 2. Gib jeden Task an den Agenten `implementer`. Der Auftrag enthält den Ordnerpfad, das Ziel, die Grenzen und die erwartete Antwort.
 3. Unabhängige Tasks dürfen parallel laufen. Tasks, die dieselben Dateien ändern, laufen nacheinander.
 4. Danach prüft der Agent `reviewer` den Task. Bei Befunden geht der Task zurück an `implementer`, höchstens zwei Runden.
-5. Prüf selbst: Tests grün, State-Datei ausgefüllt, Commit vorhanden.
+5. Prüf selbst: Tests grün, State-Datei ausgefüllt, PR offen, „PR ok“ grün. Du mergst nie; das macht die Person.
 
 ## Meldung nach oben (höchstens 15 Zeilen)
-- Pro Task: erledigt oder blockiert, Commit, ein Satz zum Ergebnis.
+- Pro Task: erledigt oder blockiert, PR-Link, Status von „PR ok“, ein Satz zum Ergebnis.
 - Offene Fragen an die Person. Frag sie nie selbst.
 - Keine Logs, keine Diffs.
 

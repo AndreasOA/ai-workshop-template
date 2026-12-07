@@ -9,13 +9,13 @@ owner: fullstack
 depends_on: []
 gates:
   - packages_checked
+  - tests_red
   - tests_green
-  - ci_green
-  - live_healthy
+  - pr_ok
 ---
 # T01: Walking Skeleton: Grundgerüst live auf Render
 
-Bezug: [[02-Architektur/ADR-001-Stack-und-Deployment|ADR-001]] · [[02-Architektur/Architektur|Architektur]]
+Bezug: [[02-Architektur/ADR-001-Stack|ADR-001]] · [[02-Architektur/Architektur|Architektur]]
 
 > Walking Skeleton: das kleinste Grundgerüst, das schon den ganzen Weg geht, vom Code über die Pipeline bis live. Jeder spätere Task geht denselben Weg.
 
@@ -34,14 +34,14 @@ Das Repository enthält nur `AGENTS.md`, die Workflows aus dem Template und den 
 
 ## 3. Verifikation
 - [ ] Alle installierten Python- & npm-Pakete wurden vorab über `https://security.vordix.ai/` geprüft (`packages_checked`).
-- [ ] `cd backend && ruff check . && pytest` grün, inkl. Test für die Security-Header (AC-12); `cd frontend && npm run lint && npm run build` grün (`tests_green`).
-- [ ] PR-Pipeline mit „PR ok“ grün, danach Main-Pipeline auf `main` grün (`ci_green`).
-- [ ] `curl https://<app>.onrender.com/api/health` → `200 {"status": "ok"}` (`live_healthy`).
+- [ ] `cd backend && ruff check . && pytest` grün, inkl. Tests für `/api/health` (AC-10) und die Security-Header (AC-12), vorher rot (`tests_red`); `cd frontend && npm run lint && npm run build` grün (`tests_green`).
+- [ ] PR-Pipeline mit „PR ok“ grün (`pr_ok`).
+- Nach dem Merge prüft die Person: Main-Pipeline grün, `curl https://<app>.onrender.com/api/health` → `200 {"status": "ok"}`.
 
 ## 4. Ansatz
 1. Vorgesehene Pakete (`fastapi`, `uvicorn`, `pydantic`, `pytest`, `httpx`, `ruff`, `vite`, `react`, `typescript`, `eslint`, `@playwright/test`) über `security.vordix.ai` prüfen.
 2. `backend/` inkl. `tests/test_health.py` aufsetzen: Test rot, Code, Test grün.
 3. `frontend/` mit Vite + React + TypeScript + `/api`-Proxy aufsetzen und bauen. Static-File-Auslieferung in FastAPI einbauen.
 4. Linter-Regeln für Komplexität und Docstrings eintragen.
-5. Workflows, `render.yaml` und `dependabot.yml` anpassen, PR öffnen, „PR ok“ abwarten, die Person mergt.
-6. Andreas verbindet den Render-Blueprint. Danach `/api/health` prüfen, Live-URL in `Technische-Doku.md` eintragen, State-Datei mit Beweis, `status: done`.
+5. Workflows, `render.yaml` und `dependabot.yml` anpassen. State-Datei mit Beweis, `status: done`, PR öffnen, bei grünem „PR ok“ als bereit melden.
+6. Die Person mergt und verbindet den Render-Blueprint. Danach prüft sie `/api/health` und trägt die Live-URL in `Technische-Doku.md` ein.

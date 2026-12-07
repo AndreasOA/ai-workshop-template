@@ -9,7 +9,7 @@ Willkommen im zentralen Obsidian-Vault für unser Praxis-Projekt **AskBoard** (L
 ## 1. Produkt & Architektur
 - [[01-Vision/Produktvision|Produktvision]]
 - [[02-Architektur/Architektur|Architektur & API-Vertrag]]
-- [[02-Architektur/ADR-001-Stack-und-Deployment|ADR-001: Stack & Single-Service Deployment]]
+- [[02-Architektur/ADR-001-Stack|ADR-001: Stack & Single-Service Deployment]]
 - [[03-Requirements/Requirements|Requirements & Acceptance Criteria]]
 
 ## 2. Planung & Epics

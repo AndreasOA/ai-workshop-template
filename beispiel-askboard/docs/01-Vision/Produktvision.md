@@ -1,7 +1,7 @@
 ---
 type: vision
 project: AskBoard
-status: draft
+status: approved
 ---
 # Produktvision: AskBoard
 

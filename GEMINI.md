@@ -9,7 +9,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 - **Walking Skeleton zuerst:** Der erste Code-Task bringt das leere Grundgerüst mit Pipeline und Render-Deploy live. Erst danach kommen Features, jedes als eigener PR bis live.
 
 ## Arbeitsweise mit Sub-Agents
-- Rollen-Dateien liegen je Agent bereit: `.claude/agents/`, `.codex/agents/`, `.opencode/agents/`, `.agents/agents/` (Antigravity), `.github/agents/` (Copilot), `.gemini/agents/` (Gemini CLI, nur `implementer` und `reviewer`).
+- Rollen-Dateien liegen je Agent bereit: `.claude/agents/`, `.codex/agents/` (ohne `hauptsession`), `.opencode/agents/`, `.agents/agents/` (Antigravity), `.github/agents/` (Copilot), `.gemini/agents/` (Gemini CLI, nur `implementer` und `reviewer`).
 - **Session + Sub-Agents:** Arbeitest du als normale Haupt-Session, gib jeden Task an den Sub-Agenten `implementer` und lass ihn danach vom Sub-Agenten `reviewer` prüfen. Lies selbst nur deren Zusammenfassung und die State-Datei.
 - **Drei Ebenen:** Läufst du als `hauptsession`, gib Epics an `manager`. Der manager verteilt an `implementer` und `reviewer`.
 
@@ -50,7 +50,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 ## Arbeitsregeln
 1. **Kein Scope Creep:** Halte dich strikt an die Task-Datei und die Non-Goals in `docs/01-Vision/Produktvision.md`. Kein Login/OAuth, keine Extras, nach denen niemand gefragt hat.
 2. **Test-First (TDD):** Schreibe für neue Backend-Endpunkte und Business-Regeln zuerst fehlschlagende Unit-Tests (RED), dann die minimale Implementierung (GREEN). Räum danach auf (REFACTOR): Duplikate raus, klare Namen, kleine Funktionen. Die Tests bleiben dabei grün.
-3. **Verifikation & Handover (State-Datei):** Ein Task ist erst `done`, wenn alle Gates in der Task-Datei grün sind. Trage den echten Test-Output und Commit-Hash in die State-Datei ein, bevor du `status: done` in der Task-Datei setzt.
+3. **Verifikation & Handover (State-Datei):** Ein Task ist erst `done`, wenn alle Gates in der Task-Datei grün sind. Trage den echten Test-Output und Commit-Hash in die State-Datei ein, bevor du `status: done` in der Task-Datei setzt. Das passiert im PR, vor dem Merge. Was erst live prüfbar ist (die Render-URL), prüft die Person nach dem Merge. Werte für `status`: `scheduled`, `in_progress`, `blocked`, `done`. Übliche Gates: `packages_checked`, `tests_red`, `tests_green`, `build_green`, `e2e_green`, `pr_ok`, `verified`.
 4. **Playwright-Qualität:** Nutze `getByRole`, `getByLabel`, `getByTestId`. Niemals `waitForTimeout(...)`. Jeder E2E-Test erstellt seinen eigenen isolierten Raum.
 5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden. Ein neues Secret bekommt seinen Namen in `.env.example` und unter `envVars` in `render.yaml` (`sync: false`), nie seinen Wert. Die Sicherheits-NFR in `Requirements.md` gelten immer: Security-Header ab dem Walking Skeleton, Rate Limit und Längenprüfung für jeden neuen Schreib-Endpunkt, jeweils mit Test.
 6. **Doku synchron halten:** Aktualisiere nach Änderungen `docs/06-Knowledge-Base/Technische-Doku.md` bzw. `Fachliche-Doku.md`.

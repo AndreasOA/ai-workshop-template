@@ -9,13 +9,12 @@ last_session: ""
 - Wartet auf `epic-02-moderation-live/t05-moderator-filter`.
 
 ## Next Step
-- `@playwright/test` über `https://security.vordix.ai/` prüfen und `e2e/` initialisieren.
+- `@axe-core/playwright` über `https://security.vordix.ai/` prüfen, `askboard.spec.ts` schreiben.
 
 ## Gates
 - [ ] `packages_checked`
 - [ ] `e2e_green`
-- [ ] `ci_green`
-- [ ] `live_healthy`
+- [ ] `pr_ok`
 
 ## Evidence
 - Playwright Output (inkl. axe-Check):

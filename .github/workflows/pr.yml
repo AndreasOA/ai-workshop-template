@@ -40,7 +40,7 @@ jobs:
           has() { printf '%s\n' "$files" | grep -qE "$1"; }
           # Shared parts: dependencies, test setup, CI, hosting -> run everything
           shared=false
-          has '(^|/)(requirements[^/]*\.txt|pyproject\.toml|package(-lock)?\.json|conftest\.py|playwright\.config\.[jt]s|vite\.config\.[jt]s)$|^\.github/workflows/|^render\.yaml$' && shared=true
+          has '(^|/)(requirements[^/]*\.txt|pyproject\.toml|poetry\.lock|uv\.lock|package(-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|go\.(mod|sum)|Dockerfile|conftest\.py|playwright\.config\.[jt]s|vite\.config\.[jt]s)$|^\.github/workflows/|^render\.yaml$' && shared=true
           deps=false
           has '(^|/)(requirements[^/]*\.txt|pyproject\.toml|poetry\.lock|uv\.lock|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|go\.sum|Dockerfile)$' && deps=true
           backend=false; frontend=false; e2e=false
