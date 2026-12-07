@@ -49,7 +49,7 @@ Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-sk
 | --- | --- | --- | --- |
 | 2 · Produktvision | `brainstorming` | Superpowers | Agent lädt ihn selbst (optional) |
 | 3 · Requirements | `grill-me` → ruft `grilling` | Matt Pocock | du tippst `/grill-me …` |
-| 3 · Design | `frontend-design` | Anthropic | Agent lädt ihn selbst, oder du tippst `/frontend-design …` |
+| 3 · Design | `frontend-design` | Anthropic | du tippst `/frontend-design …` (der Prompt in 3b beginnt damit) |
 | 4 · Architektur | `grill-with-docs` → ruft `grilling` und `domain-modeling` | Matt Pocock | du tippst `/grill-with-docs …` |
 | 5 · Tasks | `to-tickets` nur als Vorbild für den Schnitt | Matt Pocock | nicht nötig: der Prompt in Schritt 5 reicht |
 | 6 · Implementierung | `test-driven-development`, `subagent-driven-development`, `verification-before-completion` | Superpowers | Agent lädt sie selbst |
@@ -177,10 +177,10 @@ Erst die Requirements (3a), dann das Design (3b). Beides beschreibt das Was, noc
 
 Funktional heißt: was das System tut (Features, Regeln, Rollen). Nicht-funktional heißt: wie gut (Sicherheit, Tempo, Mobil, Barrierefreiheit).
 Wunsch: „Nutzer können gut voten.“ Prüfbar: „Eine Session kann pro Frage einmal voten; der zweite Klick ändert nichts.“ Nur die zweite Form wird zum Test.
-Das Interview klärt: Features mit Rollen (Besucher, Admin mit PIN), Regeln und Grenzwerte, Design (mobil zuerst, Dark Mode, Sprache), Fehlerfälle (leere Eingabe, falsche PIN, Reload), Sicherheit, Barrierefreiheit, Antwortzeit, und was ausdrücklich nicht gebaut wird.
+Das Interview klärt, was das Produkt tut, nicht wie es aussieht; den Look klärt 3b. Es klärt: Features mit Rollen (Besucher, Admin mit PIN), Regeln und Grenzwerte, Plattform (mobil zuerst), Fehlerfälle (leere Eingabe, falsche PIN, Reload), Sicherheit, Barrierefreiheit, Antwortzeit, und was ausdrücklich nicht gebaut wird.
 
 ```text
-/grill-me Interviewe mich zu Produktvision.md, bis alle Features, Regeln, Design-Wünsche und Fehlerfälle klar sind. Schreib das Ergebnis nach docs/03-Requirements/Requirements.md: FR, NFR und prüfbare Akzeptanzkriterien.
+/grill-me Interviewe mich zu Produktvision.md, bis alle Features, Regeln und Fehlerfälle klar sind. Schreib das Ergebnis nach docs/03-Requirements/Requirements.md: FR, NFR und prüfbare Akzeptanzkriterien.
 ```
 
 Nach dem Interview streichst du, was zu groß für einen Tag ist. Vorbild: `beispiel-askboard/docs/03-Requirements/Requirements.md`.
@@ -201,10 +201,10 @@ Drei Begriffe:
 Alles öffnet sich im Browser, ohne Design-Werkzeug. Obsidian zeigt `DESIGN.md`; die HTML-Dateien öffnest du per Doppelklick.
 
 ```text
-Lies Produktvision.md und Requirements.md. Schreib docs/04-Design/DESIGN.md im DESIGN.md-Format (Farben hell und dunkel, Typo-Skala, Abstände, Radien, Komponenten mit allen Zuständen). Leite daraus docs/04-Design/tokens.css ab und bau docs/04-Design/styleguide.html mit Farbfeldern und Kontrastwerten sowie je Hauptscreen ein Mockup unter docs/04-Design/mockups/, mobil zuerst. Nutze nur die Tokens.
+/frontend-design Frag mich zuerst nach Stimmung, Vorbildern, Farben, hell oder dunkel und Sprache. Lies dann Produktvision.md und Requirements.md. Schreib docs/04-Design/DESIGN.md im DESIGN.md-Format (Farben hell und dunkel, Typo-Skala, Abstände, Radien, Komponenten mit allen Zuständen). Leite daraus docs/04-Design/tokens.css ab und bau docs/04-Design/styleguide.html mit Farbfeldern und Kontrastwerten sowie je Hauptscreen ein Mockup unter docs/04-Design/mockups/, mobil zuerst. Nutze nur die Tokens.
 ```
 
-Danach schaust du Style Tile und Mockups am Handy (390px) und am Desktop an und sagst, was sich ändern soll („Akzent zu laut“, „mehr Abstand“). Der Agent ändert zuerst `DESIGN.md`, dann den Rest.
+Der Agent fragt dich zuerst nach dem Look, dann schreibt er die Dateien. Danach schaust du Style Tile und Mockups am Handy (390px) und am Desktop an und sagst, was sich ändern soll („Akzent zu laut“, „mehr Abstand“). Der Agent ändert zuerst `DESIGN.md`, dann den Rest.
 Prüfen: `npx @google/design.md lint docs/04-Design/DESIGN.md` meldet Kontrast unter 4,5 : 1, kaputte Verweise und ungenutzte Tokens. Prüf das Paket vorher mit Vordix.
 Vorbild: `beispiel-askboard/docs/04-Design/` (DESIGN.md, Style Tile, drei Mockups).
 
