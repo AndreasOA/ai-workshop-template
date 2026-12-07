@@ -1,5 +1,5 @@
 ---
-task: "[[t06-e2e-ci-render]]"
+task: "[[t06-e2e-beweis]]"
 updated_at: ""
 last_session: ""
 ---
@@ -18,7 +18,8 @@ last_session: ""
 - [ ] `live_healthy`
 
 ## Evidence
-- Playwright Output:
+- Playwright Output (inkl. axe-Check):
+- PR-Kommentar mit Beweis-Links:
 - GitHub Actions Run URL:
 - Render Live URL + `/api/health`:
 - Vordix Lockfile Audit:

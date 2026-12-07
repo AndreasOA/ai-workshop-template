@@ -1,10 +1,36 @@
-# Keeps the SHA-pinned actions current. One grouped PR per month.
+# Keeps dependencies current with one grouped PR per ecosystem and month.
+# cooldown: a new version must be public for 7 days first. Most hijacked releases are found and pulled within days.
+# Step 4 (walking skeleton): remove the # in front of the blocks that match the stack in ADR-001-Stack.md.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
+
+  # Python backend (requirements.txt or pyproject.toml)
+  # - package-ecosystem: pip
+  #   directory: /backend
+  #   schedule:
+  #     interval: monthly
+  #   cooldown:
+  #     default-days: 7
+  #   groups:
+  #     backend:
+  #       patterns: ["*"]
+
+  # Node frontend and Playwright tests
+  # - package-ecosystem: npm
+  #   directories: ["/frontend", "/e2e"]
+  #   schedule:
+  #     interval: monthly
+  #   cooldown:
+  #     default-days: 7
+  #   groups:
+  #     frontend:
+  #       patterns: ["*"]

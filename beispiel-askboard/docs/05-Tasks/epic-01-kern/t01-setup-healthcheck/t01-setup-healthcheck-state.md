@@ -14,10 +14,13 @@ last_session: ""
 ## Gates
 - [ ] `packages_checked`
 - [ ] `tests_green`
-- [ ] `verified`
+- [ ] `ci_green`
+- [ ] `live_healthy`
 
 ## Evidence
-- (hier `pytest`, `npm run build` und Vordix-Check-Output notieren)
+- `pytest`, `npm run build` und Vordix-Check-Output:
+- GitHub Actions Run URL:
+- Render Live URL + `/api/health`:
 
 ## Blockers
 - Keine

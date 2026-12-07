@@ -6,6 +6,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 - `WORKSHOP-ABLAUF.md` beschreibt, worum es im Projekt geht: die Schritte von Setup bis live, ihre Reihenfolge, Ergebnisse, Skills und Prompts.
 - Richte deine Arbeit danach aus. Kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist; kein Frontend ohne freigegebenes Design in `docs/04-Design/`; keine Implementierung vor dem freigegebenen Task-Baum.
 - Fragt jemand nach dem Setup (GitHub CLI, Obsidian, Vordix-MCP, Render, Secrets), führ ihn durch Schritt 1 und prüf jeden Schritt mit einem Befehl.
+- **Walking Skeleton zuerst:** Der erste Code-Task bringt das leere Grundgerüst mit Pipeline und Render-Deploy live. Erst danach kommen Features, jedes als eigener PR bis live.
 
 ## Arbeitsweise mit Sub-Agents
 - Rollen-Dateien liegen je Agent bereit: `.claude/agents/`, `.codex/agents/`, `.opencode/agents/`, `.agents/agents/` (Antigravity), `.github/agents/` (Copilot), `.gemini/agents/` (Gemini CLI, nur `implementer` und `reviewer`).
@@ -36,7 +37,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 - **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere per `Dockerfile`.
 - **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`.
 - **Hosting:** ein einziger Render Web Service (`render.yaml`). Das Backend liefert das gebaute Frontend selbst aus.
-- **Repo-Aufbau:** `backend/`, `frontend/`, `e2e/`. Die Workflows unter `.github/workflows/` sind als Beispiel für Python und Node geschrieben. Passe Pfade und Befehle beim ersten Deploy-Task an den Stack an, damit kein Test-Job still übersprungen wird.
+- **Repo-Aufbau:** `backend/`, `frontend/`, `e2e/`. Die Workflows unter `.github/workflows/` sind als Beispiel für Python und Node geschrieben. Passe Pfade und Befehle im Walking Skeleton (Schritt 4) an den Stack an, damit kein Test-Job still übersprungen wird. Schalte dabei in `.github/dependabot.yml` die Blöcke für die Paketmanager des Stacks frei.
 
 ## Dependency & Supply-Chain Security (`https://security.vordix.ai/`)
 - Prüfe **vor jedem** Install (`npm`, `pip`, `go get`, `cargo add`, …) alle neuen Pakete über Vordix Security (MCP `check_packages` auf `https://security.vordix.ai/mcp` oder per `curl`).
@@ -48,11 +49,21 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 
 ## Arbeitsregeln
 1. **Kein Scope Creep:** Halte dich strikt an die Task-Datei und die Non-Goals in `docs/01-Vision/Produktvision.md`. Kein Login/OAuth, keine Extras, nach denen niemand gefragt hat.
-2. **Test-First (TDD):** Schreibe für neue Backend-Endpunkte und Business-Regeln zuerst fehlschlagende Unit-Tests (RED), dann die minimale Implementierung (GREEN).
+2. **Test-First (TDD):** Schreibe für neue Backend-Endpunkte und Business-Regeln zuerst fehlschlagende Unit-Tests (RED), dann die minimale Implementierung (GREEN). Räum danach auf (REFACTOR): Duplikate raus, klare Namen, kleine Funktionen. Die Tests bleiben dabei grün.
 3. **Verifikation & Handover (State-Datei):** Ein Task ist erst `done`, wenn alle Gates in der Task-Datei grün sind. Trage den echten Test-Output und Commit-Hash in die State-Datei ein, bevor du `status: done` in der Task-Datei setzt.
 4. **Playwright-Qualität:** Nutze `getByRole`, `getByLabel`, `getByTestId`. Niemals `waitForTimeout(...)`. Jeder E2E-Test erstellt seinen eigenen isolierten Raum.
 5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden. Ein neues Secret bekommt seinen Namen in `.env.example` und unter `envVars` in `render.yaml` (`sync: false`), nie seinen Wert.
 6. **Doku synchron halten:** Aktualisiere nach Änderungen `docs/06-Knowledge-Base/Technische-Doku.md` bzw. `Fachliche-Doku.md`.
+
+## Code-Qualität
+Der Linter prüft diese Regeln in der PR-Pipeline. Richte ihn in Schritt 4 (Walking Skeleton) so ein, z. B. `ruff` mit `C901` und `D`, ESLint mit `complexity`.
+- **Komplexität:** höchstens 10 pro Funktion (zyklomatische Komplexität nach McCabe). Wird es mehr, teil die Funktion auf.
+- **Größe:** eine Funktion macht eine Sache. Richtwert: unter 50 Zeilen pro Funktion, unter 400 Zeilen pro Datei.
+- **Kopfkommentar:** Jede Code-Datei beginnt mit ein bis drei Sätzen: wofür sie da ist und was sie nicht tut.
+- **Docstrings:** Jede öffentliche Funktion, Klasse und jeder API-Endpunkt hat einen Docstring: was sie tut, Parameter, Rückgabe, Fehler. Python nach PEP 257 (Google-Stil), TypeScript mit TSDoc (`/** … */`).
+- **Kommentare im Code** erklären das Warum, nicht das Was. Kein auskommentierter Code.
+- **API-Doku:** Die API ist als OpenAPI beschrieben (FastAPI erzeugt sie selbst, sonst eine Datei `openapi.yaml`).
+- **Formatter und Typen:** ein Formatter für den ganzen Code (z. B. `ruff format`, Prettier) und strenge Typen (`mypy` oder `pyright`, TypeScript `strict`).
 
 ## Beweis im PR (sichtbare Änderungen)
 - Ändert ein Task etwas Sichtbares (Frontend oder ein ganzes Feature), schreib `e2e/tests/pr-proof.spec.ts` neu. Die Datei zeigt immer den aktuellen PR; ihre alte Version wird ersetzt.

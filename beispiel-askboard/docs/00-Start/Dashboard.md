@@ -14,17 +14,17 @@ Willkommen im zentralen Obsidian-Vault für unser Praxis-Projekt **AskBoard** (L
 
 ## 2. Planung & Epics
 - [[epic-01-kern|Epic 1: Core MVP]]
-- [[epic-02-moderation-live|Epic 2: Moderator, E2E & Live-Deploy]]
+- [[epic-02-moderation-live|Epic 2: Moderator und E2E-Suite]]
 
 ## 3. Tasks (angelehnt an `agenttasks.dev`: Task-Datei und State-Datei je Ordner)
 | Task-ID | Titel | Manifest | State / Resume | Status |
 | --- | --- | --- | --- | --- |
-| `t01` | Projekt-Setup & Healthcheck | [[t01-setup-healthcheck\|Task]] | [[t01-setup-healthcheck-state\|State]] | `scheduled` |
+| `t01` | Walking Skeleton, live auf Render | [[t01-setup-healthcheck\|Task]] | [[t01-setup-healthcheck-state\|State]] | `scheduled` |
 | `t02` | Räume & Fragen API | [[t02-rooms-questions-api\|Task]] | [[t02-rooms-questions-api-state\|State]] | `scheduled` |
 | `t03` | Upvoting & Sortierung | [[t03-upvoting-sorting\|Task]] | [[t03-upvoting-sorting-state\|State]] | `scheduled` |
 | `t04` | Student-UI in Vite | [[t04-student-ui\|Task]] | [[t04-student-ui-state\|State]] | `scheduled` |
 | `t05` | Moderator-Modus & Filter | [[t05-moderator-filter\|Task]] | [[t05-moderator-filter-state\|State]] | `scheduled` |
-| `t06` | Playwright E2E, CI & Render | [[t06-e2e-ci-render\|Task]] | [[t06-e2e-ci-render-state\|State]] | `scheduled` |
+| `t06` | Playwright-E2E-Suite und Beweis | [[t06-e2e-beweis\|Task]] | [[t06-e2e-beweis-state\|State]] | `scheduled` |
 
 ## 4. Knowledge Base
 - [[06-Knowledge-Base/Fachliche-Doku|Fachliche Dokumentation]]

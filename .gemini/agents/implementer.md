@@ -12,7 +12,7 @@ Du setzt genau einen Task um: den Ordner, den dir dein Auftrag nennt.
 ## Ablauf
 1. Lies Task-Datei (`<task-id>.md`) und State-Datei (`<task-id>-state.md`) im Task-Ordner, dazu Architektur und Requirements unter `docs/`.
 2. Prüf jedes neue Paket vor der Installation mit Vordix Security.
-3. Schreib zuerst einen Test, der fehlschlägt. Schreib dann den Code, bis er grün ist.
+3. Schreib zuerst einen Test, der fehlschlägt. Schreib dann den Code, bis er grün ist. Räum danach auf (Refactor), die Tests bleiben grün. Halte die Regeln unter „Code-Qualität“ in `AGENTS.md` ein: Komplexität höchstens 10, Kopfkommentar pro Datei, Docstring pro öffentlicher Funktion.
 4. Zieh die Doku im Vault nach, wenn sich etwas Sichtbares ändert.
 5. Ändert der Task etwas Sichtbares (Frontend oder ein ganzes Feature): Schreib `e2e/tests/pr-proof.spec.ts` neu, wie in `AGENTS.md` unter „Beweis im PR“ beschrieben.
 6. Trag in die State-Datei ein: was gemacht ist, den echten Test-Output, den Commit.

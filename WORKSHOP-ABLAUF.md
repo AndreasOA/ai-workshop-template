@@ -13,16 +13,18 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`. Ein a
 | 1 · Setup | Repo, Vault, Agent, Vordix, Render-Konto, Commit „Setup“ | – | – |
 | 2 · Produktvision | `docs/01-Vision/Produktvision.md` | `brainstorming` (optional) | Problem, Zielgruppe, Nutzen, Erfolgsmaß, Non-Goals |
 | 3 · Requirements & Design | `Requirements.md`, `docs/04-Design/` (DESIGN.md, Style Tile, Mockups) | `grill-me`, `frontend-design` | Features, Regeln, Fehlerfälle; Look und Screens |
-| 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, Glossar, Grundgerüst mit grünem Test | `grill-with-docs` | welcher der zwei vorgeschlagenen Stacks |
+| 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, Glossar, Walking Skeleton: Grundgerüst mit Pipeline live auf Render | `grill-with-docs` | welcher der zwei vorgeschlagenen Stacks; Render *New → Blueprint*, Secrets eintragen |
 | 5 · Tasks & Epics | Task-Baum unter `docs/05-Tasks/` | – (Schnitt wie `to-tickets`) | Freigabe des Task-Baums |
 | 6 · Implementierung | Code, Tests, Doku, State-Dateien, ein PR pro Task | Superpowers: `test-driven-development` u. a. | – |
-| 7 · Deployment & PR-Pipeline | `render.yaml`, `pr.yml`, Live-URL | – | Render *New → Blueprint*, Secrets eintragen |
+| 7 · PR-Pipeline & Beweis | jeder Task als PR mit Beweis-Bildern, nach dem Merge live | – | Merge nach grünem „PR ok“ und Review |
 | 8 · Main-Pipeline | `main.yml`, Deploy nach grünen Checks | – | – |
 | 9 · Security | geprüfte Lockfiles, Review | – | – |
 | 10 · Iteration | ein neues Feature live | wie Schritt 3–6 | das nächste Feature, Live-Test am Handy |
 
 Schritt N entspricht Kapitel N auf den Folien und in den Vault-Seiten.
 Die Reihenfolge zählt: kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist, kein Frontend ohne freigegebenes Design, und keine Implementierung vor dem freigegebenen Task-Baum.
+Das Grundgerüst geht schon in Schritt 4 live (Walking Skeleton). Ab dann geht jeder Task als PR durch die Pipeline und nach dem Merge live. Schritte 7 und 8 erklären diese Pipeline genauer.
+Was nach dem Workshop für ein echtes Produkt dazukommt, steht unter „Vom Workshop zum Produkt“.
 
 ---
 
@@ -115,9 +117,9 @@ Prüfe das Paket express mit Vordix.
 
 Dann die Skills installieren (siehe „Skills“). Node.js oder Python installierst du noch nicht: Den Stack entscheidest du in Schritt 4.
 
-**1.8 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig. Leg noch keinen Dienst an: Das passiert in Schritt 7.
+**1.8 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig. Leg noch keinen Dienst an: Das passiert in Schritt 4 mit dem Walking Skeleton.
 
-**Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable. Wie das zusammenhängt, steht in Schritt 7 unter „Secrets: lokal und auf Render“. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
+**Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable. Wie das zusammenhängt, steht in Schritt 4 unter „Secrets: lokal und auf Render“. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
 
 **Check in einer Minute, dann erster Commit:**
 
@@ -239,8 +241,8 @@ Für einen Tag reicht eine Bibliothek. Zwei mischen heißt doppelte Styles und d
 
 ## Schritt 4 · Architektur & Stack
 
-**Ziel:** Architektur und Stack sind entschieden und begründet. Ein Grundgerüst läuft mit grünem Test.
-**Ergebnis:** `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, Glossar in `docs/06-Knowledge-Base/Fachliche-Doku.md`, Code mit `/api/health`, einer leeren Seite und einem grünen Test.
+**Ziel:** Architektur und Stack sind entschieden und begründet. Ein Grundgerüst läuft live auf Render, mit Pipeline und grünem Test (Walking Skeleton).
+**Ergebnis:** `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, Glossar in `docs/06-Knowledge-Base/Fachliche-Doku.md`, Code mit `/api/health`, einer leeren Seite und einem grünen Test, angepasste Workflows, `render.yaml`, `dependabot.yml`, Live-URL.
 **Skill:** `grill-with-docs`
 
 Erst die Architektur, dann der Stack. Die Stack-Regeln:
@@ -259,15 +261,57 @@ Erst die Architektur, dann der Stack. Die Stack-Regeln:
 
 Das Glossar ist der Abschnitt „Glossar“ in `docs/06-Knowledge-Base/Fachliche-Doku.md`. Nach deiner Wahl bekommt der ADR `status: accepted`.
 
-**Prompt 2, Stack installieren:**
+**Prompt 2, Walking Skeleton:**
 
 ```text
-Installier die Werkzeuge für den Stack aus ADR-001-Stack.md und prüf jedes Paket vorher mit Vordix. Leg das Grundgerüst an: /api/health, eine leere Seite, ein grüner Test.
+Installier die Werkzeuge für den Stack aus ADR-001-Stack.md und prüf jedes Paket vorher mit Vordix. Bau das Walking Skeleton: /api/health, eine leere Seite, ein grüner Test, Linter mit den Regeln aus „Code-Qualität“ in AGENTS.md. Pass pr.yml, main.yml, render.yaml und dependabot.yml an den Stack an. Öffne einen PR, warte auf grünes „PR ok“, merge und sag mir, was ich in Render klicken muss.
 ```
 
-Danach trägt der Agent die lokalen Befehle (Start, Test, Build, E2E) unter „Lokale Befehle“ in `AGENTS.md` ein. Vorbild: `beispiel-askboard/docs/02-Architektur/`.
+**Walking Skeleton** heißt: das kleinste Grundgerüst, das schon den ganzen Weg geht, vom Code über die Pipeline bis live. Jeder spätere Task geht denselben Weg. Fehler in Build, Pipeline oder Hosting zeigen sich so am ersten Tag, nicht am letzten.
 
-**Fertig, wenn:** der ADR `status: accepted` hat, der Test für `/api/health` grün ist und die Befehle in `AGENTS.md` stehen. Commit „Stack und Grundgerüst“.
+Danach trägt der Agent die lokalen Befehle (Start, Test, Lint, Build, E2E) unter „Lokale Befehle“ in `AGENTS.md` ein. Vorbild: `beispiel-askboard/docs/02-Architektur/` und der Task `t01-setup-healthcheck` im Beispiel.
+
+### Live auf Render
+
+1. Der Agent passt `render.yaml` im PR des Walking Skeleton an (Beispiel im Repo: Python plus Node). Nach grünem „PR ok“ merged er.
+2. **Du:** Render → *New* → *Blueprint* → Repo wählen. Render fragt nach den Werten aller Variablen mit `sync: false`. Trag sie ein (siehe „Secrets: lokal und auf Render“).
+3. `autoDeployTrigger: checksPass`: Render deployt `main` erst, wenn alle GitHub-Checks auf dem Commit grün sind. Der Standard wäre `commit`, also sofort.
+4. Der Healthcheck (`healthCheckPath: /api/health`) entscheidet, ob die neue Version Traffic bekommt.
+5. Der Agent prüft `/api/health` auf 200 und trägt die Live-URL in `docs/06-Knowledge-Base/Technische-Doku.md` ein.
+
+Dependabot: In `.github/dependabot.yml` schaltet der Agent die Blöcke für die Paketmanager des Stacks frei. Dependabot öffnet dann einmal im Monat einen gesammelten PR, der durch dieselbe Pipeline läuft. `cooldown` wartet 7 Tage auf neue Versionen: Gekaperte Releases fallen meist in dieser Zeit auf. Schalte zusätzlich unter *Settings → Advanced Security* die *Dependabot alerts* und *security updates* ein.
+
+### Secrets: lokal und auf Render
+
+Der Code liest jedes Secret aus einer Umgebungsvariable (`process.env.X`, `os.environ["X"]`). Woher der Wert kommt, hängt vom Ort ab:
+
+| Ort | Woher der Wert kommt | Im Repo |
+| --- | --- | --- |
+| Lokal | `.env` im Projektordner | nur `.env.example`: dieselben Namen, leere Werte |
+| Render | Env-Variablen im Dashboard (*Service → Environment*) | `render.yaml` nennt die Namen unter `envVars` |
+| Tests und CI | feste Test-Werte im Test-Setup | im Code, denn sie sind keine echten Secrets |
+
+So gehst du vor:
+1. Braucht ein Task ein neues Secret, trägt der Agent den Namen in `.env.example` und in `render.yaml` ein. Den Wert schreibt er nie hin.
+2. **Du:** `cp .env.example .env` und die Werte lokal eintragen. Den Hash für die Admin-PIN erzeugt ein Befehl, den dir der Agent nennt. Die PIN tippst du selbst ein, nicht in den Chat.
+3. In `render.yaml` gibt es zwei Arten:
+   - `sync: false`: Render fragt beim Anlegen des Blueprints nach dem Wert. Du trägst ihn im Dashboard ein. Im Repo steht nur der Name.
+   - `generateValue: true`: Render erzeugt selbst einen zufälligen Wert, z. B. für einen Signatur-Schlüssel. Niemand muss ihn kennen.
+4. Kommt später ein Secret dazu, trägst du es unter *Service → Environment* nach. Render startet den Dienst danach neu.
+5. Braucht ein Tool eine ganze Datei, nimm Renders *Secret Files*. Die Datei liegt zur Laufzeit unter `/etc/secrets/<name>`.
+
+```yaml
+    envVars:
+      - key: ADMIN_PIN_HASH
+        sync: false          # Wert im Render-Dashboard eintragen
+      - key: SESSION_SECRET
+        generateValue: true  # Render erzeugt einen Zufallswert
+```
+
+Für Claude Code sperrt `.claude/settings.json` das Lesen von `.env` und Varianten wie `.env.local` oder `.env.production`. `.env.example` darf der Agent lesen und ändern.
+GitHub Actions braucht für dieses Projekt keine eigenen Secrets. Braucht ein Job doch eins, kommt es unter *Settings → Secrets and variables → Actions* als *Repository secret* hinein.
+
+**Fertig, wenn:** der ADR `status: accepted` hat, „PR ok“ und die Main-Pipeline grün sind, die Befehle in `AGENTS.md` stehen und `curl -s -o /dev/null -w "%{http_code}" <URL>/api/health` den Wert `200` liefert.
 
 ---
 
@@ -282,7 +326,7 @@ So sind Tasks gebaut (angelehnt an https://agenttasks.dev):
 - State-Datei: was erledigt ist, mit Beweis, und wo die nächste Session weitermacht.
 - Epic = Elternordner mit der Datei `<epic>/<epic>.md`. Ein Epic ist erst fertig, wenn alle Tasks fertig sind.
 - Vertikal schneiden: jeder Task liefert einen lauffähigen Durchstich (Daten → API → UI → Test). Nicht „erst die ganze DB, dann die ganze UI“.
-- Das letzte Epic enthält einen Task für CI und Render: Workflows an den Stack anpassen, `render.yaml`, Proof-Test. Vorbild: `t06-e2e-ci-render` im Beispiel.
+- Pipeline und Render laufen seit dem Walking Skeleton. Der erste sichtbare Task bringt den Beweis-Test `pr-proof.spec.ts` mit, das letzte Epic die volle E2E-Suite. Vorbild: `t06-e2e-beweis` im Beispiel.
 
 ```text
 Lies Vision, ADR-001 und Requirements. Schneid die Arbeit in 2–3 Epics mit je 2–4 vertikalen Tasks unter docs/05-Tasks/, nach der Vorlage _TEMPLATE-task. Jedes Akzeptanzkriterium steht in genau einem Task.
@@ -328,13 +372,14 @@ Pro Task derselbe Ablauf:
 2. Neue Pakete mit Vordix prüfen.
 3. Test schreiben, er ist rot.
 4. Code schreiben, bis der Test grün ist.
-5. Doku im Vault nachziehen (`Fachliche-Doku.md`, `Technische-Doku.md`; Requirements oder ADR, wenn der Task abweicht).
-6. Sichtbare Änderung: `e2e/tests/pr-proof.spec.ts` neu schreiben (siehe `AGENTS.md`, „Beweis im PR“).
-7. State-Datei mit echtem Test-Output und Commit-Hash, dann `status: done`.
-8. Branch pushen, PR mit `gh pr create` öffnen, frischen `reviewer` prüfen lassen, bei grünem „PR ok“ mergen.
+5. Aufräumen (Refactor): Duplikate raus, klare Namen, kleine Funktionen, Docstrings. Die Tests bleiben grün.
+6. Doku im Vault nachziehen (`Fachliche-Doku.md`, `Technische-Doku.md`; Requirements oder ADR, wenn der Task abweicht).
+7. Sichtbare Änderung: `e2e/tests/pr-proof.spec.ts` neu schreiben (siehe `AGENTS.md`, „Beweis im PR“).
+8. State-Datei mit echtem Test-Output und Commit-Hash, dann `status: done`.
+9. Branch pushen, PR mit `gh pr create` öffnen, frischen `reviewer` prüfen lassen, bei grünem „PR ok“ mergen.
 
 ```text
-Arbeite die Tasks in docs/05-Tasks/ in der Reihenfolge von depends_on ab. Pro Task: Test rot, Code, Test grün, Doku, State-Datei mit Output, Commit. Halte an, wenn ein Task nicht wie geplant geht.
+Arbeite die Tasks in docs/05-Tasks/ in der Reihenfolge von depends_on ab. Pro Task: Test rot, Code, Test grün, aufräumen, Doku, State-Datei mit Output, Commit. Halte an, wenn ein Task nicht wie geplant geht.
 ```
 
 Mit Sub-Agents (empfohlen): siehe „Sub-Agents“ unten. Eine Session pro Task, dann frisch starten.
@@ -365,23 +410,12 @@ Vier Fallen:
 
 ---
 
-## Schritt 7 · Deployment & PR-Pipeline
+## Schritt 7 · PR-Pipeline & Beweis
 
-**Ziel:** Der Dienst läuft auf Render. Jeder Task geht als PR durch die PR-Pipeline.
-**Ergebnis:** angepasste `render.yaml` und `.github/workflows/pr.yml`, Live-URL mit `/api/health` = 200
+**Ziel:** Jeder Task geht als PR durch die PR-Pipeline, mit Beweis-Bildern, und ist nach dem Merge live.
+**Ergebnis:** ein PR pro Task mit grünem „PR ok“, Beweis-Kommentar und Review
 
-Meist erledigt das der CI- und Render-Task aus Schritt 5. Sonst:
-
-```text
-Pass render.yaml und .github/workflows/pr.yml an den Stack aus ADR-001-Stack.md an, so dass kein Job still übersprungen wird. Öffne dafür einen PR, warte auf grünes „PR ok“ und merge. Sag mir dann genau, was ich in Render klicken und eintragen muss.
-```
-
-Ablauf:
-1. Der Agent schreibt `render.yaml` (Beispiel im Repo: Python plus Node). Commit und Push.
-2. **Du:** Render → *New* → *Blueprint* → Repo wählen. Render fragt nach den Werten aller Variablen mit `sync: false`. Trag sie ein (siehe „Secrets: lokal und auf Render“).
-3. `autoDeployTrigger: checksPass`: Render deployt `main` erst, wenn alle GitHub-Checks auf dem Commit grün sind. Der Standard wäre `commit`, also sofort.
-4. Der Healthcheck (`healthCheckPath: /api/health`) entscheidet, ob die neue Version Traffic bekommt.
-5. Der Agent prüft `/api/health` auf 200 und trägt die Live-URL in `docs/06-Knowledge-Base/Technische-Doku.md` ein.
+Die Pipeline und den Render-Dienst gibt es seit dem Walking Skeleton in Schritt 4. Hier geht es darum, wie jeder PR geprüft wird.
 
 Die PR-Pipeline (`.github/workflows/pr.yml`) prüft nur, was der PR berührt:
 
@@ -404,37 +438,7 @@ Die PR-Pipeline (`.github/workflows/pr.yml`) prüft nur, was der PR berührt:
 - `e2e/proof/` steht in `.gitignore` und kommt nie ins Repo. Keine echten Personendaten, Tokens oder PINs auf den Bildern.
 - Der Reviewer schaut zuerst den Kommentar an: Stimmt das Bild mit dem Mockup aus `docs/04-Design/mockups/` überein?
 
-### Secrets: lokal und auf Render
-
-Der Code liest jedes Secret aus einer Umgebungsvariable (`process.env.X`, `os.environ["X"]`). Woher der Wert kommt, hängt vom Ort ab:
-
-| Ort | Woher der Wert kommt | Im Repo |
-| --- | --- | --- |
-| Lokal | `.env` im Projektordner | nur `.env.example`: dieselben Namen, leere Werte |
-| Render | Env-Variablen im Dashboard (*Service → Environment*) | `render.yaml` nennt die Namen unter `envVars` |
-| Tests und CI | feste Test-Werte im Test-Setup | im Code, denn sie sind keine echten Secrets |
-
-So gehst du vor:
-1. Braucht ein Task ein neues Secret, trägt der Agent den Namen in `.env.example` und in `render.yaml` ein. Den Wert schreibt er nie hin.
-2. **Du:** `cp .env.example .env` und die Werte lokal eintragen. Den Hash für die Admin-PIN erzeugt ein Befehl, den dir der Agent nennt. Die PIN tippst du selbst ein, nicht in den Chat.
-3. In `render.yaml` gibt es zwei Arten:
-   - `sync: false`: Render fragt beim Anlegen des Blueprints nach dem Wert. Du trägst ihn im Dashboard ein. Im Repo steht nur der Name.
-   - `generateValue: true`: Render erzeugt selbst einen zufälligen Wert, z. B. für einen Signatur-Schlüssel. Niemand muss ihn kennen.
-4. Kommt später ein Secret dazu, trägst du es unter *Service → Environment* nach. Render startet den Dienst danach neu.
-5. Braucht ein Tool eine ganze Datei, nimm Renders *Secret Files*. Die Datei liegt zur Laufzeit unter `/etc/secrets/<name>`.
-
-```yaml
-    envVars:
-      - key: ADMIN_PIN_HASH
-        sync: false          # Wert im Render-Dashboard eintragen
-      - key: SESSION_SECRET
-        generateValue: true  # Render erzeugt einen Zufallswert
-```
-
-Für Claude Code sperrt `.claude/settings.json` das Lesen von `.env` und Varianten wie `.env.local` oder `.env.production`. `.env.example` darf der Agent lesen und ändern.
-GitHub Actions braucht für dieses Projekt keine eigenen Secrets. Braucht ein Job doch eins, kommt es unter *Settings → Secrets and variables → Actions* als *Repository secret* hinein.
-
-**Fertig, wenn:** `curl -s -o /dev/null -w "%{http_code}" <URL>/api/health` den Wert `200` liefert.
+**Fertig, wenn:** jeder Task-PR ein grünes „PR ok“ und einen Beweis-Kommentar hat und nach dem Merge live ist.
 
 ---
 
@@ -497,6 +501,113 @@ Beispiele: Export als CSV, ein Filter, Dark Mode. Ruf die Live-URL vor dem Test 
 
 ---
 
+## Vom Workshop zum Produkt
+
+Der Workshop baut ein Produkt auf dem Render Free Tier: ohne Login, ohne E-Mail, ohne eigene Domain. Für ein echtes Produkt oder ein Startup kommen die Bausteine unten dazu.
+Jeder Baustein ist ein eigener Task mit eigenem ADR (`ADR-002-…`). Der Ablauf bleibt gleich: Requirements, ADR, Task, Test zuerst, PR, Beweis, live.
+Die Spalte „Zum Start“ ist eine Empfehlung für ein kleines Team, keine Pflicht. Preise und Free-Tiers ändern sich: Prüf sie vor der Entscheidung.
+
+### Reihenfolge
+
+| Wann | Was |
+| --- | --- |
+| Vor dem ersten echten Nutzer | Impressum und Datenschutzerklärung, eigene Domain, Postgres mit Backups, Fehler-Tracking, Uptime-Check, Security-Header, Rate Limits |
+| Vor dem ersten zahlenden Kunden | Login, E-Mail, AGB, Branch-Regeln mit menschlicher Freigabe, Staging oder Preview-Umgebung, Notfall-Ablauf |
+| Mit dem Wachstum | Tracing und Metriken, Produkt-Analytics, Feature Flags, DORA-Kennzahlen |
+
+### Betrieb: sehen, was live passiert
+
+| Baustein | Wofür | Zum Start | Alternativen |
+| --- | --- | --- | --- |
+| Logging | Was bei jeder Anfrage passiert ist | strukturierte JSON-Logs nach stdout, Render zeigt sie an | Grafana Loki, Better Stack |
+| Fehler-Tracking | Jeder Fehler mit Stacktrace, Release und Browser | Sentry | GlitchTip (Open Source, Sentry-kompatibel) |
+| Tracing und Metriken | Wo eine Anfrage Zeit verliert, wie viel Last anliegt | OpenTelemetry im Code, Daten an Grafana Cloud | selbst gehostet: Grafana mit Loki, Tempo und Prometheus |
+| Uptime | Alarm, wenn die Seite nicht antwortet | Check auf `/api/health` alle 1–5 Minuten | Better Stack, UptimeRobot, Grafana Synthetic Monitoring |
+
+- **OpenTelemetry (OTel)** ist der offene Standard für Logs, Metriken und Traces. Wer im Code OTel nutzt, kann den Anbieter später wechseln, ohne den Code zu ändern.
+- Keine Personendaten, Tokens oder PINs in Logs und Fehlerberichten. Sentry und OTel können Felder vor dem Senden entfernen.
+- Ein kurzer Notfall-Ablauf in `Technische-Doku.md`: Wer bekommt den Alarm? Wie rollt man zurück (siehe „Wenn es hakt“)?
+
+### Daten
+
+- **Postgres statt SQLite.** Das Dateisystem auf Render ist flüchtig, Free Postgres hält 30 Tage. Für ein Produkt: bezahltes Postgres (Render, Neon, Supabase) oder ein Dienst mit dauerhafter Disk.
+- **Migrationen als Code:** jede Änderung am Schema ist eine Datei im Repo, die die Pipeline vor dem Start ausführt (z. B. Alembic, Prisma Migrate, Drizzle, golang-migrate).
+- **Backups:** täglich, automatisch. Einmal die Wiederherstellung testen und das Ergebnis in `Technische-Doku.md` notieren. Ein Backup ohne getestete Wiederherstellung zählt nicht.
+
+### E-Mail
+
+| Aufgabe | Zum Start | Alternativen |
+| --- | --- | --- |
+| Senden (Bestätigung, Login-Link, Rechnung) | Resend: einfache API, gute Doku | Amazon SES (günstig bei viel Volumen, mehr Setup), Postmark, Cloudflare Email Service (Senden seit April 2026 in Public Beta, braucht Workers Paid) |
+| Empfangen (`hallo@deine-domain.at`) | Cloudflare Email Routing: leitet an ein Postfach oder einen Worker weiter | Postfach beim Domain-Anbieter, Amazon SES Inbound |
+
+- Für die Domain **SPF, DKIM und DMARC** setzen. Ohne sie landen Mails im Spam.
+- Newsletter nur mit Double-Opt-in, und getrennt von System-Mails, z. B. über eine eigene Subdomain.
+
+### Domain und DNS
+
+- **Domain kaufen:** Hetzner, INWX oder Cloudflare Registrar (zum Einkaufspreis). Nicht jeder Registrar bietet jede Länderendung an: Prüf `.at` oder `.de` vor dem Kauf.
+- **DNS:** Cloudflare (kostenlos, mit Proxy und DDoS-Schutz) oder beim Registrar.
+- **Eigene Domain auf Render:** im Dashboard eintragen, einen CNAME-Eintrag setzen. Das TLS-Zertifikat kommt automatisch.
+
+### Hosting
+
+| Option | Gut für | Achtung |
+| --- | --- | --- |
+| Render, bezahlter Plan | weiter wie im Workshop: kein Schlaf, dauerhafte Disk, Postgres, Region Frankfurt | die einfachste Wahl |
+| VPS bei Hetzner oder DigitalOcean | volle Kontrolle, günstig | Du betreibst Updates, Firewall, Backups und TLS selbst. Hilfen: Coolify, Dokploy, Kamal, Docker Compose mit Caddy |
+| Cloudflare Workers | Serverless nah am Nutzer, günstig, mit D1, R2 und KV | anderes Modell: kein dauerhafter Server, eigene Laufzeit |
+| Azure (App Service, Container Apps) | Firmenkunden, Microsoft-Umfeld, Startup-Credits | mehr Aufwand und Kosten |
+
+Für Kunden in der EU: eine Region in der EU wählen (Render Frankfurt, Hetzner Deutschland oder Finnland).
+
+### Login und Rechte
+
+Im Workshop gibt es keinen Login. Für ein Produkt gilt: Passwörter nie selbst speichern. Nimm einen Anbieter oder eine geprüfte Bibliothek mit OpenID Connect (OIDC) und Passkeys.
+
+| Option | Art | Gut für |
+| --- | --- | --- |
+| Clerk | gehostet, fertige UI | schnellster Start, großzügiger Free-Tier |
+| Auth0 | gehostet | Firmenkunden mit SSO und SAML |
+| Supabase Auth | gehostet oder selbst | wenn die Daten schon in Supabase liegen |
+| Keycloak | Open Source, selbst gehostet | volle Kontrolle, sehr vollständig, aufwendig im Betrieb |
+| Zitadel, Authentik, Logto | Open Source, selbst oder gehostet | leichter als Keycloak |
+| Better Auth, Auth.js | Bibliothek im eigenen Code | Daten in der eigenen Datenbank, TypeScript-Stacks |
+
+Autorisierung (wer darf was) bleibt im eigenen Backend: jede Rolle serverseitig prüfen, ein Test pro Rolle und Endpunkt.
+
+### Recht in Österreich und Deutschland
+
+Keine Rechtsberatung. Prüf vor dem Start mit WKO, IHK oder einer Anwältin.
+- **Impressum:** Österreich § 5 ECG und § 25 MedienG, Deutschland § 5 DDG. Von jeder Seite aus erreichbar. Die WKO hat Muster je Rechtsform.
+- **Datenschutzerklärung (DSGVO):** nennt jeden Dienst, der Daten bekommt: Hosting, E-Mail, Fehler-Tracking, Analytics, Login. Mit jedem Anbieter einen Auftragsverarbeitungsvertrag (AVV) schließen. Bei US-Anbietern prüfen, ob sie unter dem EU-US Data Privacy Framework stehen.
+- **Cookies:** Technisch nötige Cookies (Session, Spracheinstellung) brauchen keine Einwilligung. Alles andere erst nach Einwilligung: Österreich § 165 Abs. 3 TKG 2021, Deutschland § 25 TDDDG. Im Banner ist „Ablehnen“ so leicht wie „Akzeptieren“.
+- **Bezahlte Angebote:** AGB, Widerrufsbelehrung, Preisangaben mit Steuer.
+
+### Analytics
+
+| Option | Cookies | Gut für |
+| --- | --- | --- |
+| Cloudflare Web Analytics | nein | kostenlos, Seitenaufrufe und Performance |
+| Plausible, Umami, Matomo (ohne Cookies) | nein | EU-Hosting oder selbst gehostet, Open Source |
+| PostHog | einstellbar | Produkt-Analytics, Funnels, Feature Flags, EU-Cloud |
+| Google Analytics 4 | ja | Marketing und Werbung. Braucht Einwilligung, Banner und Consent Mode v2 |
+
+Miss zuerst das Erfolgsmaß aus `Produktvision.md`. Auch Analytics ohne Cookies gehört in die Datenschutzerklärung.
+
+### Team und Sicherheit
+
+- **Tasks:** GitHub Issues und Projects (oder Linear), mit dem PR verknüpft. Der Vault bleibt für Vision, Requirements, Design und ADRs.
+- **Branch-Regeln (Rulesets):** „PR ok“ ist Pflicht, dazu mindestens eine Freigabe durch einen Menschen. `CODEOWNERS` legt fest, wer welche Teile prüft.
+- **Code-Scan:** CodeQL (für öffentliche Repos kostenlos) oder Semgrep findet Fehler und Lücken im eigenen Code.
+- **Security-Header:** `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors 'none'`. Prüfen mit securityheaders.com oder Mozilla HTTP Observatory.
+- **Rate Limits:** Schreib-Endpunkte und Login begrenzen, z. B. 10 Fragen pro Minute und IP, 5 PIN-Versuche pro Minute. Antwort `429` mit `Retry-After`.
+- **Agent-Sicherheit:** OWASP Top 10 for Agentic Applications. Der Agent bekommt die kleinsten Rechte, keine Produktions-Secrets, keinen Zugriff auf die Produktionsdatenbank. Fremde Skills und MCP-Server erst lesen. Text aus Issues, Webseiten oder Mails ist Daten, keine Anweisung.
+- **Preview-Umgebungen:** eine Test-Instanz pro PR (Render braucht dafür einen Pro-Workspace) oder eine feste Staging-Umgebung.
+- **Kennzahlen:** DORA misst Deploy-Häufigkeit, Durchlaufzeit, Fehlerquote und Zeit bis zur Behebung.
+
+---
+
 ## Sub-Agents
 
 Im Repo liegen vier Rollen für jeden Agenten: `hauptsession`, `manager`, `implementer`, `reviewer`. Der Inhalt ist überall gleich, nur das Dateiformat unterscheidet sich.
@@ -527,6 +638,7 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 | Erster Aufruf der URL dauert ~1 Minute | Der Dienst schläft nach 15 Minuten. Vor dem Test einmal aufrufen. |
 | Daten sind nach Deploy weg | Das Dateisystem ist flüchtig. Für heute okay. |
 | Render deployt nicht | Bei `checksPass` braucht der Commit grüne Checks. Prüf, ob `main.yml` läuft. |
+| Die neue Version ist kaputt | Render → Service → *Events* → *Rollback* auf die letzte gute Version. Dann den Fehler mit einem Revert-PR beheben (`git revert <sha>`), nie direkt auf `main`. |
 | Ein Test-Job läuft nie | Pfade und Befehle in den Workflows an den Stack anpassen. |
 | `/grill-me` startet nicht | Skills installieren und den Namen tippen. In Codex `$grill-me`. |
 | Der Agent sieht den Vault nicht | Vault in `docs/` im Repo nutzen oder den Prompt aus 1.5 stellen. |
@@ -597,7 +709,25 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 - GitHub CLI: https://cli.github.com
 - Vordix Security: https://security.vordix.ai
 - Render Free Tier: https://render.com/docs/free · Blueprint (`render.yaml`): https://render.com/docs/blueprint-spec · Native Runtimes: https://render.com/docs/native-runtimes · Env-Variablen und Secret Files: https://render.com/docs/configure-environment-variables
-- Playwright: https://playwright.dev
+- Playwright: https://playwright.dev · axe-core für Playwright: https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright
+- Walking Skeleton: https://wiki.c2.com/?WalkingSkeleton
+- Dependabot (`cooldown`, Gruppen): https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+
+**Code-Qualität**
+- Komplexität: ruff `C901` https://docs.astral.sh/ruff/rules/complex-structure/ · ESLint `complexity` https://eslint.org/docs/latest/rules/complexity
+- Docstrings: PEP 257 https://peps.python.org/pep-0257/ · Google-Stil https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings · TSDoc https://tsdoc.org
+- DORA (Kennzahlen, AI-Report 2025): https://dora.dev
+
+**Vom Workshop zum Produkt**
+- Betrieb: OpenTelemetry https://opentelemetry.io · Sentry https://sentry.io · GlitchTip https://glitchtip.com · Grafana Cloud https://grafana.com/products/cloud/ · Better Stack https://betterstack.com
+- E-Mail: Resend https://resend.com · Amazon SES https://aws.amazon.com/ses/ · Postmark https://postmarkapp.com · Cloudflare Email Service https://developers.cloudflare.com/email-service/ · Cloudflare Email Routing https://developers.cloudflare.com/email-routing/
+- Domain und DNS: Cloudflare Registrar https://www.cloudflare.com/products/registrar/ · Hetzner https://www.hetzner.com/domainregistration · INWX https://www.inwx.de · Render Custom Domains https://render.com/docs/custom-domains
+- Hosting: Hetzner Cloud https://www.hetzner.com/cloud · DigitalOcean https://www.digitalocean.com · Cloudflare Workers https://developers.cloudflare.com/workers/ · Azure App Service https://azure.microsoft.com/products/app-service · Coolify https://coolify.io · Kamal https://kamal-deploy.org
+- Daten: Render Postgres https://render.com/docs/postgresql · Neon https://neon.com · Supabase https://supabase.com
+- Login: Clerk https://clerk.com · Auth0 https://auth0.com · Keycloak https://www.keycloak.org · Zitadel https://zitadel.com · Authentik https://goauthentik.io · Logto https://logto.io · Better Auth https://www.better-auth.com · Auth.js https://authjs.dev
+- Analytics: Cloudflare Web Analytics https://www.cloudflare.com/web-analytics/ · Plausible https://plausible.io · Umami https://umami.is · Matomo https://matomo.org · PostHog https://posthog.com · Google Consent Mode https://developers.google.com/tag-platform/security/guides/consent
+- Recht: WKO Website-Impressum https://www.wko.at/internetrecht/website-impressum · DSGVO https://eur-lex.europa.eu/eli/reg/2016/679/oj
+- Sicherheit: OWASP Top 10 https://owasp.org/Top10/ · OWASP ASVS https://owasp.org/www-project-application-security-verification-standard/ · OWASP Secure Headers https://owasp.org/www-project-secure-headers/ · Mozilla HTTP Observatory https://developer.mozilla.org/en-US/observatory · OWASP Top 10 for Agentic Applications https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/ · CodeQL https://codeql.github.com · Semgrep https://semgrep.dev
 - Gitleaks: https://github.com/gitleaks/gitleaks
 - Trivy: https://trivy.dev
 - Dependabot: https://docs.github.com/en/code-security/dependabot
