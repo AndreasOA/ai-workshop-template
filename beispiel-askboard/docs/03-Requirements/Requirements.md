@@ -27,6 +27,8 @@ Bezug: [[01-Vision/Produktvision|Produktvision]] · [[02-Architektur/Architektur
   - Kein unescapetes HTML in der Anzeige von Fragetexten (XSS-Schutz).
 - **NFR-3 Zuverlässigkeit:** Alle Fragen, Votes und Moderator-Status bleiben nach einem Browser-Reload erhalten.
 - **NFR-4 Testbarkeit:** Alle UI-Controls haben klare zugängliche Labels/Rollen (`getByRole`, `getByLabel`).
+- **NFR-5 Security-Header:** Jede Antwort setzt `Content-Security-Policy` (`default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff` und `Referrer-Policy: strict-origin-when-cross-origin`.
+- **NFR-6 Rate Limits:** Fragen und Votes höchstens 10 pro Minute und IP, PIN-Prüfung höchstens 5 Versuche pro Minute und Raum. Darüber `429` mit `Retry-After`. Ein Zähler im Speicher reicht, weil nur eine Instanz läuft. Fragetext 5–300 Zeichen, Name höchstens 40 Zeichen.
 
 ## Acceptance Criteria (Test-Matrix)
 
@@ -42,3 +44,5 @@ Bezug: [[01-Vision/Produktvision|Produktvision]] · [[02-Architektur/Architektur
 | AC-8 | Moderator entsperrt mit korrektem PIN & pinnt Frage | Frage erhält Pin-Badge und bleibt auch bei weniger Votes ganz oben. | pytest + Playwright |
 | AC-9 | Moderator markiert Frage als beantwortet | Frage verschwindet aus Filter „Offen“ und erscheint unter Filter „Beantwortet“. | pytest + Playwright |
 | AC-10 | `/api/health` aufrufen | HTTP `200` mit `{"status": "ok"}`. | pytest + Render |
+| AC-11 | Sechster falscher PIN-Versuch innerhalb einer Minute | API liefert `429` mit `Retry-After`; auch der richtige PIN wird bis zum Ablauf abgewiesen. | pytest |
+| AC-12 | `/` und `/api/health` aufrufen | Beide Antworten tragen die vier Security-Header aus NFR-5. | pytest + Playwright |

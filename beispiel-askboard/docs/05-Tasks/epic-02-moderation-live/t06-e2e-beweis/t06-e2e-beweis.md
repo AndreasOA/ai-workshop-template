@@ -16,13 +16,13 @@ gates:
 ---
 # T06: Playwright-E2E-Suite und Beweis im PR
 
-Bezug: [[03-Requirements/Requirements|Requirements]] (`AC-1`–`AC-10`) · [[02-Architektur/ADR-001-Stack-und-Deployment|ADR-001]]
+Bezug: [[03-Requirements/Requirements|Requirements]] (`AC-1`–`AC-12`) · [[02-Architektur/ADR-001-Stack-und-Deployment|ADR-001]]
 
 ## 1. Ist-Zustand
 Pipeline und Render-Deploy laufen seit [[t01-setup-healthcheck]]. Es gibt nur den Start-Test in `e2e/`. Kein Test deckt den ganzen Ablauf mit Student und Moderator ab.
 
 ## 2. Zielzustand
-- `e2e/tests/askboard.spec.ts` deckt `AC-1`–`AC-10` ab, gegen FastAPI + gebaute `frontend/dist`, inkl. Multi-Context Student + Moderator.
+- `e2e/tests/askboard.spec.ts` deckt `AC-1`–`AC-12` ab, gegen FastAPI + gebaute `frontend/dist`, inkl. Multi-Context Student + Moderator.
 - `e2e/tests/pr-proof.spec.ts` zeigt den Ablauf Frage stellen, voten, anpinnen als Handy-Bild, Desktop-Bild und Video.
 - Ein axe-Check prüft Start- und Raum-Seite auf Barrierefreiheit (keine Verstöße der Stufe „serious“ oder „critical“).
 - Lockfiles wurden vor Release über `https://security.vordix.ai/` geprüft.

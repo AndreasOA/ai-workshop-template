@@ -33,7 +33,7 @@ Teilnehmer können Fragen stellen und upvoten, aber Moderatoren können noch kei
   - Aktions-Buttons nach Entsperren: `Anpinnen` / `Entpinnen`, `Beantwortet` / `Wieder öffnen`, `Löschen` + `Angepinnt`-Badge.
 
 ## 3. Verifikation
-- [ ] TDD: `pytest`-Tests für AC-7 (`403`), AC-8 (Pin + Sortierung), AC-9 (Beantwortet + Filter) und Delete (`tests_red` → `tests_green`).
+- [ ] TDD: `pytest`-Tests für AC-7 (`403`), AC-8 (Pin + Sortierung), AC-9 (Beantwortet + Filter), AC-11 (`429` nach 5 falschen PINs) und Delete (`tests_red` → `tests_green`).
 - [ ] `cd frontend && npm run build` grün (`build_green`).
 - [ ] `ruff check .` sauber (`verified`).
 

@@ -21,7 +21,8 @@ Du prüfst einen Task mit frischem Blick. Du hast den Code nicht geschrieben.
 2. Lies die Änderung: `git diff main...HEAD`.
 3. Führ die Tests aus.
 4. Prüf nur Korrektheit, Sicherheit und fehlende Tests. Stil ist kein Befund.
-5. Sichtbare Änderung ohne Beweis-Kommentar der PR-Pipeline, oder Bilder, die nicht zur Task-Datei passen: das ist ein Befund.
+5. Neuer Schreib-Endpunkt ohne Rate Limit, Längenprüfung oder Test dafür, fehlende Security-Header: das ist ein Befund.
+6. Sichtbare Änderung ohne Beweis-Kommentar der PR-Pipeline, oder Bilder, die nicht zur Task-Datei passen: das ist ein Befund.
 
 ## Grenzen
 - Ändere keine Dateien. Starte keine Agents.
