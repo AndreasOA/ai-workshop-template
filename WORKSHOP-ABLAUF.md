@@ -254,7 +254,7 @@ Erst die Architektur, dann der Stack. Die Stack-Regeln:
 **Prompt 1, Architektur und ADR:**
 
 ```text
-/grill-with-docs Interviewe mich zur Architektur für Requirements.md. Schlag zwei passende Stacks vor. Füll damit docs/02-Architektur/ADR-001-Stack.md aus und schreib die Begriffe ins Glossar.
+/grill-with-docs Interviewe mich zur Architektur für Requirements.md. Schlag zwei passende Stacks mit UI-Bibliothek vor, mit Vor- und Nachteilen, und frag mich, welchen ich nehme. Trag meine Wahl in docs/02-Architektur/ADR-001-Stack.md ein und schreib die Begriffe ins Glossar.
 ```
 
 Das Glossar ist der Abschnitt „Glossar“ in `docs/06-Knowledge-Base/Fachliche-Doku.md`. Nach deiner Wahl bekommt der ADR `status: accepted`.
