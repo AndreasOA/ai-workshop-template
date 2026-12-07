@@ -6,7 +6,7 @@ last_session: ""
 # State & Resume Point
 
 ## Completed
-- Wartet auf `epic-02-moderation-live/t05-moderator-filter`.
+- Wartet auf `epic-02-moderator-e2e/t05-moderator-filter`.
 
 ## Next Step
 - `@axe-core/playwright` über `https://security.vordix.ai/` prüfen, `askboard.spec.ts` schreiben.
@@ -24,4 +24,4 @@ last_session: ""
 - Vordix Lockfile Audit:
 
 ## Blockers
-- Abhängig von `epic-02-moderation-live/t05-moderator-filter`
+- Abhängig von `epic-02-moderator-e2e/t05-moderator-filter`

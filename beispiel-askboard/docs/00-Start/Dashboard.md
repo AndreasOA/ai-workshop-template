@@ -14,7 +14,7 @@ Willkommen im zentralen Obsidian-Vault für unser Praxis-Projekt **AskBoard** (L
 
 ## 2. Planung & Epics
 - [[epic-01-kern|Epic 1: Core MVP]]
-- [[epic-02-moderation-live|Epic 2: Moderator und E2E-Suite]]
+- [[epic-02-moderator-e2e|Epic 2: Moderator und E2E-Suite]]
 
 ## 3. Tasks (angelehnt an `agenttasks.dev`: Task-Datei und State-Datei je Ordner)
 | Task-ID | Titel | Manifest | State / Resume | Status |

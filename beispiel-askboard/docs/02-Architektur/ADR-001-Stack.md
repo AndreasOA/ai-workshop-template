@@ -12,7 +12,7 @@ Wir bauen AskBoard gemeinsam in einem 8-Stunden-Workshop und deployen auf Render
 ## Entscheidung
 | Teil | Wahl | Warum |
 | --- | --- | --- |
-| Backend | Python 3.12, FastAPI, SQLAlchemy | schnell zu schreiben, OpenAPI eingebaut |
+| Backend | Python 3.15, FastAPI, SQLAlchemy | schnell zu schreiben, OpenAPI eingebaut |
 | Frontend | Vite, React, TypeScript | baut zu statischen Dateien, die FastAPI ausliefert |
 | UI-Bibliothek | keine, eigenes CSS mit `04-Design/tokens.css` | nur drei Screens, Tokens direkt nutzbar |
 | Daten | SQLite (Workshop) | null Setup; später Postgres (ADR-002) |

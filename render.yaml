@@ -16,6 +16,11 @@ services:
     healthCheckPath: /api/health
     # Secrets: only names here, never values. Same names as in .env.example.
     envVars:
+      # Same versions as in .github/workflows. Python needs the full version here.
+      - key: PYTHON_VERSION
+        value: "3.15.2"
+      - key: NODE_VERSION
+        value: "26"
       - key: ADMIN_PIN_HASH
         sync: false              # Render asks for the value; enter it in the dashboard
       - key: SESSION_SECRET

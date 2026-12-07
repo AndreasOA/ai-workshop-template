@@ -11,13 +11,13 @@ Siehe auch [[02-Architektur/ADR-001-Stack|ADR-001: Stack & Single-Service Deploy
 
 ```mermaid
 flowchart LR
-    B["Browser (Handy / Desktop)"] -->|"HTTP / JSON + Static UI"| API["FastAPI (Python 3.12)"]
+    B["Browser (Handy / Desktop)"] -->|"HTTP / JSON + Static UI"| API["FastAPI (Python 3.15)"]
     API -->|"sqlite3 / SQLAlchemy"| DB[("SQLite DB")]
     E2E["Playwright E2E"] -->|"Chromium Multi-Context"| API
 ```
 
 ## Tech Stack
-- **Backend:** Python 3.12+, FastAPI, Uvicorn, Pydantic v2, SQLite (`DATABASE_PATH` konfigurierbar), `pytest`, `httpx`, `ruff`.
+- **Backend:** Python 3.15, FastAPI, Uvicorn, Pydantic v2, SQLite (`DATABASE_PATH` konfigurierbar), `pytest`, `httpx`, `ruff`.
 - **Frontend:** Vite, React, TypeScript (strict). Im Dev-Modus proxyt Vite `/api` auf `http://localhost:8000`.
 - **E2E Tests:** Playwright (TypeScript, Chromium) gegen die real gebaute Anwendung.
 - **CI/CD:** GitHub Actions: `.github/workflows/pr.yml` prüft nur, was ein PR ändert; `.github/workflows/main.yml` läuft nach dem Merge mit voller Suite, Gitleaks und Trivy. Render deployt erst, wenn main grün ist.

@@ -1,6 +1,6 @@
 ---
 version: 2
-id: epic-02-moderation-live
+id: epic-02-moderator-e2e
 title: "Epic 2: Moderator und E2E-Suite mit Beweis"
 status: scheduled
 priority: high

@@ -2,7 +2,7 @@
 version: 2
 id: t05-moderator-filter
 title: "T05: Moderator-Modus & Filter"
-epic: "[[epic-02-moderation-live]]"
+epic: "[[epic-02-moderator-e2e]]"
 status: scheduled
 priority: high
 owner: fullstack

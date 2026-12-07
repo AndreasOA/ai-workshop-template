@@ -2,7 +2,7 @@
 version: 2
 id: t06-e2e-beweis
 title: "T06: Playwright-E2E-Suite und Beweis im PR"
-epic: "[[epic-02-moderation-live]]"
+epic: "[[epic-02-moderator-e2e]]"
 status: scheduled
 priority: high
 owner: qa
