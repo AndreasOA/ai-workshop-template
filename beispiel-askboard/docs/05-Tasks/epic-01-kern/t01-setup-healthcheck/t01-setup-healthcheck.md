@@ -43,5 +43,5 @@ Das Repository enthält nur `AGENTS.md`, die Workflows aus dem Template und den 
 2. `backend/` inkl. `tests/test_health.py` aufsetzen: Test rot, Code, Test grün.
 3. `frontend/` mit Vite + React + TypeScript + `/api`-Proxy aufsetzen und bauen. Static-File-Auslieferung in FastAPI einbauen.
 4. Linter-Regeln für Komplexität und Docstrings eintragen.
-5. Workflows, `render.yaml` und `dependabot.yml` anpassen, PR öffnen, „PR ok“ abwarten, mergen.
+5. Workflows, `render.yaml` und `dependabot.yml` anpassen, PR öffnen, „PR ok“ abwarten, die Person mergt.
 6. Andreas verbindet den Render-Blueprint. Danach `/api/health` prüfen, Live-URL in `Technische-Doku.md` eintragen, State-Datei mit Beweis, `status: done`.

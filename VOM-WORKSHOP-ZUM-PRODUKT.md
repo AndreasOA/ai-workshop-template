@@ -24,8 +24,9 @@ Die Folien „Ausblick“ im Workshop zeigen dieselben Themen, eine Folie pro Th
 9. [Login und Rechte](#login-und-rechte)
 10. [Impressum und Datenschutz](#impressum-und-datenschutz)
 11. [Cookies und Analytics](#cookies-und-analytics)
-12. [Team und Prozess](#team-und-prozess)
-13. [Links](#links)
+12. [Performance und SEO](#performance-und-seo)
+13. [Team und Prozess](#team-und-prozess)
+14. [Links](#links)
 
 ---
 
@@ -362,6 +363,54 @@ Keine Rechtsberatung. Prüf vor dem Start mit WKO, IHK oder einer Anwältin.
 
 ---
 
+## Performance und SEO
+
+**Frage:** Lädt die Seite schnell genug, und finden Leute sie über die Suche?
+
+| Werkzeug | Gut für |
+| --- | --- |
+| Lighthouse | Performance, SEO, Barrierefreiheit und Best Practices im Labor messen; in Chrome eingebaut |
+| Lighthouse CI | dieselbe Messung als Check in der PR-Pipeline, mit Budget |
+| PageSpeed Insights | Core Web Vitals echter Chrome-Nutzer (Felddaten) plus Lighthouse |
+| Google Search Console | Indexierung, Suchbegriffe, Klicks, Fehler; Sitemap einreichen |
+| Bing Webmaster Tools | dasselbe für Bing (und damit für viele AI-Suchen) |
+| Grafana k6 | Lasttest der API: Wie viele Nutzer gleichzeitig, bevor es langsam wird? |
+| CDN (Cloudflare, Render) | statische Dateien und Bilder nah am Nutzer, mit Cache |
+| Schema.org | strukturierte Daten (JSON-LD) für Rich Results |
+
+### Performance
+
+**Core Web Vitals** sind Googles Messgrößen für das Nutzererlebnis. Sie fließen ins Ranking ein. Gemessen wird beim 75. Perzentil der Seitenaufrufe:
+
+| Messgröße | Was sie misst | Gut |
+| --- | --- | --- |
+| LCP (Largest Contentful Paint) | Wann das größte Element sichtbar ist | unter 2,5 s |
+| INP (Interaction to Next Paint) | Wie schnell die Seite auf Eingaben reagiert | unter 200 ms |
+| CLS (Cumulative Layout Shift) | Wie stark das Layout beim Laden springt | unter 0,1 |
+
+**Regeln**
+- Ein Performance-Budget in der Pipeline: Lighthouse CI mit Mindest-Score (z. B. 90) und eine Grenze für die Bundle-Größe. Ein langsamer PR ist dann rot wie ein roter Test.
+- Bilder als WebP oder AVIF, in der richtigen Größe, mit `loading="lazy"` und festen `width`/`height` (gegen Layout-Sprünge).
+- Fonts selbst hosten und vorladen. Das ist auch Datenschutz: Google Fonts vom Google-Server überträgt die IP-Adresse der Nutzer.
+- Statische Dateien mit langem Cache und Hash im Dateinamen ausliefern. Kompression (Brotli oder gzip) einschalten.
+- Datenbank: Indizes für jede häufige Abfrage, keine Abfrage pro Listeneintrag (N+1).
+- Lasttests mit k6 laufen selten und separat, gegen eine Test-Umgebung, nie ohne Absprache gegen Produktion.
+
+### SEO
+
+SEO zählt vor allem für die Landing Page und öffentliche Inhalte. Für eine App hinter einem Raum-Code oder Login zählt es kaum.
+
+**Regeln**
+- Jede öffentliche Seite hat einen eigenen `<title>` und eine `<meta name="description">`.
+- Sprechende URLs (`/preise`, nicht `/?p=3`), eine kanonische URL (`<link rel="canonical">`).
+- `sitemap.xml` und `robots.txt` im Root. Die Sitemap in der Search Console einreichen.
+- Open-Graph- und Twitter-Card-Tags mit Bild, damit geteilte Links gut aussehen.
+- Inhalt steht im HTML. Eine Single-Page-App rendert erst per JavaScript; für öffentliche Seiten Server-Side Rendering oder Prerendering nutzen.
+- Semantisches HTML: eine `h1` pro Seite, Überschriften in Reihenfolge, Alt-Texte für Bilder. Das hilft SEO und Barrierefreiheit zugleich.
+- Seiten, die nicht in die Suche sollen (Admin, Räume), bekommen `noindex`.
+
+---
+
 ## Team und Prozess
 
 **Frage:** Was heute eine Person mit Agent macht, macht morgen ein Team. Was muss dazu fest sein?
@@ -453,6 +502,14 @@ Branch-Regeln auf privaten Repos brauchen je nach Funktion einen bezahlten GitHu
 - Cloudflare Web Analytics: https://www.cloudflare.com/web-analytics/
 - Plausible: https://plausible.io · Umami: https://umami.is · Matomo: https://matomo.org · PostHog: https://posthog.com
 - Google Consent Mode: https://developers.google.com/tag-platform/security/guides/consent
+
+**Performance und SEO**
+- Lighthouse: https://developer.chrome.com/docs/lighthouse · Lighthouse CI: https://github.com/GoogleChrome/lighthouse-ci
+- Core Web Vitals: https://web.dev/articles/vitals · PageSpeed Insights: https://pagespeed.web.dev
+- Google Search Console: https://search.google.com/search-console · Bing Webmaster Tools: https://www.bing.com/webmasters
+- Google SEO-Grundlagen: https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+- Schema.org: https://schema.org · Open Graph: https://ogp.me
+- Grafana k6: https://k6.io
 
 **Team und Sicherheit**
 - GitHub Rulesets: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets

@@ -16,7 +16,7 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`. Ein a
 | 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, Glossar, Walking Skeleton: Grundgerüst mit Pipeline live auf Render | `grill-with-docs` | welcher der zwei vorgeschlagenen Stacks; Render *New → Blueprint*, Secrets eintragen |
 | 5 · Tasks & Epics | Task-Baum unter `docs/05-Tasks/` | – (Schnitt wie `to-tickets`) | Freigabe des Task-Baums |
 | 6 · Implementierung | Code, Tests, Doku, State-Dateien, ein PR pro Task | Superpowers: `test-driven-development` u. a. | – |
-| 7 · PR-Pipeline & Beweis | jeder Task als PR mit Beweis-Bildern, nach dem Merge live | – | Merge nach grünem „PR ok“ und Review |
+| 7 · PR-Pipeline & Beweis | jeder Task als PR mit Beweis-Bildern, nach dem Merge live | – | Du mergst nach grünem „PR ok“ und Review |
 | 8 · Main-Pipeline | `main.yml`, Deploy nach grünen Checks | – | – |
 | 9 · Security | geprüfte Lockfiles, Review | – | – |
 | 10 · Iteration | ein neues Feature live | wie Schritt 3–6 | das nächste Feature, Live-Test am Handy |
@@ -266,7 +266,7 @@ Das Glossar ist der Abschnitt „Glossar“ in `docs/06-Knowledge-Base/Fachliche
 **Prompt 2, Walking Skeleton:**
 
 ```text
-Installier die Werkzeuge für den Stack aus ADR-001-Stack.md und prüf jedes Paket vorher mit Vordix. Bau das Walking Skeleton: /api/health, eine leere Seite, ein grüner Test, Linter mit den Regeln aus „Code-Qualität“ in AGENTS.md, Security-Header aus Requirements.md mit Test. Pass pr.yml, main.yml, render.yaml und dependabot.yml an den Stack an. Öffne einen PR, warte auf grünes „PR ok“, merge und sag mir, was ich in Render klicken muss.
+Installier die Werkzeuge für den Stack aus ADR-001-Stack.md und prüf jedes Paket vorher mit Vordix. Bau das Walking Skeleton: /api/health, eine leere Seite, ein grüner Test, Linter mit den Regeln aus „Code-Qualität“ in AGENTS.md, Security-Header aus Requirements.md mit Test. Pass pr.yml, main.yml, render.yaml und dependabot.yml an den Stack an. Öffne einen PR, warte auf grünes „PR ok“ und sag mir Bescheid. Ich merge selbst. Sag mir danach, was ich in Render klicken muss.
 ```
 
 **Walking Skeleton** heißt: das kleinste Grundgerüst, das schon den ganzen Weg geht, vom Code über die Pipeline bis live. Jeder spätere Task geht denselben Weg. Fehler in Build, Pipeline oder Hosting zeigen sich so am ersten Tag, nicht am letzten.
@@ -275,7 +275,7 @@ Danach trägt der Agent die lokalen Befehle (Start, Test, Lint, Build, E2E) unte
 
 ### Live auf Render
 
-1. Der Agent passt `render.yaml` im PR des Walking Skeleton an (Beispiel im Repo: Python plus Node). Nach grünem „PR ok“ merged er.
+1. Der Agent passt `render.yaml` im PR des Walking Skeleton an (Beispiel im Repo: Python plus Node). Nach grünem „PR ok“ schaust du den PR an und mergst ihn selbst.
 2. **Du:** Render → *New* → *Blueprint* → Repo wählen. Render fragt nach den Werten aller Variablen mit `sync: false`. Trag sie ein (siehe „Secrets: lokal und auf Render“).
 3. `autoDeployTrigger: checksPass`: Render deployt `main` erst, wenn alle GitHub-Checks auf dem Commit grün sind. Der Standard wäre `commit`, also sofort.
 4. Der Healthcheck (`healthCheckPath: /api/health`) entscheidet, ob die neue Version Traffic bekommt.
@@ -378,7 +378,7 @@ Pro Task derselbe Ablauf:
 6. Doku im Vault nachziehen (`Fachliche-Doku.md`, `Technische-Doku.md`; Requirements oder ADR, wenn der Task abweicht).
 7. Sichtbare Änderung: `e2e/tests/pr-proof.spec.ts` neu schreiben (siehe `AGENTS.md`, „Beweis im PR“).
 8. State-Datei mit echtem Test-Output und Commit-Hash, dann `status: done`.
-9. Branch pushen, PR mit `gh pr create` öffnen, frischen `reviewer` prüfen lassen, bei grünem „PR ok“ mergen.
+9. Branch pushen, PR mit `gh pr create` öffnen, frischen `reviewer` prüfen lassen. Bei grünem „PR ok“ meldet der Agent den PR als bereit. Du mergst.
 
 ```text
 Arbeite die Tasks in docs/05-Tasks/ in der Reihenfolge von depends_on ab. Pro Task: Test rot, Code, Test grün, aufräumen, Doku, State-Datei mit Output, Commit. Halte an, wenn ein Task nicht wie geplant geht.
@@ -431,6 +431,16 @@ Die PR-Pipeline (`.github/workflows/pr.yml`) prüft nur, was der PR berührt:
 
 „PR ok“ ist der eine Sammel-Check. Rot heißt kein Merge. Der Reviewer ist eine frische Session oder ein Mensch, nie der Autor-Agent.
 
+### Du mergst, nicht der Agent
+
+Der Agent öffnet den PR und meldet ihn als bereit. Den Merge machst du, nur bei grünem „PR ok“:
+1. Beweis-Kommentar öffnen: Passen die Bilder zum Mockup und zum Task?
+2. Den Diff überfliegen (Reiter „Files changed“). Achte auf neue Pakete, Secrets, gelöschte Tests.
+3. Was du nicht verstehst, lässt du erklären: „Erklär mir diese Änderung in drei Sätzen. Was könnte dabei kaputtgehen?“
+4. Dann mergen: `gh pr merge <nummer> --squash` oder der Button im PR.
+
+Optional, aber im echten Projekt Pflicht: eine Branch-Regel (Ruleset) für `main`. Sie verbietet den direkten Push und macht „PR ok“ zum Pflicht-Check. Einrichten unter Settings → Rules → Rulesets, Ziel `main`, „Require a pull request before merging“ und „Require status checks to pass“ mit „PR ok“. Im Workshop kostet das Zeit, darum ist es freiwillig.
+
 ### Beweis im PR: Bilder und Video
 
 - `e2e/tests/pr-proof.spec.ts` läuft das Feature des PR durch und speichert `proof/desktop.png` (1440 × 900), `proof/phone.png` (390 × 844) und bei einem Ablauf `proof/flow.webm` (unter 30 Sekunden).
@@ -452,7 +462,7 @@ Die PR-Pipeline (`.github/workflows/pr.yml`) prüft nur, was der PR berührt:
 Ablauf: PR gemergt → volle Suite in allen Browsern → Gitleaks (ganze Git-Historie) und Trivy (Pakete und Konfiguration, mit `Dockerfile` auch das Image) → alle Checks grün → Render deployt → Healthcheck → live. Kein Release-Tag nötig.
 
 ```text
-Pass .github/workflows/main.yml an den Stack aus ADR-001-Stack.md an. Merge danach einen PR und zeig mir mit gh run list, dass Main grün ist und Render deployt hat.
+Pass .github/workflows/main.yml an den Stack aus ADR-001-Stack.md an und öffne einen PR. Wenn ich ihn gemergt habe, zeig mir mit gh run list, dass Main grün ist und Render deployt hat.
 ```
 
 - Gibt es auf dem Commit gar keinen Check, deployt Render bei `checksPass` nicht. Das ist die häufigste Falle.
@@ -500,7 +510,7 @@ Die Admin-PIN kommt aus einer Env-Variable, wird nur gehasht verglichen und steh
 
 **Ziel:** Ein neues Feature geht einmal den ganzen Weg bis auf die Live-URL.
 
-Ablauf: neue Anforderung in `Requirements.md` → Agent legt den Task an, du gibst frei → Test zuerst, dann Code → Doku im selben PR → Pipeline grün, Merge → Render deployt → live testen.
+Ablauf: neue Anforderung in `Requirements.md` → Agent legt den Task an, du gibst frei → Test zuerst, dann Code → Doku im selben PR → Pipeline grün, du mergst → Render deployt → live testen.
 
 ```text
 Neue Anforderung: <Feature in einem Satz>. Trag sie mit prüfbarem Akzeptanzkriterium in Requirements.md ein, leg den Task nach _TEMPLATE-task an und zeig ihn mir zur Freigabe. Arbeite ihn danach wie in Schritt 6 ab, bis er live ist.
@@ -527,6 +537,7 @@ Die Details stehen in [`VOM-WORKSHOP-ZUM-PRODUKT.md`](VOM-WORKSHOP-ZUM-PRODUKT.m
 | Login und Rechte | Clerk, Better Auth, Zitadel oder Keycloak; Rechte im eigenen Backend |
 | Impressum und Datenschutz | Impressum, Datenschutzerklärung, AVV mit jedem Anbieter |
 | Cookies und Analytics | Cloudflare Web Analytics oder Plausible, ohne Cookies |
+| Performance und SEO | Lighthouse in der Pipeline, Core Web Vitals, `title`, `description`, `sitemap.xml` |
 | Team und Prozess | Branch-Regeln, CODEOWNERS, CodeQL, Preview-Umgebungen, DORA |
 
 Jeder Baustein ist ein eigenes Feature: Requirements, ADR, Task, Test zuerst, PR, Beweis, live.

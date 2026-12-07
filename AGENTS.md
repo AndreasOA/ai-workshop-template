@@ -54,6 +54,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 4. **Playwright-Qualität:** Nutze `getByRole`, `getByLabel`, `getByTestId`. Niemals `waitForTimeout(...)`. Jeder E2E-Test erstellt seinen eigenen isolierten Raum.
 5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden. Ein neues Secret bekommt seinen Namen in `.env.example` und unter `envVars` in `render.yaml` (`sync: false`), nie seinen Wert. Die Sicherheits-NFR in `Requirements.md` gelten immer: Security-Header ab dem Walking Skeleton, Rate Limit und Längenprüfung für jeden neuen Schreib-Endpunkt, jeweils mit Test.
 6. **Doku synchron halten:** Aktualisiere nach Änderungen `docs/06-Knowledge-Base/Technische-Doku.md` bzw. `Fachliche-Doku.md`.
+7. **Du mergst nie selbst:** Bei grünem „PR ok“ meldest du den PR als bereit, mit Link und einer Zusammenfassung in drei Sätzen. Den Merge macht die Person.
 
 ## Agent-Sicherheit
 Angelehnt an die OWASP Top 10 for Agentic Applications.
