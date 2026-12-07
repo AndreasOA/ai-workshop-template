@@ -36,6 +36,13 @@
       }
     },
     {
+      "query": "path:04-Design",
+      "color": {
+        "a": 1,
+        "rgb": 13789470
+      }
+    },
+    {
       "query": "path:02-Architektur",
       "color": {
         "a": 1,

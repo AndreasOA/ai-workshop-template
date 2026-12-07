@@ -4,7 +4,7 @@ status: draft
 ---
 # Requirements
 
-> Kapitel 3, mit `/grill-me`. Bezug: [[Produktvision]]. Ziel: etwa 6 FR, 4 NFR, 10 Akzeptanzkriterien.
+> Kapitel 3a, mit `/grill-me`. Danach folgt das Design (3b) in `04-Design/DESIGN.md`. Bezug: [[Produktvision]]. Ziel: etwa 6 FR, 4 NFR, 10 Akzeptanzkriterien.
 
 ## Funktionale Requirements (FR)
 - **FR-1 …:** Was das System tut, mit Rollen und Regeln.

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AskBoard Style Tile</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-xl); }
+  .swatch { border: 1px solid var(--color-outline); border-radius: var(--rounded-md); overflow: hidden; background: var(--color-surface-container); }
+  .chip { height: 64px; display: grid; place-items: center; font: var(--font-label-md); }
+  .meta { padding: var(--space-sm); font: var(--font-body-sm); }
+  .meta code { font-size: 12px; }
+  .ok { color: var(--color-success); } .bad { color: var(--color-error); }
+  section { margin-bottom: var(--space-xl); }
+  .type p { margin: 0 0 var(--space-sm); }
+  .toolbar { display: flex; gap: var(--space-sm); justify-content: flex-end; margin-bottom: var(--space-md); }
+  .wrap { max-width: 960px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolbar">
+    <button class="btn" type="button" data-set-theme="light">Hell</button>
+    <button class="btn" type="button" data-set-theme="dark">Dunkel</button>
+  </div>
+  <h1>AskBoard · Style Tile</h1>
+  <p class="muted">Gerendert aus <code>tokens.css</code>, abgeleitet aus <code>DESIGN.md</code>. Kontrast wird live berechnet (Ziel: mindestens 4,5 : 1).</p>
+
+  <section>
+    <h2>Farben</h2>
+    <div class="grid" id="swatches"></div>
+  </section>
+
+  <section class="type">
+    <h2>Typografie</h2>
+    <p style="font: var(--font-headline-lg)">headline-lg · 28px · Fragen an den Vortrag</p>
+    <p style="font: var(--font-headline-md)">headline-md · 20px · Offene Fragen</p>
+    <p style="font: var(--font-body-md)">body-md · 16px · Wie skaliert das bei 300 Personen im Saal?</p>
+    <p style="font: var(--font-label-md)">label-md · 14px · Frage senden</p>
+    <p style="font: var(--font-body-sm)" class="muted">body-sm · 14px · Anonym · vor 2 Minuten</p>
+  </section>
+
+  <section>
+    <h2>Buttons</h2>
+    <div class="row">
+      <button class="btn btn-primary" type="button">Primary</button>
+      <button class="btn btn-primary is-hover" type="button">Primary · Hover</button>
+      <button class="btn btn-primary" type="button" style="outline: 2px solid var(--color-primary); outline-offset: 2px">Primary · Fokus</button>
+      <button class="btn btn-primary" type="button" disabled>Primary · Deaktiviert</button>
+      <button class="btn" type="button">Secondary</button>
+      <button class="btn btn-danger" type="button">Löschen</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Eingaben</h2>
+    <div class="field">
+      <label for="q1">Deine Frage</label>
+      <input class="input" id="q1" value="Wie skaliert das bei 300 Personen?">
+    </div>
+    <div class="field">
+      <label for="q2">Deine Frage · Fehler</label>
+      <input class="input is-error" id="q2" value="Wie" aria-invalid="true" aria-describedby="q2e">
+      <span class="error" id="q2e">Die Frage braucht mindestens 5 Zeichen.</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Fragen-Karte, Vote, Badges</h2>
+    <div class="card question is-pinned">
+      <div><span class="badge badge-pinned">Angepinnt</span><p>Gibt es die Folien danach?</p><span class="muted">Anonym · 3 Min.</span></div>
+      <button class="vote is-voted" type="button" aria-pressed="true" aria-label="12 Stimmen, du hast gevotet">▲<br>12</button>
+    </div>
+    <div class="card question">
+      <div><p>Wie skaliert das bei 300 Personen im Saal?</p><span class="muted">Mara · 5 Min.</span></div>
+      <button class="vote" type="button" aria-pressed="false" aria-label="7 Stimmen, abstimmen">▲<br>7</button>
+    </div>
+    <div class="card question">
+      <div><span class="badge badge-answered">Beantwortet</span><p>Ist das Board nach dem Vortrag noch offen?</p><span class="muted">Anonym · 9 Min.</span></div>
+      <button class="vote" type="button" aria-pressed="false" aria-label="4 Stimmen, abstimmen">▲<br>4</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Abstände und Radien</h2>
+    <div class="row">
+      <span class="card" style="padding: var(--space-xs)">xs 4</span>
+      <span class="card" style="padding: var(--space-sm)">sm 8</span>
+      <span class="card" style="padding: var(--space-md)">md 16</span>
+      <span class="card" style="padding: var(--space-lg)">lg 24</span>
+      <span class="card" style="padding: var(--space-xl)">xl 32</span>
+      <span class="card" style="border-radius: var(--rounded-sm)">sm 6</span>
+      <span class="card" style="border-radius: var(--rounded-md)">md 10</span>
+      <span class="card" style="border-radius: var(--rounded-lg)">lg 16</span>
+      <span class="card" style="border-radius: var(--rounded-full)">full</span>
+    </div>
+  </section>
+</div>
+<script>
+  // Each swatch: token, and the surface it is read on. Contrast is computed from the live CSS values.
+  const SWATCHES = [
+    ['--color-primary', '--color-on-primary'], ['--color-primary-hover', '--color-on-primary'],
+    ['--color-pinned', '--color-surface-container'], ['--color-success', '--color-surface-container'],
+    ['--color-error', '--color-surface-container'], ['--color-surface', '--color-on-surface'],
+    ['--color-surface-container', '--color-on-surface'], ['--color-on-surface-muted', '--color-surface'],
+    ['--color-outline', '--color-on-surface'], ['--color-disabled', '--color-on-surface-muted'],
+  ];
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const lum = (hex) => {
+    const c = hex.replace('#', '').match(/../g).map((x) => parseInt(x, 16) / 255)
+      .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  function render() {
+    const box = document.getElementById('swatches');
+    box.innerHTML = '';
+    for (const [bg, fg] of SWATCHES) {
+      const r = ratio(css(bg), css(fg));
+      const el = document.createElement('div');
+      el.className = 'swatch';
+      el.innerHTML = `<div class="chip" style="background:var(${bg});color:var(${fg})">Aa</div>
+        <div class="meta"><code>${bg.replace('--color-', '')}</code><br>${css(bg)}<br>
+        <span class="${r >= 4.5 ? 'ok' : 'bad'}">${r.toFixed(2)} : 1</span> mit <code>${fg.replace('--color-', '')}</code></div>`;
+      box.append(el);
+    }
+  }
+  document.querySelectorAll('[data-set-theme]').forEach((b) => b.addEventListener('click', () => {
+    document.documentElement.dataset.theme = b.dataset.setTheme; render();
+  }));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+  render();
+</script>
+</body>
+</html>

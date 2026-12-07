@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AskBoard Mockup: Moderation</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<!-- Mockup: Moderator-Modus. FR-6 PIN entsperrt Anpinnen, Beantwortet, Löschen. Oben: falscher PIN (AC-7). Statisch, ohne Logik. -->
+<main class="wrap">
+  <p class="muted">Raum AIW7K · Moderation</p>
+  <h1>AI Workshop</h1>
+
+  <form class="card" style="margin: var(--space-md) 0 var(--space-lg)">
+    <div class="field">
+      <label for="pin">Moderator-PIN</label>
+      <input class="input is-error" id="pin" inputmode="numeric" value="••••••" aria-invalid="true" aria-describedby="pin-e">
+      <span class="error" id="pin-e">Falscher PIN. Die Aktionen bleiben gesperrt.</span>
+    </div>
+    <button class="btn btn-primary" type="submit">Entsperren</button>
+  </form>
+
+  <p class="muted" style="margin-bottom: var(--space-md)">Nach dem Entsperren:</p>
+  <ul style="list-style: none; padding: 0; margin: 0">
+    <li class="card question is-pinned">
+      <div>
+        <span class="badge badge-pinned">Angepinnt</span><p>Gibt es die Folien danach?</p><span class="muted">Anonym · 12 Stimmen</span>
+        <div class="actions"><button class="btn" type="button">Lösen</button><button class="btn" type="button">Beantwortet</button><button class="btn btn-danger" type="button">Löschen</button></div>
+      </div>
+    </li>
+    <li class="card question">
+      <div>
+        <p>Wie skaliert das bei 300 Personen im Saal?</p><span class="muted">Mara · 7 Stimmen</span>
+        <div class="actions"><button class="btn" type="button">Anpinnen</button><button class="btn" type="button">Beantwortet</button><button class="btn btn-danger" type="button">Löschen</button></div>
+      </div>
+    </li>
+    <li class="card question">
+      <div>
+        <span class="badge badge-answered">Beantwortet</span><p>Ist das Board nach dem Vortrag noch offen?</p><span class="muted">Anonym · 4 Stimmen</span>
+        <div class="actions"><button class="btn" type="button">Anpinnen</button><button class="btn" type="button">Wieder öffnen</button><button class="btn btn-danger" type="button">Löschen</button></div>
+      </div>
+    </li>
+  </ul>
+</main>
+</body>
+</html>

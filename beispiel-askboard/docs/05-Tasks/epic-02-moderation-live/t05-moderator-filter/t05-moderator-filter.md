@@ -38,6 +38,7 @@ Teilnehmer können Fragen stellen und upvoten, aber Moderatoren können noch kei
 - [ ] `ruff check .` sauber (`verified`).
 
 ## 4. Ansatz
+0. Design: [[DESIGN]] gilt verbindlich. Nur Tokens aus `04-Design/tokens.css`, Layout nach `04-Design/mockups/moderator.html`.
 1. Backend-Tests zuerst (RED), dann PIN-Check, `PATCH`, `DELETE` & Filter implementieren (GREEN).
 2. Frontend um Filter-Tabs und Moderator-Panel erweitern (PIN niemals im Bundle hartcodieren).
 3. Verifizieren, `t05-moderator-filter-state.md` aktualisieren, `status: done` setzen und committen.

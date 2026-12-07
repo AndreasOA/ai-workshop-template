@@ -30,6 +30,7 @@ Das Backend stellt alle Endpoints für Räume, Fragen, Upvotes und Sortierung be
 - [ ] Manueller Check gegen laufendes Backend: Raum → Frage → Upvote → Reload bestanden (`verified`).
 
 ## 4. Ansatz
+0. Design: [[DESIGN]] gilt verbindlich. Nur Tokens aus `04-Design/tokens.css`, Layout nach `04-Design/mockups/start.html` und `04-Design/mockups/raum.html`.
 1. Typisierten API-Client (`frontend/src/api.ts`) gemäß `Architektur.md` anlegen.
 2. Startseite und Raum-Ansicht mit semantischem HTML umsetzen.
 3. Responsive Styling & 5s Polling ergänzen.

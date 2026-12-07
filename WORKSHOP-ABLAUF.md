@@ -12,7 +12,7 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`. Ein a
 | --- | --- | --- | --- |
 | 1 · Setup | Repo, Vault, Agent, Vordix, Render-Konto, Commit „Setup“ | – | – |
 | 2 · Produktvision | `docs/01-Vision/Produktvision.md` | `brainstorming` (optional) | Problem, Zielgruppe, Nutzen, Erfolgsmaß, Non-Goals |
-| 3 · Requirements | `docs/03-Requirements/Requirements.md` | `grill-me` | Features, Regeln, Design, Fehlerfälle |
+| 3 · Requirements & Design | `Requirements.md`, `docs/04-Design/` (DESIGN.md, Style Tile, Mockups) | `grill-me`, `frontend-design` | Features, Regeln, Fehlerfälle; Look und Screens |
 | 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, Glossar, Grundgerüst mit grünem Test | `grill-with-docs` | welcher der zwei vorgeschlagenen Stacks |
 | 5 · Tasks & Epics | Task-Baum unter `docs/05-Tasks/` | – (Schnitt wie `to-tickets`) | Freigabe des Task-Baums |
 | 6 · Implementierung | Code, Tests, Doku, State-Dateien, ein PR pro Task | Superpowers: `test-driven-development` u. a. | – |
@@ -22,7 +22,7 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`. Ein a
 | 10 · Iteration | ein neues Feature live | wie Schritt 3–6 | das nächste Feature, Live-Test am Handy |
 
 Schritt N entspricht Kapitel N auf den Folien und in den Vault-Seiten.
-Die Reihenfolge zählt: kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist, und keine Implementierung vor dem freigegebenen Task-Baum.
+Die Reihenfolge zählt: kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist, kein Frontend ohne freigegebenes Design, und keine Implementierung vor dem freigegebenen Task-Baum.
 
 ---
 
@@ -37,9 +37,10 @@ Prüf das Installer-Paket `skills` vorher mit Vordix (siehe Schritt 1.7). Lies j
 ```bash
 npx skills add mattpocock/skills
 npx skills add obra/superpowers
+npx skills add anthropics/skills
 ```
 
-Der Installer fragt, welche Skills und welcher Agent. Nimm mindestens: `grill-me`, `grilling`, `grill-with-docs`, `domain-modeling`, `to-tickets` (Matt Pocock) und `brainstorming`, `test-driven-development`, `subagent-driven-development`, `verification-before-completion`, `systematic-debugging` (Superpowers).
+Der Installer fragt, welche Skills und welcher Agent. Nimm mindestens: `grill-me`, `grilling`, `grill-with-docs`, `domain-modeling`, `to-tickets` (Matt Pocock) und `brainstorming`, `test-driven-development`, `subagent-driven-development`, `verification-before-completion`, `systematic-debugging` (Superpowers) und `frontend-design` (Anthropic).
 Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-skills@claude-plugins-official`. Nimm pro Agent nur einen Weg, sonst gibt es jeden Skill doppelt. Mit Plugin hat der Aufruf ein Präfix, z. B. `/superpowers:brainstorming`.
 
 ### Welcher Skill in welchem Schritt
@@ -48,6 +49,7 @@ Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-sk
 | --- | --- | --- | --- |
 | 2 · Produktvision | `brainstorming` | Superpowers | Agent lädt ihn selbst (optional) |
 | 3 · Requirements | `grill-me` → ruft `grilling` | Matt Pocock | du tippst `/grill-me …` |
+| 3 · Design | `frontend-design` | Anthropic | Agent lädt ihn selbst, oder du tippst `/frontend-design …` |
 | 4 · Architektur | `grill-with-docs` → ruft `grilling` und `domain-modeling` | Matt Pocock | du tippst `/grill-with-docs …` |
 | 5 · Tasks | `to-tickets` nur als Vorbild für den Schnitt | Matt Pocock | nicht nötig: der Prompt in Schritt 5 reicht |
 | 6 · Implementierung | `test-driven-development`, `subagent-driven-development`, `verification-before-completion` | Superpowers | Agent lädt sie selbst |
@@ -164,10 +166,14 @@ Ist die Idee zu groß oder braucht sie Login: streichen und in die Non-Goals sch
 
 ---
 
-## Schritt 3 · Requirements
+## Schritt 3 · Requirements & Design
+
+Erst die Requirements (3a), dann das Design (3b). Beides beschreibt das Was, noch nicht das Wie: der Stack kommt in Schritt 4.
+
+### 3a · Requirements
 
 **Ziel:** Jede Anforderung hat ein Akzeptanzkriterium, das ein Test prüfen kann. Etwa 6 FR, 4 NFR, 10 Akzeptanzkriterien.
-**Ergebnis:** `docs/03-Requirements/Requirements.md` · **Skill:** `grill-me` (Agent allein: `grilling`)
+**Ergebnis:** `docs/03-Requirements/Requirements.md` · **Skill:** `grill-me`
 
 Funktional heißt: was das System tut (Features, Regeln, Rollen). Nicht-funktional heißt: wie gut (Sicherheit, Tempo, Mobil, Barrierefreiheit).
 Wunsch: „Nutzer können gut voten.“ Prüfbar: „Eine Session kann pro Frage einmal voten; der zweite Klick ändert nichts.“ Nur die zweite Form wird zum Test.
@@ -181,13 +187,47 @@ Nach dem Interview streichst du, was zu groß für einen Tag ist. Vorbild: `beis
 
 **Fertig, wenn:** jede FR und NFR mindestens ein prüfbares Akzeptanzkriterium hat und du zugestimmt hast (Frontmatter `status: approved`). Commit „Requirements“.
 
+### 3b · Design
+
+**Ziel:** Look und Screens stehen fest, bevor Code entsteht. Der Agent baut später kein Frontend nach Gefühl, sondern nach festen Werten.
+**Ergebnis:** in `docs/04-Design/`: `DESIGN.md`, `tokens.css`, `styleguide.html` und je Hauptscreen eine Datei unter `mockups/` · **Skill:** `frontend-design`
+
+Drei Begriffe:
+- **DESIGN.md** ist das Regelwerk für den Agenten: die Werte als Design Tokens (Farben hell und dunkel, Schrift, Abstände, Radien, Komponenten mit allen Zuständen) und kurze Regeln, wie man sie nutzt. Offenes Format von Google, von Stitch.
+- **Style Tile** (`styleguide.html`) ist das Bild für dich: Farbfelder mit Kontrastwert, Schriftgrößen, Buttons und Eingaben in allen Zuständen, hell und dunkel. Du entscheidest damit, ob dir der Look gefällt, ohne Hex-Codes zu lesen.
+- **Mockups** (`mockups/*.html`) sind statische Seiten je Hauptscreen, mit echten Texten, nur aus den Tokens gebaut. Sie zeigen das Layout, noch ohne Logik.
+
+`DESIGN.md` ist die Quelle. `tokens.css` übersetzt sie in CSS-Variablen; Style Tile, Mockups und später das Frontend binden diese eine Datei ein.
+Alles öffnet sich im Browser, ohne Design-Werkzeug. Obsidian zeigt `DESIGN.md`; die HTML-Dateien öffnest du per Doppelklick.
+
+```text
+Lies Produktvision.md und Requirements.md. Schreib docs/04-Design/DESIGN.md im DESIGN.md-Format (Farben hell und dunkel, Typo-Skala, Abstände, Radien, Komponenten mit allen Zuständen). Leite daraus docs/04-Design/tokens.css ab und bau docs/04-Design/styleguide.html mit Farbfeldern und Kontrastwerten sowie je Hauptscreen ein Mockup unter docs/04-Design/mockups/, mobil zuerst. Nutze nur die Tokens.
+```
+
+Danach schaust du Style Tile und Mockups am Handy (390px) und am Desktop an und sagst, was sich ändern soll („Akzent zu laut“, „mehr Abstand“). Der Agent ändert zuerst `DESIGN.md`, dann den Rest.
+Prüfen: `npx @google/design.md lint docs/04-Design/DESIGN.md` meldet Kontrast unter 4,5 : 1, kaputte Verweise und ungenutzte Tokens. Prüf das Paket vorher mit Vordix.
+Vorbild: `beispiel-askboard/docs/04-Design/` (DESIGN.md, Style Tile, drei Mockups).
+
+**Mit Design-Werkzeug (optional):** Die Dateien im Repo bleiben die Quelle. Ein Werkzeug liefert nur zu.
+
+| Werkzeug | Art | Anbindung an den Agenten |
+| --- | --- | --- |
+| [Figma](https://www.figma.com) | Cloud, Industriestandard | offizieller MCP-Server; Free-Plan mit Grenzen |
+| [Paper](https://paper.design) | Canvas aus echtem HTML und CSS | MCP über Paper Desktop (Claude Code, Codex, Cursor, Copilot) |
+| [Penpot](https://penpot.app) | Open Source (MPL-2.0), selbst hostbar per Docker | offizieller MCP-Server und Community-Server |
+| [Google Stitch](https://stitch.withgoogle.com) | AI-Generator für UI | erzeugt eine `DESIGN.md`, auch aus einer bestehenden Website |
+
+Eine Bleistiftskizze auf Papier geht auch: fotografieren und dem Agenten mit dem Prompt oben geben.
+
+**Fertig, wenn:** `DESIGN.md` ohne Fehler durch den Lint läuft, jeder Hauptscreen aus den Requirements ein Mockup hat und du Style Tile und Mockups freigegeben hast (Frontmatter von `DESIGN.md` bleibt im DESIGN.md-Format; die Freigabe ist der Commit „Design freigegeben“).
+
 ---
 
 ## Schritt 4 · Architektur & Stack
 
 **Ziel:** Architektur und Stack sind entschieden und begründet. Ein Grundgerüst läuft mit grünem Test.
 **Ergebnis:** `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, Glossar in `docs/06-Knowledge-Base/Fachliche-Doku.md`, Code mit `/api/health`, einer leeren Seite und einem grünen Test.
-**Skill:** `grill-with-docs` (Agent allein: `grilling` und `domain-modeling`)
+**Skill:** `grill-with-docs`
 
 Erst die Architektur, dann der Stack. Die Stack-Regeln:
 - Frontend: alles, was zu HTML, CSS und JS baut (React, Vue, Svelte, schlichtes HTML). Das Backend liefert die gebauten Dateien aus.
@@ -269,7 +309,7 @@ depends_on: ["[[t01-grundgeruest]]"]
 **Skills:** `test-driven-development`, `subagent-driven-development`, `verification-before-completion` (lädt der Agent meist selbst)
 
 Pro Task derselbe Ablauf:
-1. Task- und State-Datei lesen, dazu Architektur, ADR und Requirements.
+1. Task- und State-Datei lesen, dazu Architektur, ADR, Requirements und bei Frontend-Tasks `docs/04-Design/` (DESIGN.md und das passende Mockup).
 2. Neue Pakete mit Vordix prüfen.
 3. Test schreiben, er ist rot.
 4. Code schreiben, bis der Test grün ist.
@@ -457,6 +497,7 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 - skills.sh (Verzeichnis und Installer): https://skills.sh
 - Superpowers: https://github.com/obra/superpowers
 - Matt Pocock Skills (grill-me, grilling, grill-with-docs, domain-modeling, to-tickets): https://github.com/mattpocock/skills
+- Anthropic Skills (frontend-design): https://github.com/anthropics/skills
 - agenttasks.dev (Vorbild für die Task-Ordner): https://agenttasks.dev
 - Model Context Protocol (MCP): https://modelcontextprotocol.io
 
@@ -467,6 +508,16 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 - Antigravity: https://antigravity.google/docs/subagents
 - Gemini CLI: https://geminicli.com/docs/core/subagents/
 - GitHub Copilot CLI: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli · VS Code: https://code.visualstudio.com/docs/copilot/customization/custom-agents
+
+**Design**
+- DESIGN.md (Format, Spezifikation, CLI): https://github.com/google-labs-code/design.md
+- Design Tokens (W3C Format): https://www.designtokens.org
+- Style Tiles (Samantha Warren): https://styletil.es
+- Figma: https://www.figma.com · MCP: https://help.figma.com/hc/en-us/articles/32132100833559
+- Paper: https://paper.design · MCP: https://paper.design/docs/mcp
+- Penpot (Open Source, selbst hostbar): https://penpot.app · Code: https://github.com/penpot/penpot · MCP: https://help.penpot.app/mcp/
+- Google Stitch: https://stitch.withgoogle.com
+- Kontrast prüfen (WCAG): https://webaim.org/resources/contrastchecker/
 
 **Werkzeuge im Projekt**
 - Obsidian: https://obsidian.md · Bases: https://help.obsidian.md/bases · Kanban-Plugin: https://github.com/mgmeyers/obsidian-kanban

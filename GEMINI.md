@@ -4,7 +4,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 
 ## Ablauf: `WORKSHOP-ABLAUF.md`
 - `WORKSHOP-ABLAUF.md` beschreibt, worum es im Projekt geht: die Schritte von Setup bis live, ihre Reihenfolge, Ergebnisse, Skills und Prompts.
-- Richte deine Arbeit danach aus. Kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist; keine Implementierung vor dem freigegebenen Task-Baum.
+- Richte deine Arbeit danach aus. Kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist; kein Frontend ohne freigegebenes Design in `docs/04-Design/`; keine Implementierung vor dem freigegebenen Task-Baum.
 - Fragt jemand nach dem Setup (GitHub CLI, Obsidian, Vordix-MCP, Render, Secrets), führ ihn durch Schritt 1 und prüf jeden Schritt mit einem Befehl.
 
 ## Arbeitsweise mit Sub-Agents
@@ -13,7 +13,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 - **Drei Ebenen:** Läufst du als `hauptsession`, gib Epics an `manager`. Der manager verteilt an `implementer` und `reviewer`.
 
 ## Projekt & Single Source of Truth
-- Produktvision, Architektur, Requirements, Epics, Tasks und Knowledge Base liegen im Obsidian-Vault unter `docs/`.
+- Produktvision, Requirements, Design, Architektur, Epics, Tasks und Knowledge Base liegen im Obsidian-Vault unter `docs/`.
 - **Task-Format (angelehnt an `agenttasks.dev`):** Jeder Task ist ein eigener Ordner unter `docs/05-Tasks/<epic>/<task-id>/`. Die Dateien heißen wie ihr Ordner, damit der Obsidian-Graph lesbare Namen zeigt:
   - **Task-Datei** `<task-id>.md`, z. B. `t01-setup-healthcheck.md`: YAML-Frontmatter mit `status`, `epic`, `depends_on`, `gates` und die 4 Pflichtteile (Ist-Zustand, Zielzustand, Verifikation, Ansatz).
   - **State-Datei** `<task-id>-state.md`: aktueller Fortschritt, Gates, Beweis-Outputs und Resume-Point für die nächste Session.
@@ -21,7 +21,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
   - Verweise sind Wikilinks, auch im Frontmatter: `epic: "[[epic-01-kern]]"`, `depends_on: ["[[t01-setup-healthcheck]]"]`. Im Text verlinkst du Requirements und Architektur, z. B. `[[Requirements]]`. Jeder Link ist eine Linie im Graph.
   - Neuer Task: Ordner `_TEMPLATE-task/` kopieren und Ordner und Dateien auf die Task-ID umbenennen.
 - Ein ausgefülltes Beispiel (AskBoard) liegt unter `beispiel-askboard/docs/`. Nutze es als Vorbild für Form und Tiefe, nicht als Inhalt.
-- Lies vor jedem Task zuerst `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, `docs/03-Requirements/Requirements.md` sowie Task-Datei **und** State-Datei des jeweiligen Task-Ordners.
+- Lies vor jedem Task zuerst `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, `docs/03-Requirements/Requirements.md` sowie Task-Datei **und** State-Datei des jeweiligen Task-Ordners. Bei Frontend-Tasks zusätzlich `docs/04-Design/DESIGN.md` und das passende Mockup unter `docs/04-Design/mockups/`.
 
 ## Leitplanken für die Produktidee
 - Das Produkt braucht ein **web-basiertes Frontend und ein Backend** (eine API mit Daten).
@@ -32,6 +32,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 ## Tech Stack
 - Die Person wählt den Stack in Schritt 4. Er steht verbindlich in `docs/02-Architektur/ADR-001-Stack.md`. Ohne ausgefüllten ADR legst du keinen Code an.
 - **Frontend:** web-basiert, baut zu HTML, CSS und JS. Semantisches HTML (Labels und Rollen für Playwright).
+- **Design:** `docs/04-Design/DESIGN.md` ist verbindlich. Das Frontend nutzt nur die Tokens aus `docs/04-Design/tokens.css` (keine eigenen Farben, Größen oder Abstände) und folgt den Mockups. Weicht ein Screen ab, ändere zuerst `DESIGN.md` und das Mockup.
 - **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere per `Dockerfile`.
 - **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`.
 - **Hosting:** ein einziger Render Web Service (`render.yaml`). Das Backend liefert das gebaute Frontend selbst aus.

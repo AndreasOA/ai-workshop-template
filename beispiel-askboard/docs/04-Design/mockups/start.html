@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AskBoard Mockup: Start</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<!-- Mockup: Startseite. FR-1 Raum erstellen, FR-2 Raum beitreten. Statisch, ohne Logik. -->
+<main class="wrap">
+  <h1>AskBoard</h1>
+  <p class="muted">Fragen sammeln, abstimmen, beantworten. Ohne Login.</p>
+
+  <section class="card" style="margin: var(--space-lg) 0">
+    <h2>Raum beitreten</h2>
+    <form>
+      <div class="field">
+        <label for="code">Raum-Code</label>
+        <input class="input" id="code" value="AIW7K" autocomplete="off">
+      </div>
+      <button class="btn btn-primary" type="submit" style="width: 100%">Beitreten</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Neuen Raum erstellen</h2>
+    <form>
+      <div class="field">
+        <label for="title">Titel</label>
+        <input class="input" id="title" placeholder="z. B. AI Workshop">
+        <span class="muted">3 bis 80 Zeichen</span>
+      </div>
+      <button class="btn" type="submit" style="width: 100%">Raum erstellen</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>
