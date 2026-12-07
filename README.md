@@ -13,6 +13,7 @@ Dann folge [`WORKSHOP-ABLAUF.md`](WORKSHOP-ABLAUF.md): der Leitfaden mit allen S
 | Pfad | Zweck |
 | --- | --- |
 | `WORKSHOP-ABLAUF.md` | Alle Schritte von Setup bis live: Skills, Prompts, Haltepunkte, Ressourcen |
+| `VOM-WORKSHOP-ZUM-PRODUKT.md` | Was nach dem Workshop für ein echtes Produkt dazukommt: Betrieb, Datenbank, E-Mail, Domain, Hosting, Login, Recht, Analytics, Team |
 | `.claude/settings.json` | Sperrt `.env` für Claude Code |
 | `AGENTS.md` | Regeln für jeden Agenten (`CLAUDE.md` und `GEMINI.md` verweisen darauf) |
 | `docs/` | Dein Obsidian-Vault: leere Seiten für Vision, Requirements, Design (`DESIGN.md`), Architektur, dazu die Vorlage für Tasks |

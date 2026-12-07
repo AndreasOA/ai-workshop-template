@@ -512,106 +512,24 @@ Beispiele: Export als CSV, ein Filter, Dark Mode. Ruf die Live-URL vor dem Test 
 
 ## Vom Workshop zum Produkt
 
-Der Workshop baut ein Produkt auf dem Render Free Tier: ohne Login, ohne E-Mail, ohne eigene Domain. Für ein echtes Produkt oder ein Startup kommen die Bausteine unten dazu.
-Jeder Baustein ist ein eigener Task mit eigenem ADR (`ADR-002-…`). Der Ablauf bleibt gleich: Requirements, ADR, Task, Test zuerst, PR, Beweis, live.
-Die Spalte „Zum Start“ ist eine Empfehlung für ein kleines Team, keine Pflicht. Preise und Free-Tiers ändern sich: Prüf sie vor der Entscheidung.
+Der Workshop baut ein Produkt auf dem Render Free Tier: ohne Login, ohne E-Mail, ohne eigene Domain. Für ein echtes Produkt oder ein Startup kommen weitere Bausteine dazu.
+Die Details stehen in [`VOM-WORKSHOP-ZUM-PRODUKT.md`](VOM-WORKSHOP-ZUM-PRODUKT.md): ein Abschnitt pro Thema, mit Werkzeugen, Empfehlung zum Start, Regeln und Links.
 
-### Reihenfolge
-
-| Wann | Was |
+| Thema | Zum Start |
 | --- | --- |
-| Vor dem ersten echten Nutzer | Impressum und Datenschutzerklärung, eigene Domain, Postgres mit Backups, Fehler-Tracking, Uptime-Check |
-| Vor dem ersten zahlenden Kunden | Login, E-Mail, AGB, Branch-Regeln mit menschlicher Freigabe, Staging oder Preview-Umgebung, Notfall-Ablauf |
-| Mit dem Wachstum | Tracing und Metriken, Produkt-Analytics, Feature Flags, DORA-Kennzahlen |
+| Logs und Fehler | Sentry, Uptime-Check auf `/api/health`, JSON-Logs ohne Personendaten |
+| Traces und Metriken | später: OpenTelemetry im Code, Grafana Cloud als Ziel |
+| Datenbank wählen | PostgreSQL, managed (Render Postgres, Neon, Supabase) in der EU |
+| Datenbank betreiben | Migrationen als Code, Backups mit getesteter Wiederherstellung, eigener DB-Nutzer |
+| E-Mail | Resend zum Senden, Cloudflare Email Routing zum Empfangen, SPF/DKIM/DMARC |
+| Domain und DNS | Domain bei Cloudflare, Hetzner oder INWX, CNAME auf Render |
+| Hosting | Render bezahlt; später VPS bei Hetzner oder DigitalOcean, Cloudflare Workers, Azure |
+| Login und Rechte | Clerk, Better Auth, Zitadel oder Keycloak; Rechte im eigenen Backend |
+| Impressum und Datenschutz | Impressum, Datenschutzerklärung, AVV mit jedem Anbieter |
+| Cookies und Analytics | Cloudflare Web Analytics oder Plausible, ohne Cookies |
+| Team und Prozess | Branch-Regeln, CODEOWNERS, CodeQL, Preview-Umgebungen, DORA |
 
-### Betrieb: sehen, was live passiert
-
-| Baustein | Wofür | Zum Start | Alternativen |
-| --- | --- | --- | --- |
-| Logging | Was bei jeder Anfrage passiert ist | strukturierte JSON-Logs nach stdout, Render zeigt sie an | Grafana Loki, Better Stack |
-| Fehler-Tracking | Jeder Fehler mit Stacktrace, Release und Browser | Sentry | GlitchTip (Open Source, Sentry-kompatibel) |
-| Tracing und Metriken | Wo eine Anfrage Zeit verliert, wie viel Last anliegt | OpenTelemetry im Code, Daten an Grafana Cloud | selbst gehostet: Grafana mit Loki, Tempo und Prometheus |
-| Uptime | Alarm, wenn die Seite nicht antwortet | Check auf `/api/health` alle 1–5 Minuten | Better Stack, UptimeRobot, Grafana Synthetic Monitoring |
-
-- **OpenTelemetry (OTel)** ist der offene Standard für Logs, Metriken und Traces. Wer im Code OTel nutzt, kann den Anbieter später wechseln, ohne den Code zu ändern.
-- Keine Personendaten, Tokens oder PINs in Logs und Fehlerberichten. Sentry und OTel können Felder vor dem Senden entfernen.
-- Ein kurzer Notfall-Ablauf in `Technische-Doku.md`: Wer bekommt den Alarm? Wie rollt man zurück (siehe „Wenn es hakt“)?
-
-### Daten
-
-- **Postgres statt SQLite.** Das Dateisystem auf Render ist flüchtig, Free Postgres hält 30 Tage. Für ein Produkt: bezahltes Postgres (Render, Neon, Supabase) oder ein Dienst mit dauerhafter Disk.
-- **Migrationen als Code:** jede Änderung am Schema ist eine Datei im Repo, die die Pipeline vor dem Start ausführt (z. B. Alembic, Prisma Migrate, Drizzle, golang-migrate).
-- **Backups:** täglich, automatisch. Einmal die Wiederherstellung testen und das Ergebnis in `Technische-Doku.md` notieren. Ein Backup ohne getestete Wiederherstellung zählt nicht.
-
-### E-Mail
-
-| Aufgabe | Zum Start | Alternativen |
-| --- | --- | --- |
-| Senden (Bestätigung, Login-Link, Rechnung) | Resend: einfache API, gute Doku | Amazon SES (günstig bei viel Volumen, mehr Setup), Postmark, Cloudflare Email Service (Senden seit April 2026 in Public Beta, braucht Workers Paid) |
-| Empfangen (`hallo@deine-domain.at`) | Cloudflare Email Routing: leitet an ein Postfach oder einen Worker weiter | Postfach beim Domain-Anbieter, Amazon SES Inbound |
-
-- Für die Domain **SPF, DKIM und DMARC** setzen. Ohne sie landen Mails im Spam.
-- Newsletter nur mit Double-Opt-in, und getrennt von System-Mails, z. B. über eine eigene Subdomain.
-
-### Domain und DNS
-
-- **Domain kaufen:** Hetzner, INWX oder Cloudflare Registrar (zum Einkaufspreis). Nicht jeder Registrar bietet jede Länderendung an: Prüf `.at` oder `.de` vor dem Kauf.
-- **DNS:** Cloudflare (kostenlos, mit Proxy und DDoS-Schutz) oder beim Registrar.
-- **Eigene Domain auf Render:** im Dashboard eintragen, einen CNAME-Eintrag setzen. Das TLS-Zertifikat kommt automatisch.
-
-### Hosting
-
-| Option | Gut für | Achtung |
-| --- | --- | --- |
-| Render, bezahlter Plan | weiter wie im Workshop: kein Schlaf, dauerhafte Disk, Postgres, Region Frankfurt | die einfachste Wahl |
-| VPS bei Hetzner oder DigitalOcean | volle Kontrolle, günstig | Du betreibst Updates, Firewall, Backups und TLS selbst. Hilfen: Coolify, Dokploy, Kamal, Docker Compose mit Caddy |
-| Cloudflare Workers | Serverless nah am Nutzer, günstig, mit D1, R2 und KV | anderes Modell: kein dauerhafter Server, eigene Laufzeit |
-| Azure (App Service, Container Apps) | Firmenkunden, Microsoft-Umfeld, Startup-Credits | mehr Aufwand und Kosten |
-
-Für Kunden in der EU: eine Region in der EU wählen (Render Frankfurt, Hetzner Deutschland oder Finnland).
-
-### Login und Rechte
-
-Im Workshop gibt es keinen Login. Für ein Produkt gilt: Passwörter nie selbst speichern. Nimm einen Anbieter oder eine geprüfte Bibliothek mit OpenID Connect (OIDC) und Passkeys.
-
-| Option | Art | Gut für |
-| --- | --- | --- |
-| Clerk | gehostet, fertige UI | schnellster Start, großzügiger Free-Tier |
-| Auth0 | gehostet | Firmenkunden mit SSO und SAML |
-| Supabase Auth | gehostet oder selbst | wenn die Daten schon in Supabase liegen |
-| Keycloak | Open Source, selbst gehostet | volle Kontrolle, sehr vollständig, aufwendig im Betrieb |
-| Zitadel, Authentik, Logto | Open Source, selbst oder gehostet | leichter als Keycloak |
-| Better Auth, Auth.js | Bibliothek im eigenen Code | Daten in der eigenen Datenbank, TypeScript-Stacks |
-
-Autorisierung (wer darf was) bleibt im eigenen Backend: jede Rolle serverseitig prüfen, ein Test pro Rolle und Endpunkt.
-
-### Recht in Österreich und Deutschland
-
-Keine Rechtsberatung. Prüf vor dem Start mit WKO, IHK oder einer Anwältin.
-- **Impressum:** Österreich § 5 ECG und § 25 MedienG, Deutschland § 5 DDG. Von jeder Seite aus erreichbar. Die WKO hat Muster je Rechtsform.
-- **Datenschutzerklärung (DSGVO):** nennt jeden Dienst, der Daten bekommt: Hosting, E-Mail, Fehler-Tracking, Analytics, Login. Mit jedem Anbieter einen Auftragsverarbeitungsvertrag (AVV) schließen. Bei US-Anbietern prüfen, ob sie unter dem EU-US Data Privacy Framework stehen.
-- **Cookies:** Technisch nötige Cookies (Session, Spracheinstellung) brauchen keine Einwilligung. Alles andere erst nach Einwilligung: Österreich § 165 Abs. 3 TKG 2021, Deutschland § 25 TDDDG. Im Banner ist „Ablehnen“ so leicht wie „Akzeptieren“.
-- **Bezahlte Angebote:** AGB, Widerrufsbelehrung, Preisangaben mit Steuer.
-
-### Analytics
-
-| Option | Cookies | Gut für |
-| --- | --- | --- |
-| Cloudflare Web Analytics | nein | kostenlos, Seitenaufrufe und Performance |
-| Plausible, Umami, Matomo (ohne Cookies) | nein | EU-Hosting oder selbst gehostet, Open Source |
-| PostHog | einstellbar | Produkt-Analytics, Funnels, Feature Flags, EU-Cloud |
-| Google Analytics 4 | ja | Marketing und Werbung. Braucht Einwilligung, Banner und Consent Mode v2 |
-
-Miss zuerst das Erfolgsmaß aus `Produktvision.md`. Auch Analytics ohne Cookies gehört in die Datenschutzerklärung.
-
-### Team und Sicherheit
-
-- **Tasks:** GitHub Issues und Projects (oder Linear), mit dem PR verknüpft. Der Vault bleibt für Vision, Requirements, Design und ADRs.
-- **Branch-Regeln (Rulesets):** „PR ok“ ist Pflicht, dazu mindestens eine Freigabe durch einen Menschen. `CODEOWNERS` legt fest, wer welche Teile prüft.
-- **Code-Scan:** CodeQL (für öffentliche Repos kostenlos) oder Semgrep findet Fehler und Lücken im eigenen Code.
-- **Security-Header, Rate Limits, Agent-Sicherheit** gelten schon im Workshop (Schritt 9). Für ein Produkt kommen dazu: Rate Limits über mehrere Instanzen (gemeinsamer Zähler, z. B. Redis oder das Edge-Rate-Limiting von Cloudflare), ein WAF und regelmäßige Prüfung nach OWASP ASVS.
-- **Preview-Umgebungen:** eine Test-Instanz pro PR (Render braucht dafür einen Pro-Workspace) oder eine feste Staging-Umgebung.
-- **Kennzahlen:** DORA misst Deploy-Häufigkeit, Durchlaufzeit, Fehlerquote und Zeit bis zur Behebung.
+Jeder Baustein ist ein eigenes Feature: Requirements, ADR, Task, Test zuerst, PR, Beweis, live.
 
 ---
 
@@ -726,15 +644,10 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 - DORA (Kennzahlen, AI-Report 2025): https://dora.dev
 
 **Vom Workshop zum Produkt**
-- Betrieb: OpenTelemetry https://opentelemetry.io · Sentry https://sentry.io · GlitchTip https://glitchtip.com · Grafana Cloud https://grafana.com/products/cloud/ · Better Stack https://betterstack.com
-- E-Mail: Resend https://resend.com · Amazon SES https://aws.amazon.com/ses/ · Postmark https://postmarkapp.com · Cloudflare Email Service https://developers.cloudflare.com/email-service/ · Cloudflare Email Routing https://developers.cloudflare.com/email-routing/
-- Domain und DNS: Cloudflare Registrar https://www.cloudflare.com/products/registrar/ · Hetzner https://www.hetzner.com/domainregistration · INWX https://www.inwx.de · Render Custom Domains https://render.com/docs/custom-domains
-- Hosting: Hetzner Cloud https://www.hetzner.com/cloud · DigitalOcean https://www.digitalocean.com · Cloudflare Workers https://developers.cloudflare.com/workers/ · Azure App Service https://azure.microsoft.com/products/app-service · Coolify https://coolify.io · Kamal https://kamal-deploy.org
-- Daten: Render Postgres https://render.com/docs/postgresql · Neon https://neon.com · Supabase https://supabase.com
-- Login: Clerk https://clerk.com · Auth0 https://auth0.com · Keycloak https://www.keycloak.org · Zitadel https://zitadel.com · Authentik https://goauthentik.io · Logto https://logto.io · Better Auth https://www.better-auth.com · Auth.js https://authjs.dev
-- Analytics: Cloudflare Web Analytics https://www.cloudflare.com/web-analytics/ · Plausible https://plausible.io · Umami https://umami.is · Matomo https://matomo.org · PostHog https://posthog.com · Google Consent Mode https://developers.google.com/tag-platform/security/guides/consent
-- Recht: WKO Website-Impressum https://www.wko.at/internetrecht/website-impressum · DSGVO https://eur-lex.europa.eu/eli/reg/2016/679/oj
-- Sicherheit: OWASP Top 10 https://owasp.org/Top10/ · OWASP ASVS https://owasp.org/www-project-application-security-verification-standard/ · OWASP Secure Headers https://owasp.org/www-project-secure-headers/ · Mozilla HTTP Observatory https://developer.mozilla.org/en-US/observatory · OWASP Top 10 for Agentic Applications https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/ · CodeQL https://codeql.github.com · Semgrep https://semgrep.dev
+- Alle Links zu Betrieb, Datenbank, E-Mail, Domain, Hosting, Login, Recht, Analytics und Team: [`VOM-WORKSHOP-ZUM-PRODUKT.md`](VOM-WORKSHOP-ZUM-PRODUKT.md#links)
+
+**Sicherheit**
+- OWASP Top 10: https://owasp.org/Top10/ · OWASP Secure Headers: https://owasp.org/www-project-secure-headers/ · Mozilla HTTP Observatory: https://developer.mozilla.org/en-US/observatory · OWASP Top 10 for Agentic Applications: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
 - Gitleaks: https://github.com/gitleaks/gitleaks
 - Trivy: https://trivy.dev
 - Dependabot: https://docs.github.com/en/code-security/dependabot
