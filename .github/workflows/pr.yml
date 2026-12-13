@@ -108,8 +108,9 @@ jobs:
 
   e2e:
     name: E2E (nur Chromium) und Beweis-Bilder
-    needs: [changes, backend, frontend]
-    if: ${{ !cancelled() && !failure() && needs.changes.outputs.e2e == 'true' }}
+    # Starts right after the change check instead of waiting for backend and frontend (about 45 s).
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     outputs:
       desktop: ${{ steps.desktop.outputs.artifact-url }}
@@ -124,11 +125,20 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
-      - run: |
-          (cd frontend && npm ci && npm run build)
-          (cd backend && pip install -r requirements.txt)
-          cd e2e && npm ci && npx playwright install --with-deps chromium
-          npx playwright test --project=chromium
+      - name: Frontend bauen
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Backend installieren
+        working-directory: backend
+        run: pip install -r requirements.txt
+      # Google Chrome is preinstalled on the runner with its system packages (playwright.config.ts:
+      # channel 'chrome' when CI is set). Only ffmpeg is fetched, for the proof video.
+      - name: Playwright einrichten
+        working-directory: e2e
+        run: npm ci && npx playwright install ffmpeg
+      - name: E2E-Tests
+        working-directory: e2e
+        run: npx playwright test --project=chromium
       # Proof for the reviewer: e2e/tests/pr-proof.spec.ts writes these files (see AGENTS.md).
       # archive: false keeps each file unzipped, so GitHub shows it directly in the browser.
       - id: desktop

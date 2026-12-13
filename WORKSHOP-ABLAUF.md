@@ -17,7 +17,7 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`.
 | 5 · Tasks & Epics | Task-Baum unter `docs/05-Tasks/` | – (Schnitt wie `to-tickets`) | Freigabe des Task-Baums |
 | 6 · Implementierung | Code, Tests, Doku, State-Dateien, ein PR pro Task | Superpowers: `test-driven-development` u. a. | – |
 | 7 · PR-Pipeline & Beweis | jeder Task als PR mit Beweis-Bildern, nach dem Merge live | – | Du mergst nach grünem „PR ok“ und Review |
-| 8 · Main-Pipeline | `main.yml`, Deploy nach grünen Checks | – | – |
+| 8 · Main-Pipeline | `main.yml`, Deploy des getesteten Commits | – | – |
 | 9 · Security | geprüfte Lockfiles, Review | – | – |
 | 10 · Iteration | ein neues Feature live | wie Schritt 3–6 | das nächste Feature, Live-Test am Handy |
 
@@ -275,7 +275,11 @@ Danach trägt der Agent die lokalen Befehle (Start, Test, Lint, Build, E2E) unte
 
 1. Der Agent passt `render.yaml` im PR des Walking Skeleton an (Beispiel im Repo: Python plus Node). Nach grünem „PR ok“ schaust du den PR an und mergst ihn selbst.
 2. **Du:** Render → *New* → *Blueprint* → Repo wählen. Render fragt nach den Werten aller Variablen mit `sync: false`. Trag sie ein (siehe „Secrets: lokal und auf Render“).
-3. `autoDeployTrigger: checksPass`: Render deployt `main` erst, wenn alle GitHub-Checks auf dem Commit grün sind. Der Standard wäre `commit`, also sofort.
+3. **Du:** Deploy-Hook verbinden. Render → Service → *Settings* → *Deploy Hook*: URL kopieren. Dann im Terminal `gh secret set RENDER_DEPLOY_HOOK_URL` und die URL einfügen, nicht in den Chat. Die URL ist ein Secret: Wer sie kennt, kann deployen.
+   - `render.yaml` hat `autoDeployTrigger: off`. Render deployt also nicht von selbst. Der letzte Job in `main.yml` ruft den Hook mit `ref=<Commit>` auf, sobald alle Checks grün sind. So geht genau der getestete Commit live.
+   - Warum nicht `checksPass`: Im Probelauf ging damit viermal ein Commit live, dessen Tests noch liefen. Render deployt immer den neuesten Commit, auch wenn die grünen Checks zum vorigen gehören.
+   - Ausnahme: Ändert ein Merge `render.yaml`, deployt der Blueprint-Sync sofort. Halte solche PRs klein und ohne App-Code.
+   - Ohne das Secret läuft `main.yml` grün durch, warnt aber „kein Deploy“.
 4. Der Healthcheck (`healthCheckPath: /api/health`) entscheidet, ob die neue Version Traffic bekommt.
 5. Der Agent prüft `/api/health` auf 200 und trägt die Live-URL in `docs/06-Knowledge-Base/Technische-Doku.md` ein.
 
@@ -403,7 +407,7 @@ Vier Fallen:
 
 - Playwright findet Elemente über `getByRole`, `getByLabel`, `getByTestId`. Kein `waitForTimeout`.
 - Jeder E2E-Test legt seine eigenen Daten an (z. B. einen eigenen Eintrag oder Nutzer). Kein Test hängt von einem anderen ab.
-- Lokal laufen die Tests des Tasks. Die PR-Pipeline testet die betroffenen Teile, `main` die volle Suite in allen Browsern.
+- Lokal laufen die Tests des Tasks. Die PR-Pipeline testet die betroffenen Teile, `main` die volle Suite. Beide nur in Chromium: In CI nimmt `playwright.config.ts` das vorinstallierte Google Chrome (`channel: 'chrome'`, wenn `CI` gesetzt ist). Firefox und WebKit kosteten im Probelauf 8 Minuten Installation pro Lauf.
 - Ein roter Test heißt: Code reparieren. Schwäche nie einen Test, damit er grün wird.
 
 **Fertig, wenn:** jeder Task `status: done` hat und seine State-Datei echten Test-Output zeigt.
@@ -454,16 +458,16 @@ Optional, aber im echten Projekt Pflicht: eine Branch-Regel (Ruleset) für `main
 
 ## Schritt 8 · Main-Pipeline
 
-**Ziel:** Ein Merge auf `main` startet volle Suite und Scans. Render deployt erst bei grünen Checks.
+**Ziel:** Ein Merge auf `main` startet volle Suite und Scans. Sind alle grün, deployt Render genau diesen Commit.
 **Ergebnis:** ein grüner Lauf „Main“ auf dem letzten Merge, Render liefert diese Version aus.
 
-Ablauf: PR gemergt → volle Suite in allen Browsern → Gitleaks (ganze Git-Historie) und Trivy (Pakete und Konfiguration, mit `Dockerfile` auch das Image) → alle Checks grün → Render deployt → Healthcheck → live. Kein Release-Tag nötig.
+Ablauf: PR gemergt → volle Suite (Chromium) → Gitleaks (ganze Git-Historie) und Trivy (Pakete und Konfiguration, mit `Dockerfile` auch das Image) → alle Checks grün → Job „Deploy auf Render“ ruft den Deploy-Hook mit dem Commit auf → Healthcheck → live. Kein Release-Tag nötig. Im Probelauf dauerte der Lauf knapp 3 Minuten (168–179 s). Kommen mehrere Merges schnell nacheinander, überspringt GitHub wartende Läufe; der neueste Lauf deployt dann alle Änderungen zusammen.
 
 ```text
 Zeig mir mit gh run list den letzten Lauf „Main“ auf main und ob Render diese Version deployt hat. Ist etwas rot, erklär mir den Fehler und schlag einen Fix als PR vor.
 ```
 
-- Gibt es auf dem Commit gar keinen Check, deployt Render bei `checksPass` nicht. Das ist die häufigste Falle.
+- Meldet der Job „Deploy auf Render“ die Warnung „kein Deploy“, fehlt das Secret `RENDER_DEPLOY_HOOK_URL` (siehe „Live auf Render“). Das ist die häufigste Falle.
 - Actions sind auf den Commit-SHA gepinnt, Scanner-Images auf den Digest. Grund: Im März 2026 wurde `trivy-action` gekapert (GHSA-69fq-xp46-6x23). Dependabot hält die gepinnten Actions aktuell.
 - Ein rotes Gate heißt: kein Deploy. Behebe den Fehler. Schwäche nie einen Test.
 
@@ -573,7 +577,7 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 | Erster Render-Build dauert 4–5 Minuten | Weiterarbeiten, z. B. Doku im Vault nachziehen. |
 | Erster Aufruf der URL dauert ~1 Minute | Der Dienst schläft nach 15 Minuten. Vor dem Test einmal aufrufen. |
 | Daten sind nach Deploy weg | Das Dateisystem ist flüchtig. Für heute okay. |
-| Render deployt nicht | Bei `checksPass` braucht der Commit grüne Checks. Prüf, ob `main.yml` läuft. |
+| Render deployt nicht | Prüf den Job „Deploy auf Render“ im letzten Lauf „Main“. Warnung „kein Deploy“: Secret `RENDER_DEPLOY_HOOK_URL` setzen. Rot: Hook-URL in Render neu erzeugen und das Secret ersetzen. |
 | Die neue Version ist kaputt | Render → Service → *Events* → *Rollback* auf die letzte gute Version. Dann den Fehler mit einem Revert-PR beheben (`git revert <sha>`), nie direkt auf `main`. |
 | Ein Test-Job läuft nie | Pfade und Befehle in den Workflows an den Stack anpassen. |
 | `/grill-me` startet nicht | Skills installieren und den Namen tippen. In Codex `$grill-me`. |
