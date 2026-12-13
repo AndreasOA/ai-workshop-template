@@ -12,7 +12,9 @@ services:
       cd ../backend && pip install -r requirements.txt
     startCommand: |
       cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
-    autoDeployTrigger: checksPass   # deploy main only after all GitHub checks are green
+    # No auto-deploy: the last job of main.yml calls the deploy hook with the tested commit.
+    # checksPass deployed untested commits in the trial run (two quick merges, render.yaml changes).
+    autoDeployTrigger: "off"
     healthCheckPath: /api/health
     # Secrets: only names here, never values. Same names as in .env.example.
     envVars:
