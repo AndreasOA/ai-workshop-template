@@ -11,7 +11,7 @@ services:
       cd frontend && npm ci && npm run build
       cd ../backend && pip install -r requirements.txt
     startCommand: |
-      cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+      cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-proxy-headers
     # No auto-deploy: the last job of main.yml calls the deploy hook with the tested commit.
     # checksPass deployed untested commits in the trial run (two quick merges, render.yaml changes).
     autoDeployTrigger: "off"
@@ -27,3 +27,9 @@ services:
         sync: false              # Render asks for the value; enter it in the dashboard
       - key: SESSION_SECRET
         generateValue: true      # Render generates a random value
+      # Rate limits count this header; Cloudflare in front of Render overwrites it (AGENTS.md).
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      # The app sees only http behind Render; origin checks use this address.
+      - key: PUBLIC_ORIGIN
+        sync: false              # your service URL, e.g. https://mein-projekt.onrender.com
