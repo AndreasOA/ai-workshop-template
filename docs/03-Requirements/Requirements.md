@@ -14,8 +14,8 @@ status: draft
 
 Diese Sicherheits-NFR gelten in jedem Projekt. Passe nur die Zahlen an.
 - **NFR-S1 Security-Header:** Jede Antwort setzt `Content-Security-Policy` (mindestens `default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff` und `Referrer-Policy: strict-origin-when-cross-origin`.
-- **NFR-S2 Rate Limits:** Schreib-Endpunkte erlauben höchstens 120 Anfragen pro Minute und IP, die PIN-Prüfung höchstens 5 Versuche pro Minute und IP. Darüber: `429` mit `Retry-After`. Die IP kommt aus `CF-Connecting-IP`, IPv6 zählt pro `/64` (siehe `AGENTS.md`, „Sicherheit hinter Render“). Im Raum teilen sich alle Handys eine öffentliche IP: darum 120 und nicht 10.
-- **NFR-S3 Eingaben:** Jedes Textfeld hat eine Mindest- und Höchstlänge, die das Backend prüft (`422`). Text wird nach NFC normalisiert und an den Rändern von unsichtbaren Zeichen befreit. NUL- und Steuerzeichen lehnt das Backend ab (`400` oder `422`, nie `500`). Kein unescapetes HTML in der Anzeige, nur parametrisierte SQL-Abfragen.
+- **NFR-S2 Rate Limits:** Schreib-Endpunkte erlauben höchstens 120 Anfragen pro Minute und IP, die PIN-Prüfung höchstens 5 Fehlversuche pro Minute und IP. Darüber: `429` mit `Retry-After`. Die IP kommt aus `CF-Connecting-IP`, IPv6 zählt pro `/64` (siehe `AGENTS.md`, „Sicherheit hinter Render“). Im Raum teilen sich alle Handys eine öffentliche IP: darum 120 und nicht 10.
+- **NFR-S3 Eingaben:** Jedes Textfeld hat eine Mindest- und Höchstlänge, die das Backend prüft (`422`). Text wird nach NFC normalisiert und an den Rändern von unsichtbaren Zeichen befreit. NUL- und Steuerzeichen lehnt das Backend ab (`400` oder `422`, nie `500`). Die Längenprüfung gilt für den normalisierten Text. Kein unescapetes HTML in der Anzeige, nur parametrisierte SQL-Abfragen.
 - **NFR-S4 PIN:** Die PIN wird nur gehasht gespeichert (z. B. PBKDF2 oder Argon2), mit Constant-Time-Vergleich geprüft und steht in keiner API-Antwort und keinem Log.
 
 ## Akzeptanzkriterien

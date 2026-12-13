@@ -32,4 +32,4 @@ services:
         value: CF-Connecting-IP
       # The app sees only http behind Render; origin checks use this address.
       - key: PUBLIC_ORIGIN
-        value: https://mein-projekt.onrender.com   # your service URL
+        sync: false              # your service URL, e.g. https://mein-projekt.onrender.com

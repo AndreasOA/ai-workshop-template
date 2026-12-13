@@ -34,7 +34,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 - **Frontend:** web-basiert, baut zu HTML, CSS und JS. Semantisches HTML (Labels und Rollen für Playwright).
 - **Design:** `docs/04-Design/DESIGN.md` ist verbindlich. Das Frontend nutzt nur die Tokens aus `docs/04-Design/tokens.css`, direkt oder als Theme der UI-Bibliothek aus `ADR-001-Stack.md` (keine eigenen Farben, Größen oder Abstände), und folgt den Mockups. Weicht ein Screen ab, ändere zuerst `DESIGN.md` und das Mockup.
 - **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere per `Dockerfile`.
-- **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`, ein Projekt `chromium`. In CI nimmt `playwright.config.ts` das vorinstallierte Google Chrome (`channel: 'chrome'`, wenn `CI` gesetzt ist).
+- **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`, ein Projekt `chromium`. Für Handy-Ansichten ein Chromium-Gerät wie `devices['Pixel 7']` oder ein eigener Viewport, kein iPhone-Profil (das startet WebKit). In CI nimmt `playwright.config.ts` das vorinstallierte Google Chrome (`channel: 'chrome'`, wenn `CI` gesetzt ist).
 - **Hosting:** ein einziger Render Web Service (`render.yaml`). Das Backend liefert das gebaute Frontend selbst aus.
 - **Repo-Aufbau:** `backend/`, `frontend/`, `e2e/`. Die Workflows unter `.github/workflows/` sind als Beispiel für Python und Node geschrieben. Passe Pfade und Befehle im Walking Skeleton (Schritt 4) an den Stack an, damit kein Test-Job still übersprungen wird. Schalte dabei in `.github/dependabot.yml` die Blöcke für die Paketmanager des Stacks frei.
 
@@ -58,15 +58,15 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 
 ## Sicherheit hinter Render
 Diese Regeln trafen im Probelauf jedes Projekt mit Rate Limit oder PIN. Der Implementer kannte sie nicht, erst der Reviewer fand die Lücken. Jede Regel bekommt einen Test.
-- **Client-IP:** Rate Limits zählen die IP aus dem Header in `CLIENT_IP_HEADER`. Auf Render ist das `CF-Connecting-IP`: Cloudflare überschreibt ihn bei jeder Anfrage. Lies nie `X-Forwarded-For` für Limits, denn den linken Eintrag schreibt der Client selbst. Starte den Server ohne Proxy-Header (z. B. uvicorn `--no-proxy-headers`).
+- **Client-IP:** Rate Limits zählen die IP aus dem Header in `CLIENT_IP_HEADER`. Auf Render ist das `CF-Connecting-IP`: Renders Edge (Cloudflare) setzt ihn bei jeder Anfrage; ein gefälschter Wert wurde im Probelauf mit `403` abgewiesen. Render dokumentiert das nicht als Zusage, darum prüft die Person es nach dem ersten Deploy (siehe `WORKSHOP-ABLAUF.md`, Schritt 9). Lies nie `X-Forwarded-For` für Limits, denn den linken Eintrag schreibt der Client selbst. Starte den Server ohne Proxy-Header (z. B. uvicorn `--no-proxy-headers`).
 - **Header fehlt:** Dann zählt die Peer-Adresse, und alle Gäste teilen sich ein Limit. Schreib das einmal pro Prozess ins Log, ohne IP-Wert.
 - **IPv6:** Zähl IPv6 pro `/64`-Netz, nicht pro Adresse. Sonst hat ein Angreifer Milliarden Adressen und unbegrenzte PIN-Versuche.
-- **Ein Raum, eine IP:** Im Workshop teilen sich alle Handys über das WLAN eine öffentliche IP. Grenzen für Gäste großzügig wählen (z. B. 120 pro Minute), die PIN-Prüfung bleibt streng.
-- **Eigene Adresse:** Hinter Render sieht die App nur `http`. Nimm die öffentliche Adresse für Origin- oder CSRF-Prüfungen aus `PUBLIC_ORIGIN`, nicht aus der Anfrage.
+- **Ein Raum, eine IP:** Im Workshop teilen sich alle Handys über das WLAN eine öffentliche IP. Grenzen für Gäste großzügig wählen (z. B. 120 pro Minute), die PIN-Prüfung bleibt streng. Zähl bei der PIN nur Fehlversuche, sonst sperrt ein Gast mit Raten den Admin aus.
+- **Eigene Adresse:** Hinter Render sieht die App nur `http`. Nimm die öffentliche Adresse für Origin- oder CSRF-Prüfungen und für absolute Links aus `PUBLIC_ORIGIN`, nicht aus der Anfrage.
 - **Eingaben prüfen, bevor sie die Datenbank erreichen:**
   - NUL-Zeichen (`\x00`) in Pfad, Query oder JSON: `400` oder `422`. Postgres lehnt NUL in Text ab, sonst gibt es `500`.
   - Andere Steuerzeichen (Unicode-Kategorie `Cc`) ablehnen; Zeilenumbruch nur in mehrzeiligen Feldern erlauben.
-  - Text nach Unicode NFC normalisieren. Sonst sind „é“ und „e“ plus Akzent zwei verschiedene Antworten.
+  - Text nach Unicode NFC normalisieren. Sonst sind „é“ und „e“ plus Akzent zwei verschiedene Antworten. Die Längenprüfung läuft danach, auf dem normalisierten und gekürzten Text.
   - Unsichtbare Zeichen (Kategorie `Cf`, z. B. Nullbreite-Leerzeichen) und Leerraum an den Rändern entfernen. Bleibt nichts übrig, ist das Feld leer.
   - Pfad-Parameter und Codes gegen ihr Format prüfen (z. B. Regex), Cookies und Signaturen ebenso. Kaputte Werte geben `400`/`401`, nie `500`.
   - Löse das zentral (eine Prüf-Funktion oder Middleware), nicht pro Endpunkt neu.

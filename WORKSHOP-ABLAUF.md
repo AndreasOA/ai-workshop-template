@@ -299,7 +299,7 @@ So gehst du vor:
 1. Braucht ein Task ein neues Secret, trägt der Agent den Namen in `.env.example` und in `render.yaml` ein. Den Wert schreibt er nie hin.
 2. **Du:** `cp .env.example .env` und die Werte lokal eintragen. Den Hash für die Admin-PIN erzeugt ein Befehl, den dir der Agent nennt. Die PIN tippst du selbst ein, nicht in den Chat.
 3. In `render.yaml` gibt es zwei Arten:
-   - `sync: false`: Render fragt beim Anlegen des Blueprints nach dem Wert. Du trägst ihn im Dashboard ein. Im Repo steht nur der Name.
+   - `sync: false`: Render fragt beim Anlegen des Blueprints nach dem Wert. Du trägst ihn im Dashboard ein. Im Repo steht nur der Name. Bei `PUBLIC_ORIGIN` ist das die URL deines Dienstes (`https://<name>.onrender.com`). Ist der Name vergeben, hängt Render ein Kürzel an: Nimm die URL, die Render anzeigt.
    - `generateValue: true`: Render erzeugt selbst einen zufälligen Wert, z. B. für einen Signatur-Schlüssel. Niemand muss ihn kennen.
 4. Kommt später ein Secret dazu, trägst du es unter *Service → Environment* nach. Render startet den Dienst danach neu.
 5. Braucht ein Tool eine ganze Datei, nimm Renders *Secret Files*. Die Datei liegt zur Laufzeit unter `/etc/secrets/<name>`.
@@ -501,10 +501,12 @@ Prüf alle Lockfiles mit Vordix, behebe die Befunde, prüf erneut und öffne daf
 **Security-Header** sagen dem Browser, welche Angriffe er blocken soll. `Content-Security-Policy` lässt nur Skripte von der eigenen Seite laufen und stoppt so die meisten XSS-Angriffe. `Strict-Transport-Security` erzwingt HTTPS, `X-Content-Type-Options: nosniff` verhindert falsch gedeutete Dateien, `frame-ancestors 'none'` verbietet das Einbetten in fremde Seiten (Clickjacking). Prüfen: `curl -sI <URL>` oder Mozilla HTTP Observatory.
 
 **Rate Limits** begrenzen, wie oft eine IP einen Endpunkt aufrufen darf. Ohne sie flutet ein Skript das Board oder rät die 6-stellige PIN in Minuten. Antwort über dem Limit: `429` mit `Retry-After`.
-- Welche IP? Hinter Render steht Cloudflare. Die echte IP steht in `CF-Connecting-IP`; Cloudflare überschreibt den Header, ein Angreifer kann ihn nicht fälschen. `X-Forwarded-For` dagegen schreibt der Client selbst: Wer ihn zählt, hat kein Limit. Im Probelauf fand erst der Reviewer diese Lücke.
+- Welche IP? Vor Render steht Cloudflare. Die echte IP steht in `CF-Connecting-IP`; Cloudflare setzt den Header selbst. Im Probelauf wies Cloudflare einen gefälschten Wert mit `403` ab. Render sagt das aber nirgends zu, darum prüfst du es nach dem ersten Deploy (unten). `X-Forwarded-For` dagegen schreibt der Client selbst: Wer ihn zählt, hat kein Limit. Im Probelauf fand erst der Reviewer diese Lücke.
 - IPv6 zählt pro `/64`-Netz. Ein Anschluss bekommt Milliarden Adressen; pro Adresse gezählt gäbe es unbegrenzte PIN-Versuche.
 - Im Raum teilen sich alle Handys eine öffentliche IP. Darum 120 Anfragen pro Minute für Gäste, nicht 10.
-- Prüfen nach dem Deploy: Fehlt der Header, schreibt die App eine Warnung ins Render-Log (*Service → Logs*, Suche nach `CLIENT_IP_HEADER`).
+- Prüfen nach dem ersten Deploy:
+  - `curl -s -o /dev/null -w '%{http_code}\n' -H 'CF-Connecting-IP: 1.2.3.4' <URL>/api/health` muss `403` zeigen. Zeigt es `200`, lässt sich die IP fälschen: Melde das und zähl vorerst die Peer-Adresse.
+  - Im Render-Log (*Service → Logs*) darf keine Warnung zu `CLIENT_IP_HEADER` stehen. Steht sie dort, kommt der Header nicht an, und alle teilen sich ein Limit.
 
 **Eingaben, die Datenbank und Anzeige brechen:**
 - **NUL-Zeichen** (`\x00`): Postgres lehnt es in Text ab. Ungeprüft wird daraus ein `500`. Im Probelauf passierte das an drei Stellen.
