@@ -461,7 +461,7 @@ Optional, aber im echten Projekt Pflicht: eine Branch-Regel (Ruleset) für `main
 **Ziel:** Ein Merge auf `main` startet volle Suite und Scans. Sind alle grün, deployt Render genau diesen Commit.
 **Ergebnis:** ein grüner Lauf „Main“ auf dem letzten Merge, Render liefert diese Version aus.
 
-Ablauf: PR gemergt → volle Suite (Chromium) → Gitleaks (ganze Git-Historie) und Trivy (Pakete und Konfiguration, mit `Dockerfile` auch das Image) → alle Checks grün → Job „Deploy auf Render“ ruft den Deploy-Hook mit dem Commit auf → Healthcheck → live. Kein Release-Tag nötig. Der Lauf dauert etwa 3 Minuten.
+Ablauf: PR gemergt → volle Suite (Chromium) → Gitleaks (ganze Git-Historie) und Trivy (Pakete und Konfiguration, mit `Dockerfile` auch das Image) → alle Checks grün → Job „Deploy auf Render“ ruft den Deploy-Hook mit dem Commit auf → Healthcheck → live. Kein Release-Tag nötig. Im Probelauf dauerte der Lauf knapp 3 Minuten (168–179 s). Kommen mehrere Merges schnell nacheinander, überspringt GitHub wartende Läufe; der neueste Lauf deployt dann alle Änderungen zusammen.
 
 ```text
 Zeig mir mit gh run list den letzten Lauf „Main“ auf main und ob Render diese Version deployt hat. Ist etwas rot, erklär mir den Fehler und schlag einen Fix als PR vor.
