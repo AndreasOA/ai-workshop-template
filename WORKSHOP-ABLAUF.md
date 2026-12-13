@@ -469,6 +469,7 @@ Ablauf: PR gemergt → volle Suite (Chromium) → Gitleaks (ganze Git-Historie) 
 Zeig mir mit gh run list den letzten Lauf „Main“ auf main und ob Render diese Version deployt hat. Ist etwas rot, erklär mir den Fehler und schlag einen Fix als PR vor.
 ```
 
+- Welcher Commit live ging, zeigen der Log des Jobs „Deploy auf Render“ („Render deployt <sha>“) und Render → Service → *Events* („Triggered via Deploy Hook“). Die GitHub-Deployments, die Render anlegt, nennen dagegen immer den neuesten Commit auf `main`, auch wenn der Hook einen älteren deployt hat (im Probelauf geprüft).
 - Meldet der Job „Deploy auf Render“ die Warnung „kein Deploy“, fehlt das Secret `RENDER_DEPLOY_HOOK_URL` (siehe „Live auf Render“). Das ist die häufigste Falle.
 - Actions sind auf den Commit-SHA gepinnt, Scanner-Images auf den Digest. Grund: Im März 2026 wurde `trivy-action` gekapert (GHSA-69fq-xp46-6x23). Dependabot hält die gepinnten Actions aktuell.
 - Ein rotes Gate heißt: kein Deploy. Behebe den Fehler. Schwäche nie einen Test.
