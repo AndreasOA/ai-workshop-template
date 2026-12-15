@@ -39,7 +39,8 @@ jobs:
         env:
           BASE: origin/${{ github.base_ref }}
         run: |
-          files=$(git diff --name-only "$BASE...HEAD")
+          # Without quotePath=false Git prints "frontend/\303\234bersicht.tsx" in quotes, and no rule below matches.
+          files=$(git -c core.quotePath=false diff --name-only "$BASE...HEAD")
           printf 'Geänderte Dateien:\n%s\n' "$files"
           has() { printf '%s\n' "$files" | grep -qE "$1"; }
           # Shared parts: dependencies, test setup, CI, hosting -> run everything
@@ -132,13 +133,15 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - working-directory: frontend
         run: |
-          # Without this check "--if-present" would skip missing unit tests and stay green.
-          if ! jq -e '.scripts.test // "" | . != ""' package.json > /dev/null; then
-            echo "::error::In frontend/package.json fehlt das Skript „test“, darum liefen keine Unit-Tests für das Frontend. Leg es an, z. B. „vitest run“, mit mindestens einem Test (Task t00-walking-skeleton)."
-            exit 1
-          fi
+          # A missing script gets a clear message instead of npm's English one.
+          for script in lint test; do
+            if ! jq -e --arg name "$script" '.scripts[$name] // "" | . != ""' package.json > /dev/null; then
+              echo "::error::In frontend/package.json fehlt das Skript „$script“. Leg es an: „lint“ prüft Format und Regeln, „test“ startet mindestens einen Unit-Test (Task t00-walking-skeleton)."
+              exit 1
+            fi
+          done
           npm ci
-          npm run lint --if-present
+          npm run lint
           npm run build
           npm test
 
@@ -172,7 +175,15 @@ jobs:
       # channel 'chrome' when CI is set). Only ffmpeg is fetched, for the proof videos.
       - name: Playwright einrichten
         working-directory: e2e
-        run: npm ci && npm run lint --if-present && npx playwright install ffmpeg
+        run: |
+          # A missing script gets a clear message instead of npm's English one.
+          if ! jq -e '.scripts.lint // "" | . != ""' package.json > /dev/null; then
+            echo "::error::In e2e/package.json fehlt das Skript „lint“. Leg es an, es prüft das Format (Task t00-walking-skeleton)."
+            exit 1
+          fi
+          npm ci
+          npm run lint
+          npx playwright install ffmpeg
       - name: E2E-Tests
         working-directory: e2e
         run: npx playwright test --project=chromium
