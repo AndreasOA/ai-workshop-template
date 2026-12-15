@@ -15,7 +15,7 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`.
 | 3 · Requirements & Design | `docs/03-Requirements/` (Index, eine Datei je FR und NFR), `docs/04-Design/` (DESIGN.md, Style Tile, Mockups) | `/requirements`, `/design` | Features, Regeln, Fehlerfälle; Look und Screens |
 | 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, ein ADR je weiterer Entscheidung, Glossar | `/architecture` | welcher der zwei vorgeschlagenen Stacks |
 | 5 · Tasks & Epics | Task-Baum unter `docs/05-Tasks/`, erster Task ist `t00-walking-skeleton` | `/task-tree` | Freigabe des Task-Baums |
-| 6 · Implementierung | zuerst das Walking Skeleton (`t00`): Grundgerüst mit Pipeline live auf Render; dann die Features: Code, Tests, Doku, State-Dateien, ein PR pro Task | Superpowers: `test-driven-development` u. a. | Render *New → Blueprint*, Secrets eintragen |
+| 6 · Implementierung | zuerst das Walking Skeleton (`t00`): Grundgerüst mit Pipeline live auf Render; dann die Features: Code, Tests, Doku, State-Dateien, ein PR pro Task | Superpowers: `test-driven-development` u. a. | Name des Dienstes, Render *New → Blueprint*, Secrets eintragen |
 | 7 · PR-Pipeline & Beweis | jeder Task als PR mit Beweis-Bildern, nach dem Merge live | – | Du mergst nach grünem „PR ok“ und Review |
 | 8 · Main-Pipeline | `main.yml`, Deploy des getesteten Commits | – | – |
 | 9 · Security | geprüfte Lockfiles, Review | – | – |
@@ -251,7 +251,7 @@ Erst die Requirements (3a), dann das Design (3b). Beides beschreibt das Was, noc
 
 Funktional heißt: was das System tut (Features, Regeln, Rollen). Nicht-funktional heißt: wie gut (Sicherheit, Tempo, Mobil, Barrierefreiheit).
 Wunsch: „Nutzer können gut voten.“ Prüfbar: „Eine Session kann pro Frage einmal voten; der zweite Klick ändert nichts.“ Nur die zweite Form wird zum Test.
-Das Interview klärt, was das Produkt tut, nicht wie es aussieht; den Look klärt 3b. Es klärt: Features mit Rollen (Besucher, Admin mit PIN), Regeln und Grenzwerte, Plattform (laut Vision), Fehlerfälle (leere Eingabe, falsche PIN, Reload), Sicherheit, Barrierefreiheit, Antwortzeit, und was ausdrücklich nicht gebaut wird.
+Das Interview klärt, was das Produkt tut, nicht wie es aussieht; den Look klärt 3b. Es klärt: Features mit Rollen (Besucher, Admin mit PIN), Regeln und Grenzwerte, Plattform (laut Vision), Fehlerfälle (leere Eingabe, falsche PIN, Reload), Sicherheit, Barrierefreiheit, Antwortzeit, und was ausdrücklich nicht gebaut wird. Was ein Ladezustand beim schlafenden Dienst kann und was nicht, steht in `Workshop-Grenzen.md`.
 
 ```text
 /requirements
@@ -422,20 +422,54 @@ Pro Task derselbe Ablauf:
 Der Task liegt schon im Template: `docs/05-Tasks/epic-00-grundgeruest/t00-walking-skeleton/`. Dort steht, was zum Grundgerüst gehört.
 
 ```text
-Setz den Task t00-walking-skeleton um. Prüf zuerst selbst die Werkzeuge und Pakete für den Stack aus ADR-001-Stack.md mit Vordix und installier sie. Gib den Task dann nach AGENTS.md an die Sub-Agents. Sag mir Bescheid, wenn „PR ok“ grün ist. Ich merge selbst. Sag mir danach, was ich in Render klicken muss.
+Setz den Task t00-walking-skeleton um. Prüf zuerst selbst die Werkzeuge und Pakete für den Stack aus ADR-001-Stack.md mit Vordix und installier sie. Gib den Task dann nach AGENTS.md an die Sub-Agents. Sag mir Bescheid, wenn „PR ok“ grün ist. Ich merge selbst. Führ mich danach Punkt für Punkt durch „Live auf Render“.
 ```
 
 #### Live auf Render
 
-1. Der Agent passt `render.yaml` im PR des Walking Skeleton an (Beispiel im Repo: Python plus Node). Nach grünem „PR ok“ schaust du den PR an und mergst ihn selbst.
-2. **Du:** Render → *New* → *Blueprint* → Repo wählen. Render fragt nach den Werten aller Variablen mit `sync: false`. Trag sie ein (siehe „Secrets: lokal und auf Render“).
-3. **Du:** Deploy-Hook verbinden. Render → Service → *Settings* → *Deploy Hook*: URL kopieren. Dann im Terminal `gh secret set RENDER_DEPLOY_HOOK_URL` und die URL einfügen, nicht in den Chat. Die URL ist ein Secret: Wer sie kennt, kann deployen.
-   - `render.yaml` hat `autoDeployTrigger: off`. Render deployt also nicht von selbst. Der letzte Job in `main.yml` ruft den Hook mit `ref=<Commit>` auf, sobald alle Checks grün sind. So geht genau der getestete Commit live.
-   - Warum nicht `checksPass`: Im Probelauf ging damit viermal ein Commit live, dessen Tests noch liefen. Render deployt immer den neuesten Commit, auch wenn die grünen Checks zum vorigen gehören.
-   - Ausnahme: Ändert ein Merge `render.yaml`, deployt der Blueprint-Sync sofort. Halte solche PRs klein und ohne App-Code.
-   - Ohne das Secret läuft `main.yml` grün durch, warnt aber „kein Deploy“.
-4. Der Healthcheck (`healthCheckPath: /api/health`) entscheidet, ob die neue Version Traffic bekommt.
-5. Der Agent prüft `/api/health` auf 200 und trägt die Live-URL in `docs/06-Knowledge-Base/Technische-Doku.md` ein.
+Halte die Reihenfolge ein: Name, Merge, Blueprint, Adresse, Hook.
+
+1. **Name, noch im PR von `t00`.** Der Agent fragt dich, wie dein Dienst in Render heißen soll, und schreibt genau diesen Namen in `render.yaml`. Gibt es in Render schon einen Dienst für dein Projekt, nenn ihm dessen Namen und URL; dann gilt dieser.
+   - Der Name sagt Render, welchen Dienst der Blueprint meint. Steht dort später ein anderer, legt Render einen zweiten Dienst an. Der bekommt die Datenbank, aber der Deploy-Hook zeigt weiter auf den ersten. Ändere den Namen nach Punkt 3 darum nie mehr.
+2. **Du mergst den PR,** bei grünem „PR ok“. Erst danach kommt der Blueprint: Er baut `main`, und dort steht vorher nur das Beispiel der Vorlage.
+   - Der Lauf „Main“ nach diesem Merge meldet „Kein Deploy: Secret fehlt“. Das ist richtig, denn den Hook gibt es erst ab Punkt 5.
+3. **Du:** Render → *New* → *Blueprint* → Repo wählen. Prüf in der Vorschau den Namen des Dienstes. Render fragt nach den Werten aller Variablen mit `sync: false`:
+   - `PUBLIC_ORIGIN`: leer lassen. Die Adresse kennst du erst nach dem ersten Deploy.
+   - `ADMIN_PIN_HASH`: `platzhalter`, solange es keinen Admin-Bereich gibt. Das ist kein gültiger Hash, darum kommt damit niemand hinein (NFR-S4).
+   - Dann *Deploy Blueprint*. Das ist der erste Deploy.
+4. **Du:** Nenn dem Agenten die URL, die Render am Dienst anzeigt. Rate sie nicht: Ist der Name vergeben, hängt Render ein Kürzel an. Trag die URL ohne `/` am Ende unter *Service → Environment* bei `PUBLIC_ORIGIN` ein und wähl *Save and deploy*.
+5. **Du:** Deploy-Hook verbinden. Render → Service → *Settings* → *Deploy Hook*: URL kopieren und in deiner `.env` hinter `RENDER_DEPLOY_HOOK_URL=` einfügen, nicht in den Chat. Wer die URL kennt, kann deployen. Schick sie dann aus deinem eigenen Terminal, im Projektordner, an GitHub. Der Agent macht das nicht, denn er liest `.env` nie.
+
+   ```bash
+   # macOS, Linux, Git Bash
+   sed -n 's/^RENDER_DEPLOY_HOOK_URL=//p' .env | gh secret set RENDER_DEPLOY_HOOK_URL
+   ```
+   ```powershell
+   # Windows PowerShell
+   (Get-Content .env | Select-String '^RENDER_DEPLOY_HOOK_URL=(.+)').Matches.Groups[1].Value | gh secret set RENDER_DEPLOY_HOOK_URL
+   ```
+   - In Claude Code geht der erste Befehl auch im Chat, mit `! ` davor. In jedem anderen Agenten nimm das Terminal.
+   - Nie `! gh secret set RENDER_DEPLOY_HOOK_URL` ohne den Teil davor: Im Chat kann `gh` dich nicht nach dem Wert fragen und speichert ohne Fehler ein leeres Secret.
+6. **Einmal auslösen:** `gh workflow run main.yml`. Der Job „Deploy auf Render“ muss „Render deployt <sha>“ zeigen, nicht „Kein Deploy“.
+7. **Der Agent prüft live** (nächster Abschnitt). Die Live-URL trägt er im nächsten PR in `docs/06-Knowledge-Base/Technische-Doku.md` ein, nie per Push auf `main`.
+
+So deployt Render:
+- `render.yaml` hat `autoDeployTrigger: off`. Render deployt also nicht von selbst. Der letzte Job in `main.yml` ruft den Hook mit `ref=<Commit>` auf, sobald alle Checks grün sind. So geht genau der getestete Commit live.
+- Warum nicht `checksPass`: Im Probelauf ging damit viermal ein Commit live, dessen Tests noch liefen. Render deployt immer den neuesten Commit, auch wenn die grünen Checks zum vorigen gehören.
+- Ausnahme: Ändert ein Merge `render.yaml`, deployt der Blueprint-Sync sofort, ohne auf die Tests zu warten. Für `t00` gilt das nicht, denn den Blueprint gibt es erst nach dem Merge. Danach kommt eine Änderung an `render.yaml` in einen eigenen kleinen PR ohne App-Code.
+- Der Healthcheck (`healthCheckPath: /api/health`) entscheidet, ob die neue Version Traffic bekommt.
+
+#### Live prüfen
+
+Das macht der Agent nach dem ersten Deploy und nach jedem Merge, wenn du ihn darum bittest:
+1. **Richtiger Dienst?** Render meldet jeden Deploy an GitHub, mit dem Namen des Dienstes:
+
+   ```bash
+   gh api 'repos/{owner}/{repo}/deployments' --jq '.[:5][] | [.created_at, .environment] | @tsv'
+   ```
+   Der neueste Eintrag ist so frisch wie der letzte Hook-Aufruf und nennt den Namen aus `render.yaml`. Steht dort ein anderer Name oder stehen dort zwei, gibt es zwei Dienste: Trag den Namen des Dienstes mit dem Hook in `render.yaml` ein. Den überzähligen löschst du selbst in Render.
+2. **`<URL>/api/health`** antwortet `200`.
+3. **Ein Endpunkt, der Daten liest,** antwortet auch `200`, sobald es einen gibt. `/api/health` bleibt grün, wenn die Datenbank fehlt.
 
 Dependabot: In `.github/dependabot.yml` schaltet der Agent die Blöcke für die Paketmanager des Stacks frei. Dependabot öffnet dann einmal im Monat einen gesammelten PR, der durch dieselbe Pipeline läuft. `cooldown` wartet 3 Tage auf neue Versionen: Gekaperte Releases fallen meist in dieser Zeit auf. Schalte zusätzlich unter *Settings → Advanced Security* die *Dependabot alerts* und *security updates* ein. Die *security updates* warten nicht: Ob ein frischer Fix sofort kommt, entscheidest du (`AGENTS.md`, „Frischer Sicherheitsfix“).
 Hat Dependabot Playwright erhöht, braucht jeder Worktree nach dem Update einmal `cd e2e && npm ci && npx playwright install chromium`, denn jede Playwright-Version verlangt ihren eigenen Browser.
@@ -448,15 +482,16 @@ Der Code liest jedes Secret aus einer Umgebungsvariable (`process.env.X`, `os.en
 | --- | --- | --- |
 | Lokal | `.env` im Projektordner | nur `.env.example`: dieselben Namen, leere Werte |
 | Render | Env-Variablen im Dashboard (*Service → Environment*) | `render.yaml` nennt die Namen unter `envVars` |
+| GitHub Actions | Repository Secret, hier nur `RENDER_DEPLOY_HOOK_URL` | `main.yml` nennt den Namen |
 | Tests und CI | feste Test-Werte im Test-Setup | im Code, denn sie sind keine echten Secrets |
 
 So gehst du vor:
-1. Braucht ein Task ein neues Secret, trägt der Agent den Namen in `.env.example` und in `render.yaml` ein. Den Wert schreibt er nie hin.
+1. Braucht ein Task ein neues Secret, trägt der Agent den Namen in `.env.example` und in `render.yaml` ein, in einem eigenen kleinen PR vor dem App-Code (Grund: „So deployt Render“). Den Wert schreibt er nie hin.
 2. **Du:** `cp .env.example .env` und die Werte lokal eintragen. Den Hash für die Admin-PIN erzeugt ein Befehl, den dir der Agent nennt. Die PIN tippst du selbst ein, nicht in den Chat.
 3. In `render.yaml` gibt es zwei Arten:
-   - `sync: false`: Render fragt beim Anlegen des Blueprints nach dem Wert. Du trägst ihn im Dashboard ein. Im Repo steht nur der Name. Bei `PUBLIC_ORIGIN` ist das die URL deines Dienstes (`https://<name>.onrender.com`). Ist der Name vergeben, hängt Render ein Kürzel an: Nimm die URL, die Render anzeigt.
+   - `sync: false`: Render fragt beim Anlegen des Blueprints nach dem Wert. Du trägst ihn im Dashboard ein. Im Repo steht nur der Name. Was du beim ersten Mal einträgst, steht oben in Punkt 3.
    - `generateValue: true`: Render erzeugt selbst einen zufälligen Wert, z. B. für einen Signatur-Schlüssel. Niemand muss ihn kennen.
-4. Kommt später ein Secret dazu, trägst du es unter *Service → Environment* nach. Render startet den Dienst danach neu.
+4. Kommt später ein Secret dazu, trägst du es unter *Service → Environment* nach, denn Render fragt nur beim Anlegen. Wähl *Save and deploy*.
 5. Braucht ein Tool eine ganze Datei, nimm Renders *Secret Files*. Die Datei liegt zur Laufzeit unter `/etc/secrets/<name>`.
 
 ```yaml
@@ -468,7 +503,7 @@ So gehst du vor:
 ```
 
 Für Claude Code sperrt `.claude/settings.json` das Lesen von `.env` und Varianten wie `.env.local` oder `.env.production`. `.env.example` darf der Agent lesen und ändern.
-GitHub Actions braucht für dieses Projekt keine eigenen Secrets. Braucht ein Job doch eins, kommt es unter *Settings → Secrets and variables → Actions* als *Repository secret* hinein.
+GitHub Actions braucht nur den Deploy-Hook. Braucht ein Job später mehr, kommt es unter *Settings → Secrets and variables → Actions* als *Repository secret* hinein.
 
 **6a ist fertig, wenn:** `t00` gemergt ist, „PR ok“ und die Main-Pipeline grün sind, die Befehle in `AGENTS.md` stehen und `curl -s -o /dev/null -w "%{http_code}" <URL>/api/health` den Wert `200` liefert. Erst dann startet das erste Feature.
 
@@ -560,7 +595,8 @@ Zeig mir mit gh run list den letzten Lauf „Main“ auf main und ob Render dies
 ```
 
 - Welcher Commit live ging, zeigen der Log des Jobs „Deploy auf Render“ („Render deployt <sha>“) und Render → Service → *Events* („Triggered via Deploy Hook“). Die GitHub-Deployments, die Render anlegt, nennen dagegen immer den neuesten Commit auf `main`, auch wenn der Hook einen älteren deployt hat (im Probelauf geprüft).
-- Meldet der Job „Deploy auf Render“ die Warnung „kein Deploy“, fehlt das Secret `RENDER_DEPLOY_HOOK_URL` (siehe „Live auf Render“). Das ist die häufigste Falle.
+- Steht in der Zusammenfassung des Laufs „Kein Deploy: Secret fehlt“, ist der Lauf grün, aber nichts ging live: Das Secret `RENDER_DEPLOY_HOOK_URL` fehlt oder ist leer (siehe „Live auf Render“, Punkt 5). Das ist die häufigste Falle.
+- Ob der richtige Dienst läuft und die Datenbank antwortet, zeigt „Live prüfen“ in Schritt 6a.
 - Actions sind auf den Commit-SHA gepinnt, Scanner-Images auf den Digest. Grund: Im März 2026 wurde `trivy-action` gekapert (GHSA-69fq-xp46-6x23). Dependabot hält die gepinnten Actions aktuell.
 - Ein rotes Gate heißt: kein Deploy. Behebe den Fehler. Schwäche nie einen Test.
 
@@ -684,7 +720,8 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 | Erster Render-Build dauert 4–5 Minuten | Weiterarbeiten, z. B. Doku im Vault nachziehen. |
 | Erster Aufruf der URL dauert ~1 Minute | Der Dienst schläft nach 15 Minuten. Vor dem Test einmal aufrufen. |
 | Daten sind nach Deploy weg | Das Dateisystem ist flüchtig. Für heute okay. |
-| Render deployt nicht | Prüf den Job „Deploy auf Render“ im letzten Lauf „Main“. Warnung „kein Deploy“: Secret `RENDER_DEPLOY_HOOK_URL` setzen. Rot: Hook-URL in Render neu erzeugen und das Secret ersetzen. |
+| Render deployt nicht | Prüf den Job „Deploy auf Render“ im letzten Lauf „Main“. „Kein Deploy: Secret fehlt“: `RENDER_DEPLOY_HOOK_URL` setzen (Schritt 6a, „Live auf Render“, Punkt 5). Rot: Hook-URL in Render neu erzeugen und das Secret ersetzen. |
+| Zwei Dienste in Render, oder der Deploy ist grün und die alte Version bleibt | „Live prüfen“ in Schritt 6a: Der Name in `render.yaml` passt nicht zum Dienst mit dem Hook. |
 | Die neue Version ist kaputt | Render → Service → *Events* → *Rollback* auf die letzte gute Version. Dann den Fehler mit einem Revert-PR beheben (`git revert <sha>`), nie direkt auf `main`. |
 | Ein Test-Job läuft nie, oder der Check bricht mit „`backend/` ohne `requirements.txt`“ ab | Pfade und Befehle in den Workflows an den Stack anpassen. |
 | `/vision` oder ein anderer Schritt-Skill startet nicht | Agent im Projektordner neu starten. Den Aufruf für deinen Agenten zeigt die Tabelle unter „Aufrufregeln“, dort steht auch der Satz, der immer geht. |

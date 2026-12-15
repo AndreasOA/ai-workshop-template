@@ -15,7 +15,7 @@ Quelle: `AGENTS.md` und `WORKSHOP-ABLAUF.md`. Was nach dem Workshop geht, steht 
 | **Keine bezahlten Fremd-APIs**, keine Zahlungen | bezahlte KI-, Karten- oder SMS-APIs, Shop mit Bezahlung, Abos |
 | **Kein E-Mail-Versand**, keine eigene Domain | Bestätigungsmails, Newsletter, Passwort-Reset, Benachrichtigungen per Mail oder SMS |
 | **Ein** Render Web Service (Free Tier), das Backend liefert das Frontend aus | mehrere Dienste, eigene Worker, Hintergrund-Jobs, Cron |
-| Der Dienst **schläft nach 15 Minuten**, der erste Aufruf danach dauert etwa 1 Minute | Webhooks, die sofort antworten müssen; Aktionen zu einer festen Uhrzeit; Echtzeit rund um die Uhr |
+| Der Dienst **schläft nach 15 Minuten**, der erste Aufruf danach dauert etwa 1 Minute. So lange fehlt die **ganze Seite**, denn derselbe Dienst liefert auch das Frontend aus; der Browser zeigt nur eine Warteseite von Render | Webhooks, die sofort antworten müssen; Aktionen zu einer festen Uhrzeit; Echtzeit rund um die Uhr; eine Anforderung wie „beim Aufwachen zeigt die Seite *lädt*“. Ein Ladezustand hilft bei einer langsamen Datenbank oder wenn die Seite schon offen war |
 | **Flüchtiges Dateisystem**, kein Zustand nur im Speicher | Uploads, die bleiben müssen; SQLite-Daten über einen Deploy hinweg |
 | Free Postgres: **30 Tage, 1 GB** | Daten, die ewig halten müssen; Archiv; große Datenmengen |
 | **An einem Tag** gebaut, mit Tests und Deploy | mehr als etwa 6 Features, viele Rollen mit eigenen Abläufen, komplexe Integrationen |
