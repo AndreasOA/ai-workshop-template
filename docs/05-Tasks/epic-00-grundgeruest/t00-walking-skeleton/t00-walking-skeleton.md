@@ -42,7 +42,7 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[NFR-S3-Eingaben]] (AC-S5) · [[Ar
 Die Regeln und der Grund stehen in `AGENTS.md`, „Sicherheit hinter Render“, „Jede Antwort“. Sie liegen zentral, damit jeder spätere Endpunkt sie schon hat.
 - Jede Antwort trägt die Security-Header aus [[NFR-S1-Security-Header]], auch `404`, `413` und `500`.
 - Fehlerantworten enthalten weder die Eingabe noch einen Stacktrace, auch nicht der Standard-Handler des Frameworks für ungültige Eingaben.
-- Ein Body über 4 KB bekommt `413`.
+- Ein Body über der Grenze aus [[NFR-S3-Eingaben]] bekommt `413`.
 
 ### Pipeline
 - `pr.yml` und `main.yml` passen in Pfaden, Versionen und Befehlen zum Stack. Auch die Erkennung der geänderten Teile passt, damit kein Test-Job still übersprungen wird.
@@ -63,7 +63,7 @@ Die Regeln und der Grund stehen in `AGENTS.md`, „Sicherheit hinter Render“, 
 - [ ] Unit-Tests grün: Health `200`, `/` liefert die Seite.
 - [ ] Unit-Tests zur Sicherheit grün. Wo es noch keinen Endpunkt gibt, nimmt der Test eine Route, die nur im Test existiert:
   - Security-Header auf `/`, `/api/health`, `404`, `413` und auf dem `500` einer Route, die einen Fehler wirft (AC-S1).
-  - Body über 4 KB, mit und ohne `Content-Length`: `413`. Der `500` hat einen festen Text ohne Stacktrace (AC-S5).
+  - Body über der Grenze, mit und ohne `Content-Length`, an eine Route, die ihn liest: `413`. Der `500` hat einen festen Text ohne Stacktrace (AC-S5).
   - Ungültige Eingabe mit einem Marker-Text: Der Marker steht nicht in der Antwort.
 - [ ] Hat `render.yaml` einen Block `databases`, steht dort `ipAllowList: []`.
 - [ ] Linter, Formatter, Typprüfung und Build grün, mit den Befehlen aus „Lokale Befehle“.
