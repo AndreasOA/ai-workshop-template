@@ -1,5 +1,6 @@
 # Keeps dependencies current with one grouped PR per ecosystem and month.
-# cooldown: a new version must be public for 7 days first. Most hijacked releases are found and pulled within days.
+# cooldown: a new version must be public for 3 days first. Most hijacked releases are found and pulled within days.
+# Security updates ignore the cooldown: AGENTS.md ("Frischer Sicherheitsfix") says who decides.
 # Walking skeleton (task t00-walking-skeleton): remove the # in front of the blocks that match the stack in ADR-001-Stack.md.
 version: 2
 updates:
@@ -8,7 +9,7 @@ updates:
     schedule:
       interval: monthly
     cooldown:
-      default-days: 7
+      default-days: 3
     groups:
       actions:
         patterns: ["*"]
@@ -19,7 +20,7 @@ updates:
   #   schedule:
   #     interval: monthly
   #   cooldown:
-  #     default-days: 7
+  #     default-days: 3
   #   groups:
   #     backend:
   #       patterns: ["*"]
@@ -30,7 +31,13 @@ updates:
   #   schedule:
   #     interval: monthly
   #   cooldown:
-  #     default-days: 7
+  #     default-days: 3
+  #   # A major version your other tools do not support yet breaks the whole grouped PR. Skip it here,
+  #   # with the reason, and remove the rule when the tool catches up. Example (2026-12-15):
+  #   # typescript-eslint 8 needs TypeScript below 6.1, so TypeScript 7 does not install.
+  #   # ignore:
+  #   #   - dependency-name: typescript
+  #   #     update-types: ["version-update:semver-major"]
   #   groups:
   #     frontend:
   #       patterns: ["*"]
