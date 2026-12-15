@@ -7,6 +7,8 @@ status: scheduled       # scheduled | in_progress | blocked | done
 priority: normal
 owner: team
 depends_on: []          # z. B. ["[[t00-walking-skeleton]]"]
+model: standard         # Implementer: günstig | standard | stark (Arbeiten-mit-Sub-Agents.md, „Modell je Task“)
+review_model: standard  # Reviewer: standard | stark (Sicherheit), nie günstig
 gates:
   - packages_checked
   - tests_red
@@ -24,17 +26,21 @@ Bezug: [[FR-X-name]] (AC-…) · [[NFR-X-name]] (AC-…) · [[Architektur]] · [
 Was ist heute wahr? (Beleg: fehlende Datei, fehlgeschlagener Test, aktuelles Verhalten.)
 
 ## 2. Zielzustand
-Was ist konkret und beobachtbar wahr, wenn wir fertig sind?
+Was ist konkret und beobachtbar wahr, wenn wir fertig sind? Bei einem Frontend-Task: welches Mockup und welcher Zustand darin (z. B. leere Liste, Fehler).
 
 ## 3. Verifikation
 - [ ] Konkreter Test / Befehl 1
 - [ ] Konkreter Test / Befehl 2
 
 ## 4. Ansatz
-1. Neue Pakete hier nennen. Die Haupt-Session prüft sie mit Vordix und installiert sie, bevor der Sub-Agent startet.
+Dateien, die der Task ändert: …
+
+1. **Haupt-Session:** Branch `tXX-kurzname` vom aktuellen `main` anlegen, sobald alle Tasks aus `depends_on` gemergt sind. Neue Pakete, hier genannt, mit Vordix prüfen und installieren.
+   **Ab Schritt 2 der `implementer`:**
 2. Tests zuerst schreiben (RED).
 3. Minimal implementieren bis grün (GREEN).
 4. Aufräumen (REFACTOR), die Tests bleiben grün.
 5. Doku im Vault nachziehen. Sichtbare Änderung: `e2e/tests/pr-proof.spec.ts` neu schreiben.
-6. Verifikations-Output in `tXX-kurzname-state.md` festhalten und `status: done` setzen.
-7. PR öffnen. Bei grünem „PR ok“ als bereit melden; die Person mergt.
+6. Code committen. Dann Verifikations-Output und Commit-Hash in `tXX-kurzname-state.md` festhalten, Gates abhaken, `status: done` setzen und das committen. `pr_ok` bleibt offen: Das zeigt der PR.
+7. Pushen und PR öffnen.
+8. **Haupt-Session:** Review durch den `reviewer`. Bei grünem „PR ok“ den PR als bereit melden; die Person mergt.
