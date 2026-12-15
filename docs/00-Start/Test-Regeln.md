@@ -22,7 +22,7 @@ Für alle, die E2E-Tests oder Tests zu Tempo und Gleichzeitigkeit schreiben oder
 
 ### Schreiben
 - **Pakete in `e2e/`:** `@playwright/test` ab 1.64 und `@axe-core/playwright`. Mit einer älteren Version zeigt das Video den getippten Text im Klartext, auch eine PIN.
-- **Ein `proofTest` je PR:** Die Dateien haben feste Namen, ein zweiter Test bricht darum ab. Mehrere Abläufe gehören als Schritte in denselben Test.
+- **Ein `proofTest` je PR,** auf der obersten Ebene der Datei, nicht in `test.describe`: Die Dateien haben feste Namen, ein zweiter Test bricht darum ab. Mehrere Abläufe gehören als Schritte in denselben Test.
 - **Eigene Testdaten:** Der Ablauf läuft auf Desktop und Handy gleichzeitig. Beide Läufe dürfen sich keine Daten teilen; nimm z. B. `testInfo.testId` im Namen. `proofTest` gibt dem Ablauf `page`, `context`, `request`, `testInfo` und `step`.
 - **`step('Leere Liste')`** nach jedem wichtigen Zustand, auch Fehler und leere Ansichten. Es speichert z. B. `phone-1-leere-liste.png` und prüft die Seite in diesem Zustand.
 - **Fehler, die zum Ablauf gehören:** Antwortet die API absichtlich mit `422`, schreibt der Browser das in die Konsole. Nenn genau diesen Fehler, nie ein Muster, das alles erlaubt:

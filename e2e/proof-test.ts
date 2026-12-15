@@ -141,7 +141,9 @@ async function finishAnimations(page: Page): Promise<void> {
       const end = animation.effect?.getComputedTiming().endTime;
       return animation.playState === 'running' && typeof end === 'number' && end <= 5000;
     });
-    await Promise.allSettled(short.map((animation) => animation.finished));
+    // The browser pauses animations in hidden parts of the page: those never finish.
+    const limit = new Promise((resolve) => setTimeout(resolve, 5000));
+    await Promise.race([limit, Promise.allSettled(short.map((animation) => animation.finished))]);
   });
 }
 
