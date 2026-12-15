@@ -43,8 +43,9 @@ Frag: „Soll ich das einrichten?“ Warte auf das „ja“.
 - Unter Linux installierst du den Browser zuerst ohne Systempakete. Nur wenn das Prüf-Bild an fehlenden Bibliotheken scheitert, braucht die Person den `sudo`-Befehl aus D.
 - Öffne `e2e/proof/check.png` selbst, wenn du Bilder lesen kannst. Sonst bitte die Person, es zu öffnen.
 
-**5. Neue Skills zeigen, dann Neustart.** Führ die zwei Befehle zum Lesen aus C aus. Schreib beides in deine Antwort, denn eine eingeklappte Werkzeug-Ausgabe sieht die Person oft nicht:
+**5. Neue Skills zeigen, dann Neustart.** Führ die zwei Befehle zum Lesen aus C aus. Schreib alles in deine Antwort, denn eine eingeklappte Werkzeug-Ausgabe sieht die Person oft nicht:
 - die Liste der neuen Dateien, je Skill eine Zeile mit allen Dateinamen
+- welche davon Skripte sind, denn die kann ein Agent später ausführen
 - die Treffer der Suche im Original, Zeile für Zeile, ohne Auswahl und ohne Kürzen. Darunter sagst du in ein, zwei Sätzen, was sie bedeuten
 
 Sag der Person, wo die Ordner liegen, und bitte sie, hineinzusehen. Frag: „Gibst du die Skills frei?“ Will sie einen nicht, entfern ihn mit dem Befehl aus C.

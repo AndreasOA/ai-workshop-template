@@ -148,7 +148,7 @@ Zugriff außerhalb des Projekts: Claude Code `--add-dir`, Codex `--add-dir` oder
 
 **1.6 IDE oder Terminal.** Nimm, was du kennst: VS Code, Cursor, JetBrains oder nur ein Terminal. Öffne den Projektordner, nicht deinen Home-Ordner.
 
-**1.7 Coding-Agent.** Installier deinen Agenten nach seiner offiziellen Anleitung. Ein Abo für etwa 20 $ im Monat reicht. Öffne ein Terminal im Projektordner, starte ihn (z. B. `claude`, `codex` oder `opencode`) und melde dich an. Fragt er, ob du dem Ordner vertraust, bestätige.
+**1.7 Coding-Agent.** Installier deinen Agenten nach seiner offiziellen Anleitung. Ein Abo für etwa 20 $ im Monat reicht. Öffne ein Terminal im Projektordner, starte ihn (z. B. `claude`, `codex` oder `opencode`) und melde dich an. Fragt er, ob du dem Ordner vertraust, wähl „Ja“ (in Claude Code steht die Auswahl zuerst auf „No, exit“).
 `CLAUDE.md` und `GEMINI.md` importieren `AGENTS.md`, darum gibt es die Regeln nur einmal. Codex, OpenCode und Copilot lesen `AGENTS.md` direkt.
 
 **1.8 Setup mit dem Agenten.** Ab hier tippst du keine Installationsbefehle mehr. Ruf in deinem Agenten den Skill `workshop-setup` auf:
@@ -231,10 +231,10 @@ npx -y skills@1.10.1 add anthropics/skills -s frontend-design -a DEIN-AGENT --co
 
 ```bash
 git status --short -uall
-git grep --untracked -nE "curl|wget|fetch\(|https?://|exec(File)?\(|spawn\(" -- .agents/skills .claude/skills
+git grep --untracked -nE "curl|wget|fetch\(|https?://|exec(File)?\(|spawn\(" -- .agents/skills .claude/skills ":!*/architecture/*" ":!*/workshop-setup/*"
 ```
 
-Der erste Befehl zeigt jede neue Datei. Der zweite zeigt, wo ein Skill ins Netz geht oder Programme startet. Bekannt ist: `brainstorming` enthält einen lokalen Vorschau-Server, dessen Seite ein Logo von außen lädt. `/vision` startet ihn nicht. Gefällt dir ein Skill nicht, lösch ihn: `npx -y skills@1.10.1 remove <name> -y`.
+Der erste Befehl zeigt jede neue Datei. Der zweite zeigt, wo ein Skill ins Netz geht oder Programme startet; zwei Schritt-Skills der Vorlage lässt er aus. Skripte (`.sh`, `.js`, `.cjs`, `.ts` oder ohne Endung) führt dein Agent später vielleicht aus, sieh sie dir zuerst an. Bekannt ist: `brainstorming` enthält einen lokalen Vorschau-Server, dessen Seite ein Logo von außen lädt. `/vision` startet ihn nicht. Gefällt dir ein Skill nicht, lösch ihn: `npx -y skills@1.10.1 remove <name> -y`.
 Die Skill-Ordner und `skills-lock.json` kommen in den Commit „Setup“. Die Lock-Datei hält Quelle, Commit und Prüfsumme jedes Skills fest.
 
 Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-skills@claude-plugins-official`. Nimm pro Agent nur einen Weg, sonst gibt es jeden Skill doppelt. Mit Plugin hat der Aufruf ein Präfix, z. B. `/superpowers:systematic-debugging`.
