@@ -4,7 +4,7 @@ type: dashboard
 # Dashboard
 
 Startseite deines Vaults. Alle Schritte, Skills und Prompts stehen in `WORKSHOP-ABLAUF.md` im Repo-Root. Dort steht auch, wie du einen Skill in deinem Agenten aufrufst.
-Was im Workshop geht und was nicht: [[Workshop-Grenzen]]. Welche Sicherheitsregeln immer gelten: [[Sicherheit-hinter-Render]]. Wie der Agent Tasks verteilt: [[Arbeiten-mit-Sub-Agents]].
+Was im Workshop geht und was nicht: [[Workshop-Grenzen]]. Welche Sicherheitsregeln immer gelten: [[Sicherheit-hinter-Render]]. Wie der Agent Tasks verteilt: [[Arbeiten-mit-Sub-Agents]]. Was für Tests gilt: [[Test-Regeln]].
 
 ## 1. Produkt
 - [[Produktvision]]: Schritt 2, Skill `vision`
@@ -24,4 +24,5 @@ Schritt 5, Skill `task-tree`. Jeder Task ist ein Ordner unter `05-Tasks/<epic>/<
 Der Graph View zeigt Epics, Tasks, Abhängigkeiten und ihren Bezug zu Requirements und ADRs.
 
 ## 5. Knowledge Base
-- [[Fachliche-Doku]] und [[Technische-Doku]]: wachsen mit jedem Task
+- [[Fachliche-Doku]]: Glossar; jedes Feature hat eine eigene Datei unter `06-Knowledge-Base/Features/`
+- [[Technische-Doku]]: wächst mit jedem Task

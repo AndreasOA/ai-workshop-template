@@ -278,6 +278,8 @@ Drei Begriffe:
 - **Style Tile** (`styleguide.html`) ist das Bild für dich: Farbfelder mit Kontrastwert, Schriftgrößen, Buttons und Eingaben in allen Zuständen, hell und dunkel. Du entscheidest damit, ob dir der Look gefällt, ohne Hex-Codes zu lesen.
 - **Mockups** (`mockups/*.html`) sind statische Seiten je Hauptscreen, mit echten Texten, nur aus den Tokens gebaut. Sie zeigen das Layout, noch ohne Logik.
 
+Dazu kommt das Favicon, `favicon.svg`: Die Vorlage bringt ein neutrales mit, der Agent ersetzt es.
+
 `DESIGN.md` ist die Quelle. `tokens.css` übersetzt sie in CSS-Variablen; Style Tile, Mockups und später das Frontend binden diese eine Datei ein.
 Alles öffnet sich im Browser, ohne Design-Werkzeug. Obsidian zeigt `DESIGN.md`; die HTML-Dateien öffnest du per Doppelklick.
 
@@ -392,7 +394,7 @@ review_model: stark
 
 `epic` und `depends_on` sind Wikilinks: Der Obsidian-Graph zeigt sie als Linien. `model` und `review_model` sagen, wie stark das Modell für Implementer und Reviewer sein soll: `günstig`, `standard` oder `stark`. Was das in deinem Agenten heißt, steht in `docs/00-Start/Arbeiten-mit-Sub-Agents.md`, „Modell je Task“. Status bleibt ein Feld, kein Ordner. Ein Board nach `status` liefert Obsidian Bases oder das Kanban-Plugin.
 
-`depends_on` nur für echte Abhängigkeiten setzen: Task B braucht Code oder Daten aus Task A. Eine Kette aus Gewohnheit (T05 → T06 → T07) verhindert paralleles Arbeiten. Tasks ohne gegenseitige Abhängigkeit und ohne gemeinsame Dateien laufen parallel, je in einem eigenen Git-Worktree und PR. Tasks, die dieselben Dateien ändern, laufen nacheinander. Schreib in die Task-Datei unter „Ansatz“, welche Dateien der Task ändert. Damit gemeinsame Doku keine Konflikte bringt: je Feature ein eigener Abschnitt oder eine eigene Datei in `docs/06-Knowledge-Base/`.
+`depends_on` nur für echte Abhängigkeiten setzen: Task B braucht Code oder Daten aus Task A. Eine Kette aus Gewohnheit (T05 → T06 → T07) verhindert paralleles Arbeiten. Tasks ohne gegenseitige Abhängigkeit und ohne gemeinsame Dateien laufen parallel, je in einem eigenen Git-Worktree und PR. Tasks, die dieselben Dateien ändern, laufen nacheinander. Schreib in die Task-Datei unter „Ansatz“, welche Dateien der Task ändert. Damit gemeinsame Doku keine Konflikte bringt, hat jedes Feature eine eigene Datei unter `docs/06-Knowledge-Base/Features/`.
 
 **Deine Freigabe:** Hat jede Task-Datei alle vier Teile? Ist das erste Feature-Epic ein echter Durchstich? Hat jedes Akzeptanzkriterium genau einen Task, der es auf Unit- oder API-Ebene testet (die E2E-Suite darf alle abdecken)?
 
@@ -414,7 +416,7 @@ Pro Task derselbe Ablauf:
 3. Test schreiben, er ist rot.
 4. Code schreiben, bis der Test grün ist.
 5. Aufräumen (Refactor): Duplikate raus, klare Namen, kleine Funktionen, Docstrings. Die Tests bleiben grün.
-6. Doku im Vault nachziehen (`Fachliche-Doku.md`, `Technische-Doku.md`; Requirements oder ADR, wenn der Task abweicht).
+6. Doku im Vault nachziehen (die Datei des Features unter `docs/06-Knowledge-Base/Features/`, `Technische-Doku.md`; Requirements oder ADR, wenn der Task abweicht).
 7. Sichtbare Änderung: `e2e/tests/pr-proof.spec.ts` neu schreiben (siehe `AGENTS.md`, „Beweis im PR“).
 8. Code committen. Dann State-Datei mit echtem Test-Output und Commit-Hash, `status: done`, und auch das committen.
 9. Branch pushen, PR mit `gh pr create` öffnen, frischen `reviewer` prüfen lassen. Bei grünem „PR ok“ meldet der Agent den PR als bereit. Du mergst. Auf `main` heißt `done` also: geprüft und gemergt.
@@ -545,6 +547,8 @@ Vier Fallen:
 - Playwright findet Elemente über `getByRole`, `getByLabel`, `getByTestId`. Kein `waitForTimeout`.
 - Jeder E2E-Test legt seine eigenen Daten an (z. B. einen eigenen Eintrag oder Nutzer). Kein Test hängt von einem anderen ab.
 - Lokal laufen die Tests des Tasks. Die PR-Pipeline testet die betroffenen Teile, `main` die volle Suite. Beide nur in Chromium: In CI nimmt `playwright.config.ts` das vorinstallierte Google Chrome (`channel: 'chrome'`, wenn `CI` gesetzt ist). Firefox und WebKit kosteten im Probelauf 8 Minuten Installation pro Lauf.
+- Tempo misst in der Pipeline ein Unit-Test. Die Bildrate im Browser misst du nur lokal (Projekt `fps`), denn auf den Rechnern von GitHub schwankt sie stark.
+- Alles Weitere steht in `docs/00-Start/Test-Regeln.md`: lokal testen wie die Pipeline (`CI=1`), Doppelklicks, lange Wiederholungen.
 - Ein roter Test heißt: Code reparieren. Schwäche nie einen Test, damit er grün wird.
 
 **Fertig, wenn:** jeder Task `status: done` hat und seine State-Datei echten Test-Output zeigt.
@@ -745,7 +749,7 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 | Render deployt nicht | Prüf den Job „Deploy auf Render“ im letzten Lauf „Main“. „Kein Deploy: Secret fehlt“: `RENDER_DEPLOY_HOOK_URL` setzen (Schritt 6a, „Live auf Render“, Punkt 5). Rot: Hook-URL in Render neu erzeugen und das Secret ersetzen. |
 | Zwei Dienste in Render, oder der Deploy ist grün und die alte Version bleibt | „Live prüfen“ in Schritt 6a: Der Name in `render.yaml` passt nicht zum Dienst mit dem Hook. |
 | Die neue Version ist kaputt | Render → Service → *Events* → *Rollback* auf die letzte gute Version. Dann den Fehler mit einem Revert-PR beheben (`git revert <sha>`), nie direkt auf `main`. |
-| Ein Test-Job läuft nie, oder der Check bricht mit „`backend/` ohne `requirements.txt`“ ab | Pfade und Befehle in den Workflows an den Stack anpassen. |
+| Ein Test-Job läuft nie, oder der Check bricht mit „… fehlt, darum liefen nicht alle Tests“ ab | Pfade und Befehle in den Workflows an den Stack anpassen. |
 | `/vision` oder ein anderer Schritt-Skill startet nicht | Agent im Projektordner neu starten. Den Aufruf für deinen Agenten zeigt die Tabelle unter „Aufrufregeln“, dort steht auch der Satz, der immer geht. |
 | `/grill-me` startet nicht | Hilfs-Skills installieren (siehe „Skills“). |
 | Der Agent sieht den Vault nicht | Vault in `docs/` im Repo nutzen oder den Prompt aus 1.5 stellen. |

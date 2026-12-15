@@ -7,7 +7,7 @@ description: Ein Satz zum Look, z. B. ruhig und sachlich, zuerst fürs Handy.
 # DESIGN.md
 
 > Schritt 3b, mit dem Skill `design`. Format: [DESIGN.md](https://github.com/google-labs-code/design.md). Bezug: [[Requirements]] · [[Produktvision]].
-> Daraus entstehen in diesem Ordner: `@tokens.css` (die Tokens als CSS-Variablen), `@styleguide.html` (Style Tile: Farben mit Kontrast, Schrift, Komponenten in allen Zuständen, hell und dunkel) und je Hauptscreen eine Datei unter `mockups/`.
+> Daraus entstehen in diesem Ordner: `@tokens.css` (die Tokens als CSS-Variablen), `@favicon.svg` (ersetzt das neutrale der Vorlage), `@styleguide.html` (Style Tile: Farben mit Kontrast, Schrift, Komponenten in allen Zuständen, hell und dunkel) und je Hauptscreen eine Datei unter `mockups/`.
 > Die Werte unten sind Platzhalter. Ersetze sie im Interview. Prüfen: `npx @google/design.md lint docs/04-Design/DESIGN.md`.
 
 ## Overview
