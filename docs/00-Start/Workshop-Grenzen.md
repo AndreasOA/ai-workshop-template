@@ -29,6 +29,6 @@ Das ist der Standard, keine Grenze. Entscheidest du anders, gilt deine Wahl.
 
 | Vorgabe | Was sie bedeutet |
 | --- | --- |
-| **Mobil zuerst** | Entworfen wird zuerst für das Handy (414 × 896). Ein reines Desktop-Produkt ist erlaubt; dann gehört „Handy“ in die Non-Goals. |
+| **Hauptgerät aus der Vision** | Entworfen wird zuerst für das Gerät, das die Vision nennt; nennt sie keins, für das Handy. Das Produkt funktioniert auf Desktop (1920 × 1080) und Handy (414 × 896). Nur ein Gerät ist erlaubt; dann gehört das andere in die Non-Goals. |
 | **Eine IP für den ganzen Raum** | Im Workshop-WLAN teilen sich alle eine öffentliche IP. Eine Grenze pro Person, die über die IP zählt, ist darum ungenau. |
 | **Keine sensiblen Personendaten** | Keine Gesundheits-, Finanz- oder ähnlichen Daten. Spitznamen und eigene Texte sind in Ordnung. |

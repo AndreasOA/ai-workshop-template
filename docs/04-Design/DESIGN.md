@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Mein Produkt
-description: Ein Satz zum Look, z. B. ruhig und sachlich, mobil zuerst.
+description: Ein Satz zum Look, z. B. ruhig und sachlich, zuerst fürs Handy.
 ---
 
 # DESIGN.md
@@ -60,7 +60,7 @@ typography:
 
 ## Layout
 
-Breite, Raster, Seitenrand am Handy. Breakpoint: ab welcher Breite gilt die Handy-Ansicht? Tippflächen mindestens 44 × 44px.
+Hauptgerät laut Vision. Breite, Raster, Seitenrand am Desktop (1920 × 1080) und am Handy (414 × 896). Was muss ohne Scrollen sichtbar sein (Seitenfläche 1920 × 950)? Breakpoint: ab welcher Breite gilt die Handy-Ansicht? Tippflächen mindestens 44 × 44px.
 
 ```yaml
 spacing:
