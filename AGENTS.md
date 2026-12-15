@@ -62,6 +62,7 @@ Gemeinsame Regeln für alle fünf:
   - Du prüfst vorher: `check_packages` hat zu genau dieser Version keinen Befund, und die Release Notes des Projekts nennen den Fix.
   - Du legst ihr vor: Befund, Schwere, Alter der Version und deine Empfehlung. Bei `high` und `critical` sofort, sonst die 3 Tage abwarten.
   - Nimm die kleinste Version, die den Befund behebt. Schreib Paket, Befund und ihre Entscheidung in den PR.
+  - Der Stichtag (unten) hält den Fix sonst zurück: Setz ihn für diesen einen Lauf auf den Tag, an dem die Version erschien, und prüf danach das ganze Lockfile.
 - **Installs in der Haupt-Session:** Ein Sub-Agent im Hintergrund kann keine Freigabe einholen; sein Install wird abgewiesen. Prüf und installier Werkzeuge und Pakete darum selbst, bevor du einen Sub-Agenten startest, und committe Manifeste und Lockfiles auf dem Branch des Tasks. Das gilt auch für `t00`. Sub-Agents installieren nichts: Fehlt ein Paket, hören sie auf und melden es.
 - Installiere **niemals** Pakete mit Verdict `do_not_install` (Malware) oder `does_not_exist` (Slopsquatting).
 - **Alles festnageln, auch die Pakete deiner Pakete:** Jeder Paketmanager bekommt ein Lockfile im Repo, und CI und Render installieren nur daraus. Kein `pip install pytest` ohne Version, auch nicht in Workflows.
@@ -71,6 +72,7 @@ Gemeinsame Regeln für alle fünf:
 - **Wartezeit auch für Unterpakete:** Gib dem Paketmanager den Stichtag mit, also heute minus 3 Tage. npm zählt den genannten Tag nicht mit, nimm dort den Tag danach; `uv` zählt ihn mit. Beispiel für den 15.12., Stichtag 12.12.:
   ```bash
   npm install --before=2026-12-13
+  uv pip compile requirements.in --python-version 3.15 --exclude-newer 2026-12-12 -o requirements.txt
   uv pip compile requirements-dev.in --python-version 3.15 --exclude-newer 2026-12-12 -o requirements-dev.txt
   ```
 - Prüfe **jedes** Lockfile des Stacks vor seinem ersten Commit, nach jeder Änderung und vor dem Release. Es zeigt Befunde in Unterpaketen, die der Check der direkten Pakete nicht sieht. Heb dann nur das Unterpaket an (npm `overrides`, Python eine Zeile in `requirements.in`):
