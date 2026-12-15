@@ -32,6 +32,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: d
         run: |
+          # A backend these workflows do not know would skip its tests without a word. Adapt the detection and the jobs.
+          if [ -d backend ] && [ ! -f backend/requirements.txt ]; then
+            echo "::error::backend/ ohne requirements.txt: Passe Erkennung und Jobs in pr.yml und main.yml an den Stack an (Task t00-walking-skeleton)."
+            exit 1
+          fi
           [ -f backend/requirements.txt ] && echo "backend=true" >> "$GITHUB_OUTPUT" || echo "backend=false" >> "$GITHUB_OUTPUT"
           [ -f frontend/package.json ] && [ -f e2e/package.json ] && echo "app=true" >> "$GITHUB_OUTPUT" || echo "app=false" >> "$GITHUB_OUTPUT"
 
@@ -68,9 +73,15 @@ jobs:
         with:
           python-version: "3.15"
           cache: pip
+          cache-dependency-path: backend/requirements*.txt
       - working-directory: backend
         run: |
-          pip install -r requirements.txt pytest ruff httpx
+          # Test tools come pinned from requirements-dev.txt, never as bare names (AGENTS.md, "Alles festnageln").
+          if [ ! -f requirements-dev.txt ]; then
+            echo "::error::backend/requirements-dev.txt fehlt. Dort stehen die Test-Werkzeuge (z. B. pytest, ruff) mit fester Version, siehe AGENTS.md, Alles festnageln."
+            exit 1
+          fi
+          pip install -r requirements.txt -r requirements-dev.txt
           ruff check .
           pytest -v
 

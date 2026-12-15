@@ -57,10 +57,25 @@ Gemeinsame Regeln für alle fünf:
 - **Repo-Aufbau:** `backend/`, `frontend/`, `e2e/`. Die Workflows unter `.github/workflows/` sind als Beispiel für Python und Node geschrieben. Passe Pfade und Befehle im Walking Skeleton (`t00`) an den Stack an, damit kein Test-Job still übersprungen wird. Schalte dabei in `.github/dependabot.yml` die Blöcke für die Paketmanager des Stacks frei.
 
 ## Dependency & Supply-Chain Security (`https://security.vordix.ai/`)
-- Prüfe **vor jedem** Install (`npm`, `pip`, `go get`, `cargo add`, …) alle neuen Pakete über Vordix Security (MCP `check_packages` auf `https://security.vordix.ai/mcp` oder per `curl`). Ruf `check_packages` immer mit `min_age_days: 7` auf: Dann nennt `use` die neueste Version, die schon 7 Tage öffentlich ist (wie `cooldown` in `dependabot.yml`).
+- Prüfe **vor jedem** Install (`npm`, `pip`, `go get`, `cargo add`, …) alle neuen Pakete über Vordix Security (MCP `check_packages` auf `https://security.vordix.ai/mcp` oder per `curl`). Ruf `check_packages` immer mit `min_age_days: 3` auf: Dann nennt `use` die neueste Version, die schon 3 Tage öffentlich ist (wie `cooldown` in `dependabot.yml`). Gekaperte Releases fallen meist in dieser Zeit auf.
+- **Frischer Sicherheitsfix:** Behebt eine Version einen Befund und ist jünger als 3 Tage, entscheidet die Person, ob sie sofort kommt. Das gilt auch für *security updates* von Dependabot, denn die warten nicht.
+  - Du prüfst vorher: `check_packages` hat zu genau dieser Version keinen Befund, und die Release Notes des Projekts nennen den Fix.
+  - Du legst ihr vor: Befund, Schwere, Alter der Version und deine Empfehlung. Bei `high` und `critical` sofort, sonst die 3 Tage abwarten.
+  - Nimm die kleinste Version, die den Befund behebt. Schreib Paket, Befund und ihre Entscheidung in den PR.
+  - Der Stichtag (unten) hält den Fix sonst zurück: Setz ihn für diesen einen Lauf auf den Tag, an dem die Version erschien, und prüf danach das ganze Lockfile.
 - **Installs in der Haupt-Session:** Ein Sub-Agent im Hintergrund kann keine Freigabe einholen; sein Install wird abgewiesen. Prüf und installier Werkzeuge und Pakete darum selbst, bevor du einen Sub-Agenten startest, und committe Manifeste und Lockfiles auf dem Branch des Tasks. Das gilt auch für `t00`. Sub-Agents installieren nichts: Fehlt ein Paket, hören sie auf und melden es.
 - Installiere **niemals** Pakete mit Verdict `do_not_install` (Malware) oder `does_not_exist` (Slopsquatting).
-- Prüfe **nach** dem Installieren bzw. vor dem Release das Lockfile des Stacks (z. B. `package-lock.json`, `requirements.txt`, `go.sum`) via:
+- **Alles festnageln, auch die Pakete deiner Pakete:** Jeder Paketmanager bekommt ein Lockfile im Repo, und CI und Render installieren nur daraus. Kein `pip install pytest` ohne Version, auch nicht in Workflows.
+  - npm: `package-lock.json`, installiert mit `npm ci`.
+  - Python: Direkte Pakete stehen in `requirements.in`, Test-Werkzeuge in `requirements-dev.in` (erste Zeile `-c requirements.txt`). `uv pip compile` macht daraus `requirements.txt` und `requirements-dev.txt` mit allen Unterpaketen.
+  - Andere Stacks: ihr eigenes Lockfile, z. B. `go.sum`, `Cargo.lock`, `Gemfile.lock`.
+- **Wartezeit auch für Unterpakete:** Gib dem Paketmanager den Stichtag mit, also heute minus 3 Tage. npm zählt den genannten Tag nicht mit, nimm dort den Tag danach; `uv` zählt ihn mit. Beispiel für den 15.12., Stichtag 12.12.:
+  ```bash
+  npm install --before=2026-12-13
+  uv pip compile requirements.in --python-version 3.15 --exclude-newer 2026-12-12 -o requirements.txt
+  uv pip compile requirements-dev.in --python-version 3.15 --exclude-newer 2026-12-12 -o requirements-dev.txt
+  ```
+- Prüfe **jedes** Lockfile des Stacks vor seinem ersten Commit, nach jeder Änderung und vor dem Release. Es zeigt Befunde in Unterpaketen, die der Check der direkten Pakete nicht sieht. Heb dann nur das Unterpaket an (npm `overrides`, Python eine Zeile in `requirements.in`):
   ```bash
   curl -sS --data-binary @frontend/package-lock.json 'https://security.vordix.ai/v1/check/file?filename=package-lock.json'
   ```

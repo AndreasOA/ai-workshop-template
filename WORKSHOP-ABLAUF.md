@@ -408,7 +408,7 @@ Jeder Task geht denselben Weg, auch der erste. Zuerst kommt das Walking Skeleton
 
 Pro Task derselbe Ablauf:
 1. Task- und State-Datei lesen, dazu Architektur, Stack-ADR, die verlinkten Requirements und ADRs und bei Frontend-Tasks `docs/04-Design/` (DESIGN.md und das passende Mockup).
-2. Neue Pakete mit Vordix prüfen (`min_age_days: 7`) und in der Haupt-Session installieren, bevor Sub-Agents starten (Grund: `AGENTS.md`, „Installs in der Haupt-Session“).
+2. Neue Pakete mit Vordix prüfen (`min_age_days: 3`) und in der Haupt-Session installieren, bevor Sub-Agents starten (Grund: `AGENTS.md`, „Installs in der Haupt-Session“).
 3. Test schreiben, er ist rot.
 4. Code schreiben, bis der Test grün ist.
 5. Aufräumen (Refactor): Duplikate raus, klare Namen, kleine Funktionen, Docstrings. Die Tests bleiben grün.
@@ -441,7 +441,8 @@ Setz den Task t00-walking-skeleton um. Prüf zuerst selbst die Werkzeuge und Pak
 4. Der Healthcheck (`healthCheckPath: /api/health`) entscheidet, ob die neue Version Traffic bekommt.
 5. Der Agent prüft `/api/health` auf 200 und trägt die Live-URL in `docs/06-Knowledge-Base/Technische-Doku.md` ein.
 
-Dependabot: In `.github/dependabot.yml` schaltet der Agent die Blöcke für die Paketmanager des Stacks frei. Dependabot öffnet dann einmal im Monat einen gesammelten PR, der durch dieselbe Pipeline läuft. `cooldown` wartet 7 Tage auf neue Versionen: Gekaperte Releases fallen meist in dieser Zeit auf. Schalte zusätzlich unter *Settings → Advanced Security* die *Dependabot alerts* und *security updates* ein.
+Dependabot: In `.github/dependabot.yml` schaltet der Agent die Blöcke für die Paketmanager des Stacks frei. Dependabot öffnet dann einmal im Monat einen gesammelten PR, der durch dieselbe Pipeline läuft. `cooldown` wartet 3 Tage auf neue Versionen: Gekaperte Releases fallen meist in dieser Zeit auf. Schalte zusätzlich unter *Settings → Advanced Security* die *Dependabot alerts* und *security updates* ein. Die *security updates* warten nicht: Ob ein frischer Fix sofort kommt, entscheidest du (`AGENTS.md`, „Frischer Sicherheitsfix“).
+Hat Dependabot Playwright erhöht, braucht jeder Worktree nach dem Update einmal `cd e2e && npm ci && npx playwright install chromium`, denn jede Playwright-Version verlangt ihren eigenen Browser.
 
 #### Secrets: lokal und auf Render
 
@@ -689,7 +690,7 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 | Daten sind nach Deploy weg | Das Dateisystem ist flüchtig. Für heute okay. |
 | Render deployt nicht | Prüf den Job „Deploy auf Render“ im letzten Lauf „Main“. Warnung „kein Deploy“: Secret `RENDER_DEPLOY_HOOK_URL` setzen. Rot: Hook-URL in Render neu erzeugen und das Secret ersetzen. |
 | Die neue Version ist kaputt | Render → Service → *Events* → *Rollback* auf die letzte gute Version. Dann den Fehler mit einem Revert-PR beheben (`git revert <sha>`), nie direkt auf `main`. |
-| Ein Test-Job läuft nie | Pfade und Befehle in den Workflows an den Stack anpassen. |
+| Ein Test-Job läuft nie, oder der Check bricht mit „`backend/` ohne `requirements.txt`“ ab | Pfade und Befehle in den Workflows an den Stack anpassen. |
 | `/vision` oder ein anderer Schritt-Skill startet nicht | Agent im Projektordner neu starten. Den Aufruf für deinen Agenten zeigt die Tabelle unter „Aufrufregeln“, dort steht auch der Satz, der immer geht. |
 | `/grill-me` startet nicht | Hilfs-Skills installieren (siehe „Skills“). |
 | Der Agent sieht den Vault nicht | Vault in `docs/` im Repo nutzen oder den Prompt aus 1.5 stellen. |

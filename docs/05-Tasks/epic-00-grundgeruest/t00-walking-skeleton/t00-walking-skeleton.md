@@ -59,7 +59,7 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[Architektur]] · [[ADR-001-Stack]
 - [ ] Unit-Tests grün: Health `200`, Security-Header auf `/` und `/api/health` (AC-S1), `/` liefert die Seite.
 - [ ] Linter, Formatter, Typprüfung und Build grün, mit den Befehlen aus „Lokale Befehle“.
 - [ ] `cd e2e && npx playwright test --project=chromium` grün.
-- [ ] Lockfile-Check mit Vordix ohne offenen Befund (Befehl in `AGENTS.md`).
+- [ ] Jedes Lockfile mit Vordix geprüft, kein offener Befund (Befehl in `AGENTS.md`). Kein Workflow installiert ein Paket ohne feste Version.
 - [ ] „PR ok“ grün. Im Pipeline-Lauf sind Backend, Frontend und E2E gelaufen, nicht übersprungen.
 
 ### Nach dem Merge (die Person)
@@ -67,7 +67,7 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[Architektur]] · [[ADR-001-Stack]
 - [ ] `<URL>/api/health` antwortet `200`. Der Agent trägt die Live-URL in [[Technische-Doku]] ein.
 
 ## 4. Ansatz
-1. **Haupt-Session, vor dem Start des Sub-Agenten:** Branch anlegen, Werkzeuge und Pakete des Stacks mit Vordix prüfen und installieren, Manifeste und Lockfiles committen. Gate `packages_checked` in der State-Datei abhaken.
+1. **Haupt-Session, vor dem Start des Sub-Agenten:** Branch anlegen, Werkzeuge und Pakete des Stacks mit Vordix prüfen und installieren, auch Linter und Test-Werkzeuge. Alle Versionen festnageln und jedes Lockfile prüfen (`AGENTS.md`, „Alles festnageln“), dann Manifeste und Lockfiles committen. Gate `packages_checked` in der State-Datei abhaken.
 2. **Ab hier der `implementer`:** Tests zuerst schreiben (RED): Health, Security-Header, Startseite.
 3. Minimal implementieren bis grün (GREEN), dann aufräumen (REFACTOR).
 4. Linter, Typen und Playwright einrichten.
