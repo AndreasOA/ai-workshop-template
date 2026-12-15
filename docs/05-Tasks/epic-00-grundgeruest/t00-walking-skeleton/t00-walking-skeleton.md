@@ -18,7 +18,7 @@ gates:
 ---
 # T00: Walking Skeleton mit Pipeline und Render
 
-Bezug: [[Requirements]] (NFR-S1, AC-S1) · [[Architektur]] · [[ADR-001-Stack]] · [[DESIGN]]
+Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[Architektur]] · [[ADR-001-Stack]] · [[DESIGN]]
 
 > Dieser Task kommt mit dem Template und passt zu jedem Stack: Was „der Stack“ heißt, steht in [[ADR-001-Stack]]. In Schritt 5 ergänzt der Agent nur Pakete, Dateien und Befehle.
 
@@ -40,7 +40,7 @@ Bezug: [[Requirements]] (NFR-S1, AC-S1) · [[Architektur]] · [[ADR-001-Stack]] 
 - Playwright läuft unter `e2e/`, wie in `AGENTS.md` („Tech Stack“) beschrieben. `e2e/tests/pr-proof.spec.ts` zeigt die leere Seite.
 
 ### Sicherheit
-- Jede Antwort trägt die Security-Header aus NFR-S1.
+- Jede Antwort trägt die Security-Header aus [[NFR-S1-Security-Header]].
 
 ### Pipeline
 - `pr.yml` und `main.yml` passen in Pfaden, Versionen und Befehlen zum Stack. Auch die Erkennung der geänderten Teile passt, damit kein Test-Job still übersprungen wird.

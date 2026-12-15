@@ -6,7 +6,7 @@ description: Ein Satz zum Look, z. B. ruhig und sachlich, mobil zuerst.
 
 # DESIGN.md
 
-> Kapitel 3, Teil Design. Format: [DESIGN.md](https://github.com/google-labs-code/design.md). Bezug: [[Requirements]] · [[Produktvision]].
+> Schritt 3b, mit dem Skill `design`. Format: [DESIGN.md](https://github.com/google-labs-code/design.md). Bezug: [[Requirements]] · [[Produktvision]].
 > Daraus entstehen in diesem Ordner: `@tokens.css` (die Tokens als CSS-Variablen), `@styleguide.html` (Style Tile: Farben mit Kontrast, Schrift, Komponenten in allen Zuständen, hell und dunkel) und je Hauptscreen eine Datei unter `mockups/`.
 > Die Werte unten sind Platzhalter. Ersetze sie im Interview. Prüfen: `npx @google/design.md lint docs/04-Design/DESIGN.md`.
 
@@ -60,7 +60,7 @@ typography:
 
 ## Layout
 
-Breite, Raster, Seitenrand am Handy. Tippflächen mindestens 44 × 44px.
+Breite, Raster, Seitenrand am Handy. Breakpoint: ab welcher Breite gilt die Handy-Ansicht? Tippflächen mindestens 44 × 44px.
 
 ```yaml
 spacing:

@@ -4,7 +4,7 @@ status: draft
 ---
 # Produktvision
 
-> Kapitel 2. Prompt: „Stell mir Fragen, bis die fünf Bausteine klar sind. Prüf die Idee gegen die Leitplanken in `AGENTS.md`. Schreib dann diese Datei.“
+> Schritt 2, mit dem Skill `vision` und deiner Idee. Was im Workshop geht und was nicht: [[Workshop-Grenzen]].
 
 ## Problem
 Welcher Schmerz? Für wen, in welcher Situation?

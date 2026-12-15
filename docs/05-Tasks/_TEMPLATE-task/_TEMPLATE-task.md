@@ -16,7 +16,7 @@ gates:
 ---
 # TXX: Kurzer, klarer Titel
 
-Bezug: [[Requirements]] (FR-…, AC-…) · [[Architektur]]
+Bezug: [[FR-X-name]] (AC-…) · [[NFR-X-name]] (AC-…) · [[Architektur]] · [[ADR-00X-thema]]
 
 > Format angelehnt an [agenttasks.dev](https://agenttasks.dev/): ein Ordner pro Task. Task-Datei und State-Datei heißen wie der Ordner (z. B. `t02-eintraege-api.md`, `t02-eintraege-api-state.md`), damit der Obsidian-Graph lesbare Namen zeigt. `epic` und `depends_on` sind Wikilinks, also Linien im Graph.
 
