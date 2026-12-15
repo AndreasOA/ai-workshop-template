@@ -18,7 +18,7 @@ gates:
 ---
 # T00: Walking Skeleton mit Pipeline und Render
 
-Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[Architektur]] · [[ADR-001-Stack]] · [[DESIGN]]
+Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[NFR-S3-Eingaben]] (AC-S5) · [[Architektur]] · [[ADR-001-Stack]] · [[DESIGN]]
 
 > Dieser Task kommt mit dem Template und passt zu jedem Stack: Was „der Stack“ heißt, steht in [[ADR-001-Stack]]. In Schritt 5 ergänzt der Agent nur Pakete, Dateien und Befehle.
 
@@ -39,7 +39,10 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[Architektur]] · [[ADR-001-Stack]
 - Playwright läuft unter `e2e/`, wie in `AGENTS.md` („Tech Stack“) beschrieben. `e2e/tests/pr-proof.spec.ts` zeigt die leere Seite.
 
 ### Sicherheit
-- Jede Antwort trägt die Security-Header aus [[NFR-S1-Security-Header]].
+Die Regeln und der Grund stehen in `AGENTS.md`, „Sicherheit hinter Render“, „Jede Antwort“. Sie liegen zentral, damit jeder spätere Endpunkt sie schon hat.
+- Jede Antwort trägt die Security-Header aus [[NFR-S1-Security-Header]], auch `404`, `413` und `500`.
+- Fehlerantworten enthalten weder die Eingabe noch einen Stacktrace, auch nicht der Standard-Handler des Frameworks für ungültige Eingaben.
+- Ein Body über der Grenze aus [[NFR-S3-Eingaben]] bekommt `413`.
 
 ### Pipeline
 - `pr.yml` und `main.yml` passen in Pfaden, Versionen und Befehlen zum Stack. Auch die Erkennung der geänderten Teile passt, damit kein Test-Job still übersprungen wird.
@@ -57,7 +60,12 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[Architektur]] · [[ADR-001-Stack]
 ## 3. Verifikation
 
 ### Vor dem Merge
-- [ ] Unit-Tests grün: Health `200`, Security-Header auf `/` und `/api/health` (AC-S1), `/` liefert die Seite.
+- [ ] Unit-Tests grün: Health `200`, `/` liefert die Seite.
+- [ ] Unit-Tests zur Sicherheit grün. Wo es noch keinen Endpunkt gibt, nimmt der Test eine Route, die nur im Test existiert:
+  - Security-Header auf `/`, `/api/health`, `404`, `413` und auf dem `500` einer Route, die einen Fehler wirft (AC-S1).
+  - Body über der Grenze, mit und ohne `Content-Length`, an eine Route, die ihn liest: `413`. Der `500` hat einen festen Text ohne Stacktrace (AC-S5).
+  - Ungültige Eingabe mit einem Marker-Text: Der Marker steht nicht in der Antwort.
+- [ ] Hat `render.yaml` einen Block `databases`, steht dort `ipAllowList: []`.
 - [ ] Linter, Formatter, Typprüfung und Build grün, mit den Befehlen aus „Lokale Befehle“.
 - [ ] `cd e2e && npx playwright test --project=chromium` grün.
 - [ ] Jedes Lockfile mit Vordix geprüft, kein offener Befund (Befehl in `AGENTS.md`). Kein Workflow installiert ein Paket ohne feste Version.
@@ -69,7 +77,7 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[Architektur]] · [[ADR-001-Stack]
 
 ## 4. Ansatz
 1. **Haupt-Session, vor dem Start des Sub-Agenten:** Die Person nach dem Namen für den Render-Dienst fragen und ihn dem Sub-Agenten mitgeben. Branch anlegen, Werkzeuge und Pakete des Stacks mit Vordix prüfen und installieren, auch Linter und Test-Werkzeuge. Alle Versionen festnageln und jedes Lockfile prüfen (`AGENTS.md`, „Alles festnageln“), dann Manifeste und Lockfiles committen. Gate `packages_checked` in der State-Datei abhaken.
-2. **Ab hier der `implementer`:** Tests zuerst schreiben (RED): Health, Security-Header, Startseite.
+2. **Ab hier der `implementer`:** Tests zuerst schreiben (RED): Health, Startseite, Security-Header, Body-Grenze, Fehlerantworten.
 3. Minimal implementieren bis grün (GREEN), dann aufräumen (REFACTOR).
 4. Linter, Typen und Playwright einrichten.
 5. Workflows, `dependabot.yml`, `render.yaml` und `.env.example` anpassen.
