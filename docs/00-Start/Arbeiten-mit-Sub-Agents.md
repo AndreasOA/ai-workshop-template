@@ -15,7 +15,7 @@ Für die Haupt-Session und den `manager`: wie Tasks an `implementer` und `review
   ```
 
 ## Parallel, wo es geht
-- **Was:** Tasks, deren `depends_on` gemergt sind und die keine Dateien teilen (Liste unter „Ansatz“). Alle anderen laufen nacheinander.
+- **Was:** Tasks, deren `depends_on` gemergt sind und die keine Dateien teilen (Liste unter „Ansatz“; `pr-proof.spec.ts` zählt nicht). Alle anderen laufen nacheinander.
 - **Wie viele:** auf einem Laptop höchstens zwei Implementer gleichzeitig. Mit mehr standen im Probelauf Tests und Builds minutenlang.
 - **Wo:** jeder Task in seinem eigenen Git-Worktree. Den bereitest du als Haupt-Session vor, denn das Skript installiert, und ein Sub-Agent kann dafür keine Freigabe einholen:
   ```bash
@@ -58,6 +58,7 @@ Die Task-Datei nennt zwei Stufen: `model` für den Implementer, `review_model` f
   git fetch origin
   git merge origin/main
   ```
+  Hat nur `e2e/tests/pr-proof.spec.ts` einen Konflikt, gewinnt die Fassung deines Branches, denn die Datei zeigt immer den aktuellen PR: `git checkout --ours e2e/tests/pr-proof.spec.ts`, dann `git add` und committen.
 - **Die zweite Review prüft nur die Fixes** und gelöste Konflikte, nicht noch einmal alles.
 - **Kleinigkeiten** (Kommentar, Doku-Link) behebt die Haupt-Session selbst, ohne neue Runde.
 - **Jeder Review-Befund wird eine Regel,** in [[Sicherheit-hinter-Render]], in `_TEMPLATE-task` oder in `AGENTS.md`, in einem kleinen eigenen PR. So macht der nächste Task den Fehler nicht noch einmal.

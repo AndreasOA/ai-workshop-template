@@ -25,20 +25,22 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[NFR-S3-Eingaben]] (AC-S5) · [[Ar
 > Dieser Task kommt mit dem Template und passt zu jedem Stack: Was „der Stack“ heißt, steht in [[ADR-001-Stack]]. In Schritt 5 ergänzt der Agent nur Pakete, Dateien und Befehle.
 
 ## 1. Ist-Zustand
-- Stack, Design und Task-Baum sind freigegeben. Es gibt noch keinen App-Code. In `backend/`, `frontend/` und `e2e/` liegen nur die Manifeste und Lockfiles, die die Haupt-Session auf dem Branch dieses Tasks committet hat (siehe Ansatz, Schritt 1).
+- Stack, Design und Task-Baum sind freigegeben. Es gibt noch keinen App-Code. In `backend/`, `frontend/` und `e2e/` liegen nur die Manifeste und Lockfiles, die die Haupt-Session auf dem Branch dieses Tasks committet hat (siehe Ansatz, Schritt 1). Aus der Vorlage kommen `e2e/playwright.config.ts`, `e2e/viewports.ts`, `.prettierrc`, `.prettierignore` und `docs/04-Design/favicon.svg`.
 - `.github/workflows/`, `.github/dependabot.yml` und `render.yaml` sind noch das Beispiel der Vorlage (Python und Node). Auf `main` werden die Test-Jobs darum übersprungen.
 
 ## 2. Zielzustand
 
 ### App
 - `GET /api/health` antwortet `200`.
-- `/` liefert eine leere Seite mit dem Produktnamen als `<h1>`, im Look aus `docs/04-Design/tokens.css`. Das Backend liefert das gebaute Frontend selbst aus.
+- `/` liefert eine leere Seite mit dem Produktnamen als `<h1>`, im Look aus `docs/04-Design/tokens.css`. Das Backend liefert das gebaute Frontend selbst aus. Im `<head>` steht `<meta name="viewport" content="width=device-width, initial-scale=1">`, sonst zeigt ein Handy die Desktop-Seite verkleinert.
+- `/favicon.svg` liefert `docs/04-Design/favicon.svg` als `image/svg+xml`. Kopier die Datei dorthin, wo der Build statische Dateien unverändert übernimmt (bei Vite `frontend/public/`), und nenn sie im `<head>` (Zeile in [[Test-Regeln]], „Favicon“).
 - Keine Features und keine Datenbank-Zugriffe. Die kommen mit den nächsten Tasks.
 
 ### Qualität und Tests
 - Linter, Formatter und strenge Typen laufen mit den Regeln aus `AGENTS.md`, „Code-Qualität“.
 - Es gibt mindestens je einen Unit-Test für Backend und Frontend.
-- Playwright läuft unter `e2e/`, wie in `AGENTS.md` („Tech Stack“) beschrieben. `e2e/tests/pr-proof.spec.ts` zeigt die leere Seite.
+- Prettier prüft `frontend/` und `e2e/` mit der einen `.prettierrc`. Beide Ordner haben dafür ein Skript `lint`, das die Pipeline aufruft, z. B. `prettier --check . --ignore-path ../.prettierignore`. Kein zweites `.prettierrc`, keine Prettier-Optionen in `package.json` oder im Linter.
+- Playwright läuft unter `e2e/`, wie in `AGENTS.md` („Tech Stack“) beschrieben. `webServer` in `e2e/playwright.config.ts` startet das Backend des Stacks auf `E2E_PORT`; das Beispiel dort ist für Python. `e2e/tests/pr-proof.spec.ts` zeigt die leere Seite.
 
 ### Sicherheit
 Die Regeln und der Grund stehen in [[Sicherheit-hinter-Render]], „Jede Antwort“. Sie liegen zentral, damit jeder spätere Endpunkt sie schon hat.
@@ -57,19 +59,19 @@ Die Regeln und der Grund stehen in [[Sicherheit-hinter-Render]], „Jede Antwort
 - Alle Namen aus `envVars`, deren Wert die Person einträgt, stehen auch in `.env.example`. Was das Produkt nicht braucht (z. B. `ADMIN_PIN_HASH` ohne Admin-Bereich), ist in beiden Dateien gelöscht. `RENDER_DEPLOY_HOOK_URL` bleibt in `.env.example`.
 
 ### Doku
-- „Lokale Befehle“ in `AGENTS.md` sind ausgefüllt. [[Technische-Doku]] beschreibt Aufbau, Befehle und Deploy.
+- „Lokale Befehle“ in `AGENTS.md` sind ausgefüllt. [[Technische-Doku]] beschreibt Aufbau, Befehle und Deploy und nennt den Ort der Favicon-Kopie.
 
 ## 3. Verifikation
 
 ### Vor dem Merge
-- [ ] Unit-Tests grün: Health `200`, `/` liefert die Seite.
+- [ ] Unit-Tests grün: Health `200`, `/` liefert die Seite, `/favicon.svg` das Icon.
 - [ ] Unit-Tests zur Sicherheit grün. Wo es noch keinen Endpunkt gibt, nimmt der Test eine Route, die nur im Test existiert:
   - Security-Header auf `/`, `/api/health`, `404`, `413` und auf dem `500` einer Route, die einen Fehler wirft (AC-S1).
   - Body über der Grenze, mit und ohne `Content-Length`, an eine Route, die ihn liest: `413`. Der `500` hat einen festen Text ohne Stacktrace (AC-S5).
   - Ungültige Eingabe mit einem Marker-Text: Der Marker steht nicht in der Antwort.
 - [ ] Hat `render.yaml` einen Block `databases`, steht dort `ipAllowList: []`.
 - [ ] Linter, Formatter, Typprüfung und Build grün, mit den Befehlen aus „Lokale Befehle“.
-- [ ] `cd e2e && npx playwright test --project=chromium` grün.
+- [ ] `cd e2e && npx playwright test --project=chromium` grün, auch mit einem anderen `E2E_PORT` und einmal mit `CI=1` ([[Test-Regeln]], „Welcher Browser“). Ein Test prüft, dass die Startseite keinen Fehler in die Konsole schreibt.
 - [ ] Jedes Lockfile mit Vordix geprüft, kein offener Befund (Befehl in `AGENTS.md`). Kein Workflow installiert ein Paket ohne feste Version.
 - [ ] „PR ok“ grün. Im Pipeline-Lauf sind Backend, Frontend und E2E gelaufen, nicht übersprungen.
 

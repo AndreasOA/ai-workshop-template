@@ -60,7 +60,7 @@ Gemeinsame Regeln für alle fünf:
 - **Design:** `docs/04-Design/DESIGN.md` ist verbindlich. Das Frontend nutzt nur die Tokens aus `docs/04-Design/tokens.css`, direkt oder als Theme der UI-Bibliothek aus `ADR-001-Stack.md` (keine eigenen Farben, Größen oder Abstände), und folgt den Mockups. Weicht ein Screen ab, ändere zuerst `DESIGN.md` und das Mockup.
 - **Größen:** Desktop 1920 × 1080, Handy 414 × 896, für Mockups, Tests und Beweis-Bilder. Was ohne Scrollen sichtbar sein muss, prüfst du auf der Seitenfläche 1920 × 950, denn Tabs, Adressleiste und Taskleiste brauchen den Rest. Welches Gerät zuerst kommt, sagt die Vision.
 - **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere per `Dockerfile`.
-- **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`, ein Projekt `chromium`. Handy-Ansichten laufen mit eigenem Viewport: `{ ...devices['Pixel 7'], viewport: { width: 414, height: 896 } }`. `Pixel 7` bringt Touch und das mobile Chromium mit; ein iPhone-Profil startet WebKit. In CI nimmt `playwright.config.ts` das vorinstallierte Google Chrome (`channel: 'chrome'`, wenn `CI` gesetzt ist).
+- **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`, nur in Chromium. `e2e/playwright.config.ts` und `e2e/viewports.ts` liegen schon da: Port aus `E2E_PORT`, Projekt `chromium`, Desktop als Vorgabe, `phone` für Handy-Ansichten. In CI nimmt die Config das vorinstallierte Google Chrome. Das Projekt `fps` misst die Bildrate und läuft nur lokal.
 - **Hosting:** ein einziger Render Web Service (`render.yaml`). Das Backend liefert das gebaute Frontend selbst aus.
 - **Repo-Aufbau:** `backend/`, `frontend/`, `e2e/`. Die Workflows unter `.github/workflows/` sind als Beispiel für Python und Node geschrieben. Passe Pfade und Befehle im Walking Skeleton (`t00`) an den Stack an, damit kein Test-Job still übersprungen wird. Schalte dabei in `.github/dependabot.yml` die Blöcke für die Paketmanager des Stacks frei.
 
@@ -97,9 +97,12 @@ Gemeinsame Regeln für alle fünf:
    3. Pushen und den PR öffnen.
 
    `pr_ok` ist die Ausnahme: Das Gate zeigt der PR auf GitHub, denn ein Haken in der Datei wäre ein neuer, ungeprüfter Commit. Weil kein PR ohne grünes „PR ok“ gemergt wird, heißt `status: done` auf `main`: Alle Gates waren grün. Auf einem offenen Branch heißt es nur: bereit zur Prüfung. Was erst live prüfbar ist (die Render-URL), prüft die Person nach dem Merge. Werte für `status`: `scheduled`, `in_progress`, `blocked`, `done`. Übliche Gates: `packages_checked`, `tests_red`, `tests_green`, `build_green`, `e2e_green`, `pr_ok`, `verified`.
-4. **Playwright-Qualität:** Nutze `getByRole`, `getByLabel`, `getByTestId`. Niemals `waitForTimeout(...)`. Jeder E2E-Test legt seine eigenen Testdaten an und hängt von keinem anderen ab. Nur der Test für den Login meldet sich über die Oberfläche an; alle anderen holen die Sitzung per API (`request`), denn der Klick vor dem Laden von React ging im Probelauf unter Last verloren. Lass einen neuen E2E-Test einmal mit `--repeat-each=20` laufen. Ein einmal roter Lauf ohne Ursache wird ein eigener Task, kein Rerun.
+4. **Playwright-Qualität:** Nutze `getByRole`, `getByLabel`, `getByTestId`. Niemals `waitForTimeout(...)`. Jeder E2E-Test legt seine eigenen Testdaten an und hängt von keinem anderen ab. Nur der Test für den Login meldet sich über die Oberfläche an; alle anderen holen die Sitzung per API (`request`), denn der Klick vor dem Laden von React ging im Probelauf unter Last verloren. Lies `docs/00-Start/Test-Regeln.md`, bevor du E2E-Tests oder Tests zu Tempo und Gleichzeitigkeit schreibst oder prüfst. Kurz:
+   - Ein Test für „nur einmal, während eine Anfrage läuft“ hält die Antwort des Mocks zurück.
+   - Tempo prüft in CI eine Messung im Unit-Test. Die Bildrate im Browser misst du nur lokal.
+   - Lass einen neuen E2E-Test einmal mit `--repeat-each=20` laufen, ohne `CI=1`. Ein einmal roter Lauf ohne Ursache wird ein eigener Task, kein Rerun.
 5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden. Ein neues Secret bekommt seinen Namen in `.env.example` und unter `envVars` in `render.yaml` (`sync: false`), nie seinen Wert. Nach `t00` kommt das in einen eigenen kleinen PR vor dem App-Code (Grund: `WORKSHOP-ABLAUF.md`, „So deployt Render“). Die Sicherheits-NFR (`docs/03-Requirements/NFR/`, NFR-S1 bis NFR-S4) gelten immer, jeweils mit Test: Security-Header, Body-Grenze und Fehlerantworten ohne Eingabe ab dem Walking Skeleton, Rate Limit und Längenprüfung für jeden neuen Schreib-Endpunkt. Wie, steht in „Sicherheit hinter Render“.
-6. **Doku synchron halten:** Aktualisiere nach Änderungen `docs/06-Knowledge-Base/Technische-Doku.md` bzw. `Fachliche-Doku.md`.
+6. **Doku synchron halten:** Aktualisiere nach Änderungen unter `docs/06-Knowledge-Base/` die `Technische-Doku.md` oder die Datei des Features, `Features/<kurzname>.md` (Vorlage `_TEMPLATE-feature.md`). Je Feature eine eigene Datei, denn eine gemeinsame brachte parallelen Tasks bei jedem Merge einen Konflikt.
 7. **Du mergst nie selbst:** Bei grünem „PR ok“ meldest du den PR als bereit, mit Link und einer Zusammenfassung in drei Sätzen. Den Merge macht die Person. Einzige Ausnahme: Sie schaltet den Schnellmodus ein (siehe „Arbeitsweise mit Sub-Agents“).
 
 ## Sicherheit hinter Render
@@ -127,7 +130,7 @@ Der Linter prüft diese Regeln in der PR-Pipeline. Richte ihn im Walking Skeleto
 - **Docstrings:** Jede öffentliche Funktion, Klasse und jeder API-Endpunkt hat einen Docstring: was sie tut, Parameter, Rückgabe, Fehler. Python nach PEP 257 (Google-Stil), TypeScript mit TSDoc (`/** … */`).
 - **Kommentare im Code** erklären das Warum, nicht das Was. Kein auskommentierter Code.
 - **API-Doku:** Die API ist als OpenAPI beschrieben (FastAPI erzeugt sie selbst, sonst eine Datei `openapi.yaml`).
-- **Formatter und Typen:** ein Formatter für den ganzen Code (z. B. `ruff format`, Prettier) und strenge Typen (`mypy` oder `pyright`, TypeScript `strict`).
+- **Formatter und Typen:** ein Formatter für den ganzen Code (z. B. `ruff format`, Prettier). Für Prettier gilt in jedem Ordner die eine `.prettierrc` im Projektordner; leg keine zweite an. In `frontend/` und `e2e/` rufst du ihn mit `--ignore-path ../.prettierignore` auf. Dazu strenge Typen (`mypy` oder `pyright`, TypeScript `strict`).
 
 ## Beweis im PR (sichtbare Änderungen)
 - Ändert ein Task etwas Sichtbares (Frontend oder ein ganzes Feature), schreib `e2e/tests/pr-proof.spec.ts` neu. Die Datei zeigt immer den aktuellen PR; ihre alte Version wird ersetzt.
@@ -163,4 +166,4 @@ Trag die Befehle im Walking Skeleton (`t00`) ein, passend zum Stack aus `ADR-001
 - Backend testen: `…`
 - Frontend starten: `…`
 - Frontend bauen & prüfen: `…`
-- E2E testen: `cd e2e && npx playwright test`
+- E2E testen: `cd e2e && npx playwright test --project=chromium`
