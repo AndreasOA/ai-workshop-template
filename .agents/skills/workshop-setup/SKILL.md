@@ -49,7 +49,7 @@ Frag: „Soll ich das einrichten?“ Warte auf das „ja“.
 - die Liste der neuen Dateien, je Skill eine Zeile mit allen Dateinamen
 - welche davon Skripte sind, denn die kann ein Agent später ausführen
 - die Risiko-Stufen des Installers, jede über „Low“, mit dem Grund aus C. Weicht etwas von C ab, sag es deutlich
-- die Treffer der Suche im Original, Zeile für Zeile, ohne Auswahl und ohne Kürzen. Darunter sagst du in ein, zwei Sätzen, was sie bedeuten
+- die Treffer der Suche als Kopie der Ausgabe in einem Codeblock: jede Zeile wörtlich, mit Datei und Zeilennummer, nicht nacherzählt und nicht gekürzt. Darunter sagst du in ein, zwei Sätzen, was sie bedeuten
 
 Sag der Person, wo die Ordner liegen, und bitte sie, hineinzusehen. Frag: „Gibst du die Skills frei?“ Will sie einen nicht, entfern ihn mit dem Befehl aus C.
 
