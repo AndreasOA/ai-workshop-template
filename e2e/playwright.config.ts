@@ -33,7 +33,8 @@ const fps: Project = {
 };
 
 export default defineConfig({
-  testDir: './tests',
+  // The reviewer runs an own script from a folder outside the repo (docs/00-Start/Test-Regeln.md).
+  testDir: process.env.E2E_TESTS || './tests',
   fullyParallel: true,
   forbidOnly: isCI,
   // A test that is red once gets its own task, not a second try (AGENTS.md).
@@ -56,6 +57,7 @@ export default defineConfig({
     // Quoted, because cmd.exe on Windows does not start an unquoted path with "/".
     command: `"${venv ?? 'python'}" -m uvicorn app.main:app --host 127.0.0.1 --port ${port} --no-proxy-headers`,
     cwd: '../backend',
+    // Values the app needs go into "env" here, as fixed test values. The tests must run without a .env file.
     url: `${baseURL}/api/health`,
     // Never test against a server that is already running: it can be an old build or another task.
     reuseExistingServer: false,

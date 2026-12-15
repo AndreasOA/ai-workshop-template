@@ -40,7 +40,7 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[NFR-S3-Eingaben]] (AC-S5) · [[Ar
 - Linter, Formatter und strenge Typen laufen mit den Regeln aus `AGENTS.md`, „Code-Qualität“.
 - Es gibt mindestens je einen Unit-Test für Backend und Frontend. Das Skript `test` in `frontend/package.json` startet die Tests des Frontends; fehlt es, sind beide Pipelines rot.
 - Prettier prüft `frontend/` und `e2e/` mit der einen `.prettierrc`. Beide Ordner haben dafür ein Skript `lint`, das die Pipeline aufruft, z. B. `prettier --check . --ignore-path ../.prettierignore`. Fehlt es in einem der Ordner, sind beide Pipelines rot. Kein zweites `.prettierrc`, keine Prettier-Optionen in `package.json` oder im Linter.
-- Playwright läuft unter `e2e/`, wie in `AGENTS.md` („Tech Stack“) beschrieben. `webServer` in `e2e/playwright.config.ts` startet das Backend des Stacks auf `E2E_PORT`; das Beispiel dort ist für Python. `e2e/tests/pr-proof.spec.ts` zeigt die leere Seite, mit `proofTest` aus `e2e/proof-test.ts` ([[Test-Regeln]], „Beweis-Test“).
+- Playwright läuft unter `e2e/`, wie in `AGENTS.md` („Tech Stack“) beschrieben. `webServer` in `e2e/playwright.config.ts` startet das Backend des Stacks auf `E2E_PORT`; das Beispiel dort ist für Python. Braucht die App Werte aus der Umgebung, stehen dort feste Testwerte; die Tests laufen ohne `.env`. `e2e/tests/pr-proof.spec.ts` zeigt die leere Seite, mit `proofTest` aus `e2e/proof-test.ts` ([[Test-Regeln]], „Beweis-Test“).
 
 ### Sicherheit
 Die Regeln und der Grund stehen in [[Sicherheit-hinter-Render]], „Jede Antwort“. Sie liegen zentral, damit jeder spätere Endpunkt sie schon hat.

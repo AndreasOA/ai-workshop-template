@@ -283,7 +283,7 @@ function runInside(command) {
   if (command.length === 0) throw new UserError(USAGE);
   findProject();
   const { port, databaseUrl } = readNote(process.cwd());
-  if (!port) console.error('Hinweis: Das ist kein Worktree von diesem Skript. Der Befehl läuft ohne eigenen Port.');
+  if (!port && !process.env.E2E_PORT) console.error('Hinweis: Das ist kein Worktree von diesem Skript. Der Befehl läuft ohne eigenen Port.');
   if (port && !databaseUrl && process.env.DATABASE_URL) console.error('Hinweis: DATABASE_URL kommt aus deiner Shell, nicht aus diesem Worktree.');
   const env = { ...process.env, ...(port && { E2E_PORT: String(port) }), ...(databaseUrl && { DATABASE_URL: databaseUrl }) };
   const result = tryRun(command[0], command.slice(1), { env, stdio: 'inherit' });
