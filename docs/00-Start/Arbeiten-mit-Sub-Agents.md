@@ -50,6 +50,22 @@ Die Task-Datei nennt zwei Stufen: `model` für den Implementer, `review_model` f
 - **Geht die Stufe nicht je Aufruf,** laufen `günstig` und `standard` mit der Vorgabe. Für `stark` bittest du die Person um eine eigene Session: mit dem starken Modell, im Ordner des Worktrees, mit dem Auftrag „Arbeite nach `<Rollen-Datei>`. Task: `<Task-Ordner>`.“
 - **Schreib nie einen geratenen Modellnamen** in eine Rollen-Datei oder einen Aufruf. Mit einem unbekannten Namen startet der Sub-Agent nicht.
 
+## Bilder prüfen
+Bei einer sichtbaren Änderung führt der Reviewer den Beweis-Test selbst aus und öffnet jedes Bild ([[Test-Regeln]], „Beweis-Test“). Stand Dezember 2026:
+
+| Agent | Öffnet ein Bild mit |
+| --- | --- |
+| Claude Code | `Read` |
+| Codex | `view_image` |
+| Antigravity (`agy`) | `read_file` |
+| OpenCode | `read`, wenn das Modell Bilder versteht |
+| Copilot CLI | `view`, laut Release Notes |
+| Copilot in VS Code | nicht bestätigt |
+| Gemini CLI | `read_file`, laut Doku |
+
+- **Videos** (`.webm`) sieht sich kein Agent sicher an. Er prüft die Bilder der Schritte, die Videos sind für die Person.
+- **Schreibt der Reviewer „Bilder nicht geprüft“,** öffnest du die Bilder selbst aus `e2e/proof/` im Worktree. Kannst du das auch nicht, zeig sie der Person. Ohne diese Prüfung ist die Review nicht fertig, auch nicht im Schnellmodus.
+
 ## Schnell ohne Qualitätsverlust
 - **Auftrag mit allem, was man vorher weiß:** Ziel, Grenzen, Pfad, erwartete Antwort. Bei einem Frontend-Task auch das Mockup und den Zustand, den es zeigt (z. B. „leere Liste“, „Fehler“). Ohne diesen Hinweis fehlten im Probelauf Details.
 - **Du beobachtest die PR-Pipeline,** nicht der Implementer (bei drei Ebenen der `manager`). Der Implementer ist fertig, wenn der PR offen ist.

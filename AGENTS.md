@@ -60,7 +60,7 @@ Gemeinsame Regeln für alle fünf:
 - **Design:** `docs/04-Design/DESIGN.md` ist verbindlich. Das Frontend nutzt nur die Tokens aus `docs/04-Design/tokens.css`, direkt oder als Theme der UI-Bibliothek aus `ADR-001-Stack.md` (keine eigenen Farben, Größen oder Abstände), und folgt den Mockups. Weicht ein Screen ab, ändere zuerst `DESIGN.md` und das Mockup.
 - **Größen:** Desktop 1920 × 1080, Handy 414 × 896, für Mockups, Tests und Beweis-Bilder. Was ohne Scrollen sichtbar sein muss, prüfst du auf der Seitenfläche 1920 × 950, denn Tabs, Adressleiste und Taskleiste brauchen den Rest. Welches Gerät zuerst kommt, sagt die Vision.
 - **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere per `Dockerfile`.
-- **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`, nur in Chromium. `e2e/playwright.config.ts` und `e2e/viewports.ts` liegen schon da: Port aus `E2E_PORT`, Projekt `chromium`, Desktop als Vorgabe, `phone` für Handy-Ansichten. In CI nimmt die Config das vorinstallierte Google Chrome. Das Projekt `fps` misst die Bildrate und läuft nur lokal.
+- **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`, nur in Chromium. `e2e/playwright.config.ts`, `e2e/viewports.ts` und `e2e/proof-test.ts` (Beweis-Test) liegen schon da: Port aus `E2E_PORT`, Projekt `chromium`, Desktop als Vorgabe, `phone` für Handy-Ansichten. In CI nimmt die Config das vorinstallierte Google Chrome. Das Projekt `fps` misst die Bildrate und läuft nur lokal.
 - **Hosting:** ein einziger Render Web Service (`render.yaml`). Das Backend liefert das gebaute Frontend selbst aus.
 - **Repo-Aufbau:** `backend/`, `frontend/`, `e2e/`. Die Workflows unter `.github/workflows/` sind als Beispiel für Python und Node geschrieben. Passe Pfade und Befehle im Walking Skeleton (`t00`) an den Stack an, damit kein Test-Job still übersprungen wird. Schalte dabei in `.github/dependabot.yml` die Blöcke für die Paketmanager des Stacks frei.
 
@@ -133,28 +133,22 @@ Der Linter prüft diese Regeln in der PR-Pipeline. Richte ihn im Walking Skeleto
 - **Formatter und Typen:** ein Formatter für den ganzen Code (z. B. `ruff format`, Prettier). Für Prettier gilt in jedem Ordner die eine `.prettierrc` im Projektordner; leg keine zweite an. In `frontend/` und `e2e/` rufst du ihn mit `--ignore-path ../.prettierignore` auf. Dazu strenge Typen (`mypy` oder `pyright`, TypeScript `strict`).
 
 ## Beweis im PR (sichtbare Änderungen)
-- Ändert ein Task etwas Sichtbares (Frontend oder ein ganzes Feature), schreib `e2e/tests/pr-proof.spec.ts` neu. Die Datei zeigt immer den aktuellen PR; ihre alte Version wird ersetzt.
-- Der Test läuft den Ablauf des Features mit echten Prüfungen durch und speichert drei Dateien: `proof/desktop.png` (1920 × 1080), `proof/phone.png` (414 × 896) und bei einem Ablauf `proof/flow.webm` (unter 30 Sekunden, 1280 × 720: das ist die Aufnahmegröße, kein Bildschirm).
-- Die PR-Pipeline lädt die Dateien hoch und verlinkt sie als Kommentar im PR. Committe `e2e/proof/` nie; es steht in `.gitignore`.
-- Keine echten Personendaten, Tokens oder PINs auf den Bildern.
+- Ändert ein Task etwas Sichtbares (Frontend oder ein ganzes Feature), schreib `e2e/tests/pr-proof.spec.ts` neu, mit `proofTest` aus `e2e/proof-test.ts`. Die Datei zeigt immer den aktuellen PR; ihre alte Version wird ersetzt. Ändert ein PR `frontend/`, aber nicht diese Datei, warnt der Kommentar im PR.
+- `proofTest` läuft den Ablauf zweimal durch, auf Desktop (1920 × 1080) und Handy (414 × 896). Je Größe speichert es nach `e2e/proof/` den Endzustand als Bild (`desktop.png`, `phone.png`) und ein Video mit sichtbaren Klicks (`desktop.webm`, `phone.webm`, unter 30 Sekunden). `step('…')` speichert dazu ein Bild von jedem wichtigen Zwischenstand.
+- Der Test ist rot, wenn die Seite in einer Größe seitlich scrollt, einen Fehler in die Browser-Konsole schreibt oder axe einen ernsten Befund zur Barrierefreiheit hat (`serious`, `critical`). Repariere dann die Seite, nicht den Test.
+- Der `reviewer` führt den Test selbst aus und öffnet jedes Bild (`docs/00-Start/Test-Regeln.md`, „Beweis-Test“). Die PR-Pipeline verlinkt die vier Dateien als Kommentar im PR. Committe `e2e/proof/` nie; es steht in `.gitignore`.
+- Keine echten Personendaten, Tokens oder PINs auf Bildern und Videos.
 
 ```ts
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { proofTest } from '../proof-test';
 
-test.use({ video: { mode: 'on', size: { width: 1280, height: 720 } } });
-
-test('Beweis: T03 Eintrag erscheint in der Liste', async ({ page }) => {
+proofTest('T03 Eintrag erscheint in der Liste', async ({ page, step }) => {
   await page.goto('/');
   // Ablauf des Features, mit echten Prüfungen
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.screenshot({ path: 'proof/desktop.png', fullPage: true });
-  await page.setViewportSize({ width: 414, height: 896 });
-  await page.screenshot({ path: 'proof/phone.png', fullPage: true });
-
-  await page.close();
-  await page.video()?.saveAs('proof/flow.webm');
+  await step('Leere Liste');
+  // … der letzte Zustand wird desktop.png und phone.png
 });
 ```
 

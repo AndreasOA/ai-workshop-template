@@ -30,6 +30,7 @@ jobs:
       frontend: ${{ steps.c.outputs.frontend }}
       e2e: ${{ steps.c.outputs.e2e }}
       deps: ${{ steps.c.outputs.deps }}
+      old_proof: ${{ steps.c.outputs.old_proof }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,8 +61,19 @@ jobs:
           if [ -f backend/requirements.txt ] && { $shared || has '^backend/'; }; then backend=true; fi
           if [ -f frontend/package.json ] && { $shared || has '^frontend/'; }; then frontend=true; fi
           if [ -f e2e/package.json ] && { $shared || has '^(backend|frontend|e2e)/'; }; then e2e=true; fi
-          echo "shared=$shared backend=$backend frontend=$frontend e2e=$e2e deps=$deps"
-          { echo "backend=$backend"; echo "frontend=$frontend"; echo "e2e=$e2e"; echo "deps=$deps"; } >> "$GITHUB_OUTPUT"
+          # The proof test shows the current PR. A frontend change without a new one gets a warning in the PR comment, no
+          # red check, because not every frontend change is visible.
+          proof=e2e/tests/pr-proof.spec.ts
+          old_proof=false
+          if has '^frontend/' && { [ ! -f "$proof" ] || ! has "^$proof\$"; }; then old_proof=true; fi
+          echo "shared=$shared backend=$backend frontend=$frontend e2e=$e2e deps=$deps old_proof=$old_proof"
+          {
+            echo "backend=$backend"
+            echo "frontend=$frontend"
+            echo "e2e=$e2e"
+            echo "deps=$deps"
+            echo "old_proof=$old_proof"
+          } >> "$GITHUB_OUTPUT"
 
   secrets:
     name: Secrets (Gitleaks, nur PR-Commits)
@@ -139,7 +151,8 @@ jobs:
     outputs:
       desktop: ${{ steps.desktop.outputs.artifact-url }}
       phone: ${{ steps.phone.outputs.artifact-url }}
-      flow: ${{ steps.flow.outputs.artifact-url }}
+      desktop_video: ${{ steps.desktop_video.outputs.artifact-url }}
+      phone_video: ${{ steps.phone_video.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -156,7 +169,7 @@ jobs:
         working-directory: backend
         run: pip install -r requirements.txt
       # Google Chrome is preinstalled on the runner with its system packages (playwright.config.ts:
-      # channel 'chrome' when CI is set). Only ffmpeg is fetched, for the proof video.
+      # channel 'chrome' when CI is set). Only ffmpeg is fetched, for the proof videos.
       - name: Playwright einrichten
         working-directory: e2e
         run: npm ci && npm run lint --if-present && npx playwright install ffmpeg
@@ -179,11 +192,18 @@ jobs:
           path: e2e/proof/phone.png
           archive: false
           retention-days: 30
-      - id: flow
-        if: ${{ !cancelled() && hashFiles('e2e/proof/flow.webm') != '' }}
+      - id: desktop_video
+        if: ${{ !cancelled() && hashFiles('e2e/proof/desktop.webm') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: e2e/proof/flow.webm
+          path: e2e/proof/desktop.webm
+          archive: false
+          retention-days: 30
+      - id: phone_video
+        if: ${{ !cancelled() && hashFiles('e2e/proof/phone.webm') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: e2e/proof/phone.webm
           archive: false
           retention-days: 30
       - if: failure()
@@ -193,12 +213,15 @@ jobs:
           path: e2e/playwright-report/
           retention-days: 7
 
-  # Posts the proof links as one PR comment and updates it on every push.
+  # Posts the proof links and the warning about an old proof as one PR comment and updates it on every push.
   # The only job that may write to the PR.
   proof-comment:
     name: Beweis im PR verlinken
-    needs: e2e
-    if: ${{ !cancelled() && (needs.e2e.outputs.desktop != '' || needs.e2e.outputs.phone != '' || needs.e2e.outputs.flow != '') }}
+    needs: [changes, e2e]
+    if: >-
+      ${{ !cancelled() && (needs.changes.outputs.old_proof == 'true'
+      || needs.e2e.outputs.desktop != '' || needs.e2e.outputs.phone != ''
+      || needs.e2e.outputs.desktop_video != '' || needs.e2e.outputs.phone_video != '') }}
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -210,16 +233,26 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           DESKTOP: ${{ needs.e2e.outputs.desktop }}
           PHONE: ${{ needs.e2e.outputs.phone }}
-          FLOW: ${{ needs.e2e.outputs.flow }}
+          DESKTOP_VIDEO: ${{ needs.e2e.outputs.desktop_video }}
+          PHONE_VIDEO: ${{ needs.e2e.outputs.phone_video }}
+          OLD_PROOF: ${{ needs.changes.outputs.old_proof }}
         run: |
           {
             echo "### Beweis aus der PR-Pipeline"
             echo
-            echo "Erzeugt von \`e2e/tests/pr-proof.spec.ts\` auf Commit ${SHA:0:7}. Ein Klick öffnet die Datei im Browser."
-            echo
-            [ -n "$DESKTOP" ] && echo "- Desktop: [desktop.png]($DESKTOP)"
-            [ -n "$PHONE" ] && echo "- Handy: [phone.png]($PHONE)"
-            [ -n "$FLOW" ] && echo "- Ablauf: [flow.webm]($FLOW)"
+            if [ "$OLD_PROOF" = true ]; then
+              echo "> [!WARNING]"
+              echo "> Dieser PR ändert \`frontend/\`, aber nicht \`e2e/tests/pr-proof.spec.ts\`. Bilder und Videos zeigen darum ein früheres Feature oder fehlen. Sieht man die Änderung, schreib den Beweis-Test neu (\`AGENTS.md\`, „Beweis im PR“). Sieht man sie nicht, ist alles in Ordnung."
+              echo
+            fi
+            if [ -n "$DESKTOP$PHONE$DESKTOP_VIDEO$PHONE_VIDEO" ]; then
+              echo "Erzeugt von \`e2e/tests/pr-proof.spec.ts\` auf Commit ${SHA:0:7}. Ein Klick öffnet die Datei im Browser."
+              echo
+            fi
+            [ -n "$DESKTOP" ] && echo "- Desktop, Bild: [desktop.png]($DESKTOP)"
+            [ -n "$DESKTOP_VIDEO" ] && echo "- Desktop, Video: [desktop.webm]($DESKTOP_VIDEO)"
+            [ -n "$PHONE" ] && echo "- Handy, Bild: [phone.png]($PHONE)"
+            [ -n "$PHONE_VIDEO" ] && echo "- Handy, Video: [phone.webm]($PHONE_VIDEO)"
             echo
             echo "[Zum Pipeline-Lauf]($RUN_URL)"
           } > comment.md

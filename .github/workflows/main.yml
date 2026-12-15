@@ -122,7 +122,7 @@ jobs:
         working-directory: backend
         run: pip install -r requirements.txt
       # Google Chrome is preinstalled on the runner with its system packages (playwright.config.ts:
-      # channel 'chrome' when CI is set). Only ffmpeg is fetched, for the proof video.
+      # channel 'chrome' when CI is set). Only ffmpeg is fetched, for the proof videos.
       - name: Playwright einrichten
         working-directory: e2e
         run: npm ci && npm run lint --if-present && npx playwright install ffmpeg

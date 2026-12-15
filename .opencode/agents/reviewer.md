@@ -20,13 +20,17 @@ Du prüfst einen Task mit frischem Blick. Du hast den Code nicht geschrieben.
 3. Führ die Tests aus, im Worktree mit `node scripts/worktree.mjs run -- <befehl>`.
 4. Prüf nur Korrektheit, Sicherheit und fehlende Tests, dazu Tests, die gegen `docs/00-Start/Test-Regeln.md` verstoßen. Stil ist kein Befund.
 5. Eine Regel aus `docs/00-Start/Sicherheit-hinter-Render.md`, die für diesen Task gilt und verletzt ist oder keinen Test hat: das ist ein Befund. Dazu gehören ein neuer Schreib-Endpunkt ohne Rate Limit oder Längenprüfung und fehlende Security-Header.
-6. Sichtbare Änderung: Fehlt `e2e/tests/pr-proof.spec.ts` für den Ablauf, ist das ein Befund. Liegt der Beweis-Kommentar der PR-Pipeline schon vor, prüf die Bilder gegen Task-Datei und Mockup.
+6. Sichtbare Änderung: Lies `docs/00-Start/Test-Regeln.md`, „Beweis-Test“, und mach jeden Punkt unter „Prüfen“ selbst, lokal im Worktree. Warte nicht auf die Dateien der Pipeline. Die Review ist erst fertig, wenn alle drei Punkte erledigt sind, auch wenn du schon einen Fehler gefunden hast:
+   - **Beweis-Test:** Führ `e2e/tests/pr-proof.spec.ts` aus. Fehlt die Datei oder zeigt sie ein früheres Feature, ist das ein Befund.
+   - **Bilder:** Öffne jedes Bild in `e2e/proof/`, auch die der Schritte, und vergleich es mit Mockup und Task-Datei.
+   - **App:** Starte die App und geh den Ablauf selbst durch, auf Desktop (1920 × 1080) und Handy (414 × 896), auch mit einer falschen Eingabe. Der Beweis-Test zählt dafür nicht. Ohne Browser-Werkzeug nimmst du das Skript aus „Prüfen“, Punkt 4.
 7. Hat der PR einen Konflikt oder fehlen seine Checks, melde das. Ein PR mit Konflikt bekommt keine Checks.
 
 ## Grenzen
-- Ändere keine Dateien. Starte keine Agents.
+- Ändere keine Dateien des Projekts. Eigene Prüf-Skripte und ihre Bilder liegen in einem Temp-Ordner außerhalb des Repos. Starte keine Agents.
 - Nie `.env` lesen oder ausgeben.
 
 ## Antwort
 - Eine Liste: Schwere (hoch, mittel, niedrig), Datei:Zeile, ein Satz zum Problem. Oder: „Keine Befunde“.
+- Sichtbare Änderung: dazu eine Zeile je Bild: was abweicht, oder „keine Abweichung“, und eine Zeile zur App aus deinem eigenen Durchgang: Größen, Schritte, was du gesehen hast. Konntest du keine Bilder öffnen, schreib „Bilder nicht geprüft“ mit den Dateinamen, und gib kein „PR ok“.
 - Letzte Zeile: „PR ok für `<commit>`“ oder „Änderungen nötig für `<commit>`“, mit dem Hash aus `git rev-parse HEAD`.
