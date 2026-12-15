@@ -94,10 +94,14 @@ function notePath(folder) {
   return path.join(git(folder, 'rev-parse', '--path-format=absolute', '--git-dir'), 'workshop-worktree.json');
 }
 
-/** Reads the note; empty when there is none. @param {string} folder Worktree. @returns {{port?: number, database?: string, databaseUrl?: string}} */
+/** Reads the note; empty when there is none or it is broken. @param {string} folder Worktree. @returns {{port?: number, database?: string, databaseUrl?: string}} */
 function readNote(folder) {
   const file = notePath(folder);
-  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return {};
+  }
 }
 
 /** Tells whether nobody listens on a local port. @param {number} port Port. @returns {Promise<boolean>} True when free. */
@@ -156,6 +160,8 @@ function addWorktree(main, folder, task, from) {
     return;
   }
   const base = from ?? freshMain(main);
+  const ahead = from ? '0' : tryRun('git', ['rev-list', '--count', `${base}..${MAIN}`], { cwd: main }).out;
+  if (Number(ahead) > 0) say(`Hinweis: ${ahead} Commits auf ${MAIN} sind nicht auf GitHub und fehlen im neuen Worktree.`);
   // --no-track: with origin/main as upstream a later "git push" could go to main.
   git(main, 'worktree', 'add', '--no-track', '-b', task, folder, base);
   say(`Worktree mit neuem Branch ${task} ab ${base}: ${folder}`);
@@ -278,6 +284,7 @@ function runInside(command) {
   findProject();
   const { port, databaseUrl } = readNote(process.cwd());
   if (!port) console.error('Hinweis: Das ist kein Worktree von diesem Skript. Der Befehl läuft ohne eigenen Port.');
+  if (port && !databaseUrl && process.env.DATABASE_URL) console.error('Hinweis: DATABASE_URL kommt aus deiner Shell, nicht aus diesem Worktree.');
   const env = { ...process.env, ...(port && { E2E_PORT: String(port) }), ...(databaseUrl && { DATABASE_URL: databaseUrl }) };
   const result = tryRun(command[0], command.slice(1), { env, stdio: 'inherit' });
   if (result.missing) throw new UserError(`${command[0]} ist nicht installiert.`);
@@ -311,6 +318,9 @@ function findUnsafeWork(main, folder, task) {
   const commits = new Set();
   if (fs.existsSync(folder)) {
     if (git(folder, 'status', '--porcelain', '--untracked-files=all')) problems.push('Es gibt Änderungen ohne Commit.');
+    // Ignored, so git status does not show it. Only the name is read.
+    const envFiles = git(folder, 'ls-files', '-oi', '--exclude-standard', '--', ':(glob)**/.env*', ':(exclude,glob)**/node_modules/**');
+    if (envFiles) problems.push(`Im Worktree liegt eine eigene Datei mit Secrets: ${envFiles.split('\n').join(', ')}`);
     commits.add(git(folder, 'rev-parse', 'HEAD'));
   }
   const tip = tryRun('git', ['rev-parse', '--verify', '--quiet', `refs/heads/${task}`], { cwd: main });
@@ -373,17 +383,12 @@ function parse(args, options) {
 /** Starts the command. @param {string[]} argv Arguments after the script name. @returns {Promise<number>} Exit code. */
 async function start([command, ...rest]) {
   if (command === 'run') return runInside(rest[0] === '--' ? rest.slice(1) : rest);
-  if (command === 'create') {
-    const { task, values } = parse(rest, { from: { type: 'string' } });
-    await create(task, values.from);
-    return 0;
-  }
-  if (command === 'remove') {
-    const { task, values } = parse(rest, { 'discard-work': { type: 'boolean' } });
-    remove(task, Boolean(values['discard-work']));
-    return 0;
-  }
-  throw new UserError(USAGE);
+  const options = { create: { from: { type: 'string' } }, remove: { 'discard-work': { type: 'boolean' } } }[command];
+  if (!options) throw new UserError(USAGE);
+  const { task, values } = parse(rest, options);
+  if (command === 'create') await create(task, values.from);
+  else remove(task, Boolean(values['discard-work']));
+  return 0;
 }
 
 try {
