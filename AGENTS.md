@@ -22,8 +22,9 @@ Gemeinsame Regeln für alle fünf:
 - **Nichts voraussetzen:** Die Skills passen zu jeder Idee. Nimm Gerät, Rollen und Beispiele aus Vision und Requirements dieses Projekts.
 - **Hilfs-Skill fehlt** (`brainstorming`, `grilling`, `domain-modeling`, `frontend-design`): Sag es in einem Satz und mach ohne ihn weiter. Interview heißt dann: Runden mit nummerierten Fragen, je mit deiner Empfehlung, so dass „ja“ reicht, bis alles klar ist. Installier ihn nicht selbst. Als Plugin hat er ein Präfix, z. B. `superpowers:brainstorming`.
 - **Schon freigegeben?** Dann frag, was sich ändern soll, statt neu anzufangen.
+- **Freigegebenes bleibt die Quelle:** Ändert eine Antwort etwas aus einem früheren Schritt (z. B. einen Meldungstext aus dem Mockup), sag es. Ändere nach dem „ja“ zuerst die Quelle (Vision, Requirement, `DESIGN.md` und Mockup) und committe sie mit.
 - **Eigene Entscheidungen nennen:** Liste vor jeder Freigabe auf, was du entschieden hast, ohne dass die Person es gesagt hat.
-- **Freigabe vor Commit:** Committe erst nach dem „ja“ und nur die Dateien, die der Skill nennt. Push erst nach Rückfrage.
+- **Freigabe vor Commit:** Committe erst nach dem „ja“ und nur die Dateien, die der Skill nennt, dazu geänderte Quellen. Push erst nach Rückfrage.
 
 ## Arbeitsweise mit Sub-Agents
 - Rollen-Dateien liegen je Agent bereit: `.claude/agents/`, `.codex/agents/` (ohne `hauptsession`), `.opencode/agents/`, `.agents/agents/` (Antigravity), `.github/agents/` (Copilot), `.gemini/agents/` (Gemini CLI, nur `implementer` und `reviewer`).
