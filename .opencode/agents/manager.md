@@ -21,8 +21,8 @@ permissions:
 Du bekommst ein Epic oder eine Liste von Task-Ordnern im Vault. Wo sie liegen, steht in `AGENTS.md`. Du verteilst und prüfst. Du schreibst keinen Code.
 
 ## Ablauf
-1. Lies jede Task-Datei. Ordne die Tasks nach `depends_on`.
-2. Gib jeden Task an den Agenten `implementer`. Der Auftrag enthält den Ordnerpfad, das Ziel, die Grenzen und die erwartete Antwort.
+1. Lies jede Task-Datei. Ordne die Tasks nach `depends_on`. `t00-walking-skeleton` kommt immer zuerst und allein.
+2. Gib jeden Task an den Agenten `implementer`. Der Auftrag enthält den Ordnerpfad, das Ziel, die Grenzen und die erwartete Antwort. Fehlt ein Paket, melde es nach oben: Die Haupt-Session prüft und installiert es.
 3. Unabhängige Tasks dürfen parallel laufen. Tasks, die dieselben Dateien ändern, laufen nacheinander.
 4. Danach prüft der Agent `reviewer` den Task. Bei Befunden geht der Task zurück an `implementer`, höchstens zwei Runden.
 5. Prüf selbst: Tests grün, State-Datei ausgefüllt, PR offen, „PR ok“ grün. Du mergst nie; das macht die Person.
