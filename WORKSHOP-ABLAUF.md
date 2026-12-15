@@ -597,7 +597,7 @@ Optional, aber im echten Projekt Pflicht: eine Branch-Regel (Ruleset) für `main
 - **Warnung im Kommentar:** Der PR ändert `frontend/`, aber nicht den Beweis-Test. Dann zeigen die Bilder ein früheres Feature. Sieht man die Änderung, lass den Agenten den Test neu schreiben.
 - GitHub hebt die Dateien 30 Tage auf. Schlägt E2E fehl, liegt zusätzlich der `playwright-report` bereit (7 Tage).
 - `e2e/proof/` steht in `.gitignore` und kommt nie ins Repo. Keine echten Personendaten, Tokens oder PINs auf Bildern und Videos.
-- Der Reviewer wartet nicht auf die Pipeline. Er führt den Test selbst aus, öffnet jedes Bild, vergleicht es mit dem Mockup aus `docs/04-Design/mockups/` und geht den Ablauf in der App durch. Seine Antwort hat eine Zeile je Bild.
+- Der Reviewer wartet nicht auf die Pipeline. Er führt den Test selbst aus, öffnet jedes Bild, vergleicht es mit einem Bild des Mockups aus `docs/04-Design/mockups/` und geht den ganzen Ablauf in der App durch. Seine Antwort hat eine Zeile je Bild.
 
 **Fertig, wenn:** jeder Task-PR ein grünes „PR ok“ und einen Beweis-Kommentar hat und nach dem Merge live ist.
 
@@ -754,10 +754,14 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 | Ein Test-Job läuft nie, oder der Check bricht mit „… fehlt, darum liefen nicht alle Tests“ ab | Pfade und Befehle in den Workflows an den Stack anpassen. |
 | `/vision` oder ein anderer Schritt-Skill startet nicht | Agent im Projektordner neu starten. Den Aufruf für deinen Agenten zeigt die Tabelle unter „Aufrufregeln“, dort steht auch der Satz, der immer geht. |
 | `/grill-me` startet nicht | Hilfs-Skills installieren (siehe „Skills“). |
+| Obsidian zeigt einen leeren Vault | *Open folder as vault* mit `docs/` wählen, nicht *Create new vault*. Den leeren Unterordner löschen (Schritt 1.5). |
 | Der Agent sieht den Vault nicht | Vault in `docs/` im Repo nutzen oder den Prompt aus 1.5 stellen. |
 | Der Agent erfindet ein Paket oder meldet „fertig“ ohne Beweis | Vordix vor jedem Install. Echten Test-Output in der State-Datei verlangen. |
 | Der Agent baut ungefragte Extras | Auf Task-Datei und Non-Goals verweisen. |
+| Der Beweis-Test ist rot, aber die App läuft | Die Meldung nennt den Grund: Seite zu breit, Fehler in der Konsole oder ein Befund zur Barrierefreiheit. Die Seite reparieren, nicht den Test. Hilfe: `docs/00-Start/Test-Regeln.md`, „Beweis-Test“. |
+| Die Pipeline meldet, dass das Skript `lint` oder `test` fehlt | Das Skript in der `package.json` des genannten Ordners ergänzen. `frontend/` braucht beide, `e2e/` nur `lint`. |
 | Ein PR zeigt gar keine Checks | Er hat einen Konflikt mit `main`. Sag dem Agenten: „Hol main in den Branch und lös die Konflikte.“ |
+| Der Git-Stand ist durcheinander | `git status` ansehen. `git stash -u` legt Änderungen ohne Commit zur Seite, `git stash pop` holt sie zurück. Sonst den Agenten fragen, bevor du etwas löschst. |
 | Der Agent dreht sich im Kreis | State-Datei sichern, committen, frische Session. Nur Task-Datei und exakten Fehler zeigen. |
 | Ein Secret ist im Chat oder Commit gelandet | Sofort widerrufen und neu erzeugen. |
 | API-Limit beim Agenten | Zweier-Team: eine Person tippt, eine liest mit. |
