@@ -215,7 +215,7 @@ Frag den Agenten nach der Version:
 Prüf das npm-Paket playwright mit Vordix. Welche Version soll ich nehmen?
 ```
 
-Vordix nannte am 2026-12-15 die `1.66.0`. Nennt es dir eine andere, setz sie in jeden Befehl ein. Gib die Befehle selbst im Terminal ein, im Projektordner:
+Vordix nannte am 2026-12-15 die `1.66.0`. Nennt es dir eine andere, setz sie in jeden Befehl ein. Öffne ein zweites Terminal im Projektordner, denn im ersten läuft dein Agent. Gib die Befehle dort selbst ein:
 
 ```bash
 # macOS und Windows
@@ -234,7 +234,7 @@ npx -y playwright@1.66.0 screenshot https://playwright.dev e2e/proof/check.png
 
 Öffne `e2e/proof/check.png`. Siehst du die Startseite von Playwright, ist alles bereit. Das Bild kommt nicht in den Commit, der Ordner steht in `.gitignore`.
 
-- **Systeme laut Playwright:** Windows 11 oder WSL, macOS ab 14, Debian 12 und 13, Ubuntu 22.04, 24.04 und 26.04. Auf einem anderen Linux kennt `--with-deps` die Pakete nicht; frag dann deinen Agenten.
+- **Systeme laut Playwright:** Windows 11 oder WSL, macOS ab 14, Debian 12 und 13, Ubuntu 22.04, 24.04 und 26.04. Andere Linux-Systeme unterstützt Playwright nicht offiziell. Ohne `apt` bricht `--with-deps` ab: Nimm den Befehl ohne `--with-deps` und frag deinen Agenten nach den Systempaketen.
 - **Windows:** Blockiert PowerShell `npx`, nimm `npx.cmd`.
 - **„error while loading shared libraries“** (Linux): Systempakete fehlen. Nimm den Befehl mit `--with-deps`.
 - **Der Download bricht ab:** Oft blockt ein Firmennetz. Nimm ein anderes Netz oder setz `HTTPS_PROXY` ([Anleitung](https://playwright.dev/docs/browsers#install-behind-a-firewall-or-a-proxy)).
@@ -320,7 +320,7 @@ Die Vorlage bringt unter `NFR/` vier Sicherheits-NFR mit (NFR-S1 bis NFR-S4: Sec
 ### 3b · Design
 
 **Ziel:** Look und Screens stehen fest, bevor Code entsteht. Der Agent baut später kein Frontend nach Gefühl, sondern nach festen Werten.
-**Ergebnis:** in `docs/04-Design/`: `DESIGN.md`, `tokens.css`, `styleguide.html` und je Hauptscreen eine Datei unter `mockups/` · **Skill:** `design`
+**Ergebnis:** in `docs/04-Design/`: `DESIGN.md`, `tokens.css`, `favicon.svg`, `styleguide.html` und je Hauptscreen eine Datei unter `mockups/` · **Skill:** `design`
 
 Drei Begriffe:
 - **DESIGN.md** ist das Regelwerk für den Agenten: die Werte als Design Tokens (Farben hell und dunkel, Schrift, Abstände, Radien, Komponenten mit allen Zuständen) und kurze Regeln, wie man sie nutzt. Offenes Format von Google, von Stitch.
@@ -808,8 +808,8 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 | Der Agent erfindet ein Paket oder meldet „fertig“ ohne Beweis | Vordix vor jedem Install. Echten Test-Output in der State-Datei verlangen. |
 | Der Agent baut ungefragte Extras | Auf Task-Datei und Non-Goals verweisen. |
 | Der Beweis-Test ist rot, aber die App läuft | Die Meldung nennt den Grund: Seite zu breit, Fehler in der Konsole oder ein Befund zur Barrierefreiheit. Die Seite reparieren, nicht den Test. Hilfe: `docs/00-Start/Test-Regeln.md`, „Beweis-Test“. |
-| Playwright meldet „Executable doesn't exist“ | Der Browser passt nicht zur installierten Version. `cd e2e && npx playwright install chromium`. |
-| Playwright meldet „error while loading shared libraries“ | Unter Linux fehlen Systempakete. Im eigenen Terminal: `cd e2e && npx playwright install --with-deps chromium` (fragt nach `sudo`). |
+| Playwright meldet „Executable doesn't exist“ | Der Browser passt nicht zur installierten Version. Ab Schritt 6a: `cd e2e && npx playwright install chromium`. |
+| Playwright meldet „error while loading shared libraries“ | Unter Linux fehlen Systempakete. In Schritt 1 nimm den Befehl aus 1.8. Ab Schritt 6a im eigenen Terminal: `cd e2e && npx playwright install --with-deps chromium` (fragt nach `sudo`). |
 | Die Pipeline meldet, dass das Skript `lint` oder `test` fehlt | Das Skript in der `package.json` des genannten Ordners ergänzen. `frontend/` braucht beide, `e2e/` nur `lint`. |
 | Ein PR zeigt gar keine Checks | Er hat einen Konflikt mit `main`. Sag dem Agenten: „Hol main in den Branch und lös die Konflikte.“ |
 | Der Git-Stand ist durcheinander | `git status` ansehen. `git stash -u` legt Änderungen ohne Commit zur Seite, `git stash pop` holt sie zurück. Sonst den Agenten fragen, bevor du etwas löschst. |
