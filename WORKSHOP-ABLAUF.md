@@ -104,22 +104,36 @@ Diese neun Schritte stehen auch auf der Aufgabenliste vor dem Workshop.
 
 **1.1 GitHub-Account.** Leg einen Account auf https://github.com/signup an und schalte den Zwei-Faktor-Login ein.
 
-**1.2 GitHub CLI.** Installier `gh` und melde dich an. Das richtet auch `git push` ein.
+**1.2 Git und GitHub CLI.** Du brauchst beide: Git macht Commits und Branches, `gh` verbindet dich mit GitHub. Ein Befehl installiert beide. Ist eins schon da, schadet er nicht.
 
 ```bash
 # macOS
-brew install gh
+brew install git gh
 # Windows
-winget install GitHub.cli
-# Linux
-sudo apt install gh
-
-gh auth login
-gh auth status
-git --version
+winget install Git.Git GitHub.cli
+# Linux (Ubuntu, Debian) und WSL
+sudo apt update && sudo apt install git gh
 ```
 
-Wähl bei `gh auth login` *GitHub.com* und *HTTPS* und bestätige im Browser. Fehlt `git` unter Windows: `winget install Git.Git`.
+**Windows:** Schließ danach das Terminal-Fenster und öffne ein neues. Ein neuer Tab reicht nicht. Dann prüf beide:
+
+```bash
+git --version
+gh --version
+```
+
+- **macOS ohne `brew`:** Installier zuerst Homebrew mit dem Befehl von https://brew.sh.
+- **`gh` zeigt `2.45` oder `2.46`** (z. B. Ubuntu 24.04): Diese Pakete nennen die Entwickler von `gh` defekt. Nimm das [offizielle Paket](https://github.com/cli/cli/blob/trunk/docs/install_linux.md#debian). Das gilt auch für noch ältere Versionen, wenn ein Befehl scheitert.
+- **Andere Linux-Systeme:** [Git](https://git-scm.com/install/linux), [GitHub CLI](https://github.com/cli/cli/blob/trunk/docs/install_linux.md).
+
+Melde dich jetzt an. Das richtet auch `git push` ein:
+
+```bash
+gh auth login
+gh auth status
+```
+
+Wähl bei `gh auth login` *GitHub.com* und *HTTPS* und bestätige im Browser.
 
 Git schreibt deinen Namen und deine E-Mail in jeden Commit. Ohne sie bricht der erste Commit ab („Please tell me who you are“). Schau zuerst nach:
 
@@ -883,6 +897,7 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 
 **Werkzeuge im Projekt**
 - Obsidian: https://obsidian.md · Bases: https://help.obsidian.md/bases · Kanban-Plugin: https://github.com/mgmeyers/obsidian-kanban
+- Git: https://git-scm.com
 - GitHub CLI: https://cli.github.com
 - Vordix Security: https://security.vordix.ai
 - Render Free Tier: https://render.com/docs/free · Blueprint (`render.yaml`): https://render.com/docs/blueprint-spec · Native Runtimes: https://render.com/docs/native-runtimes · Env-Variablen und Secret Files: https://render.com/docs/configure-environment-variables

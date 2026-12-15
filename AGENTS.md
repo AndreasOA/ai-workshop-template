@@ -6,7 +6,7 @@ Halte sie unter 24.000 Byte (`wc -c AGENTS.md`): Was darüber liegt, schneidet A
 ## Ablauf: `WORKSHOP-ABLAUF.md`
 - `WORKSHOP-ABLAUF.md` beschreibt, worum es im Projekt geht: die Schritte von Setup bis live, ihre Reihenfolge, Ergebnisse, Skills und Prompts.
 - Richte deine Arbeit danach aus. Kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist; kein Frontend ohne freigegebenes Design in `docs/04-Design/`; keine Implementierung vor dem freigegebenen Task-Baum, auch kein Walking Skeleton.
-- Fragt jemand nach dem Setup (GitHub CLI, Obsidian, Werkzeuge, Vordix-MCP, Skills, Playwright, Render, Secrets), führ ihn durch Schritt 1 und prüf jeden Schritt mit einem Befehl.
+- Fragt jemand nach dem Setup (Git, GitHub CLI, Obsidian, Werkzeuge, Vordix-MCP, Skills, Playwright, Render, Secrets), führ ihn durch Schritt 1 und prüf jeden Schritt mit einem Befehl.
   - Versionen (Node, Python, `uv`) und ob Docker läuft, schaust du selbst nach. Nach einem „ja“ darfst du Node über `nvm` und Python über `uv` installieren. Das Python des Systems fasst du nicht an.
   - Nach einem neuen MCP-Server oder Skill sag nicht nur „starte neu“. Nenn die Befehle für deinen Agenten aus der Tabelle in Schritt 1.7: beenden, weitermachen, prüfen.
 - **Reihenfolge:** Architektur und Stack (Schritt 4) → Task-Baum (Schritt 5) → Walking Skeleton (Schritt 6a) → Features (Schritt 6b).
