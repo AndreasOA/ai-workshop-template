@@ -4,7 +4,9 @@ status: draft
 ---
 # Requirements
 
-> Schritt 3a, mit dem Skill `requirements`. Danach folgt das Design (3b) in `04-Design/DESIGN.md`. Bezug: [[Produktvision]]. Ziel: etwa 6 FR, 4 NFR, 10 Akzeptanzkriterien.
+> Schritt 3a, mit dem Skill `requirements`. Danach folgt das Design (3b) in `04-Design/DESIGN.md`. Bezug: [[Produktvision]].
+>
+> Umfang: etwa 6 FR, 4 NFR und 10 Akzeptanzkriterien (AC), dazu die Sicherheits-NFR. Das ist ein Richtwert, keine Grenze. Fest ist nur: Jede FR und jede NFR hat mindestens ein AC.
 
 Diese Seite ist der Index. Jede Anforderung steht mit ihren Akzeptanzkriterien in einer eigenen Datei unter `FR/` oder `NFR/` (Vorlage: `_TEMPLATE-requirement.md`). So verlinkt ein Task genau das, was er umsetzt, und der Graph zeigt es. Freigegeben wird alles zusammen: Der `status` steht nur hier.
 
@@ -25,7 +27,7 @@ Wie gut es das tut.
 | --- | --- |
 | NFR-1 … (Link auf die Datei) | AC-2 |
 
-Diese Sicherheits-NFR gelten in jedem Projekt. Passe nur die Zahlen an.
+Diese Sicherheits-NFR gelten in jedem Projekt. Passe nur die Zahlen an. Ohne PIN entfällt NFR-S4, wenn du zustimmst.
 
 | Requirement | Akzeptanzkriterien |
 | --- | --- |
