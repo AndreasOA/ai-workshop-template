@@ -120,10 +120,15 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - working-directory: frontend
         run: |
+          # Without this check "--if-present" would skip missing unit tests and stay green.
+          if ! jq -e '.scripts.test // "" | . != ""' package.json > /dev/null; then
+            echo "::error::In frontend/package.json fehlt das Skript „test“, darum liefen keine Unit-Tests für das Frontend. Leg es an, z. B. „vitest run“, mit mindestens einem Test (Task t00-walking-skeleton)."
+            exit 1
+          fi
           npm ci
           npm run lint --if-present
           npm run build
-          npm test --if-present
+          npm test
 
   e2e:
     name: E2E (nur Chromium) und Beweis-Bilder

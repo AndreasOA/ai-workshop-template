@@ -540,7 +540,7 @@ Vier Fallen:
 
 | Art | Prüft | Wann |
 | --- | --- | --- |
-| Unit-Tests (Backend) | jede Regel und jeden Endpunkt | Test zuerst rot, dann Code (TDD) |
+| Unit-Tests (Backend und Frontend) | jede Regel, jeden Endpunkt und die Logik im Frontend, nicht das Aussehen | Test zuerst rot, dann Code (TDD) |
 | E2E (Playwright, `e2e/`) | echte Abläufe im Browser, Handy und Desktop | pro Feature, das man sieht |
 | Beweis (`e2e/tests/pr-proof.spec.ts`) | das Feature des aktuellen PR, als Bild und Video | bei jeder sichtbaren Änderung |
 

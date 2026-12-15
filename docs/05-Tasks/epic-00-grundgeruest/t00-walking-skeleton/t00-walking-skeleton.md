@@ -38,7 +38,7 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[NFR-S3-Eingaben]] (AC-S5) · [[Ar
 
 ### Qualität und Tests
 - Linter, Formatter und strenge Typen laufen mit den Regeln aus `AGENTS.md`, „Code-Qualität“.
-- Es gibt mindestens je einen Unit-Test für Backend und Frontend.
+- Es gibt mindestens je einen Unit-Test für Backend und Frontend. Das Skript `test` in `frontend/package.json` startet die Tests des Frontends; fehlt es, sind beide Pipelines rot.
 - Prettier prüft `frontend/` und `e2e/` mit der einen `.prettierrc`. Beide Ordner haben dafür ein Skript `lint`, das die Pipeline aufruft, z. B. `prettier --check . --ignore-path ../.prettierignore`. Kein zweites `.prettierrc`, keine Prettier-Optionen in `package.json` oder im Linter.
 - Playwright läuft unter `e2e/`, wie in `AGENTS.md` („Tech Stack“) beschrieben. `webServer` in `e2e/playwright.config.ts` startet das Backend des Stacks auf `E2E_PORT`; das Beispiel dort ist für Python. `e2e/tests/pr-proof.spec.ts` zeigt die leere Seite.
 

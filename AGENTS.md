@@ -90,7 +90,7 @@ Gemeinsame Regeln für alle fünf:
 
 ## Arbeitsregeln
 1. **Kein Scope Creep:** Halte dich strikt an die Task-Datei und die Non-Goals in `docs/01-Vision/Produktvision.md`. Kein Login/OAuth, keine Extras, nach denen niemand gefragt hat.
-2. **Test-First (TDD):** Schreibe für neue Backend-Endpunkte und Business-Regeln zuerst fehlschlagende Unit-Tests (RED), dann die minimale Implementierung (GREEN). Räum danach auf (REFACTOR): Duplikate raus, klare Namen, kleine Funktionen. Die Tests bleiben dabei grün.
+2. **Test-First (TDD):** Schreibe für neue Backend-Endpunkte, Business-Regeln und Logik im Frontend (z. B. Eingaben prüfen, rechnen, sortieren, Zustände wechseln) zuerst fehlschlagende Unit-Tests (RED), dann die minimale Implementierung (GREEN). Reines Aussehen (Farben, Abstände) braucht keinen Unit-Test. Räum danach auf (REFACTOR): Duplikate raus, klare Namen, kleine Funktionen. Die Tests bleiben dabei grün.
 3. **Verifikation & Handover (State-Datei):** Ein Task ist erst `done`, wenn alle Gates in der Task-Datei grün sind. Die Reihenfolge:
    1. Code committen.
    2. Echten Test-Output und den Hash dieses Commits in die State-Datei eintragen, die Gates abhaken, `status: done` setzen und das committen.
