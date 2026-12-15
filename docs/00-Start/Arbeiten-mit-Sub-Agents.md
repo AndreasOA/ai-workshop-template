@@ -61,7 +61,7 @@ Die Task-Datei nennt zwei Stufen: `model` für den Implementer, `review_model` f
   Hat nur `e2e/tests/pr-proof.spec.ts` einen Konflikt, gewinnt die Fassung deines Branches, denn die Datei zeigt immer den aktuellen PR: `git checkout --ours e2e/tests/pr-proof.spec.ts`, dann `git add` und committen.
 - **Die zweite Review prüft nur die Fixes** und gelöste Konflikte, nicht noch einmal alles.
 - **Kleinigkeiten** (Kommentar, Doku-Link) behebt die Haupt-Session selbst, ohne neue Runde.
-- **Jeder Review-Befund wird eine Regel,** in [[Sicherheit-hinter-Render]], in `_TEMPLATE-task` oder in `AGENTS.md`, in einem kleinen eigenen PR. So macht der nächste Task den Fehler nicht noch einmal.
+- **Jeder Review-Befund wird eine Regel,** in [[Sicherheit-hinter-Render]], [[Test-Regeln]], `_TEMPLATE-task` oder `AGENTS.md`, in einem kleinen eigenen PR. So macht der nächste Task den Fehler nicht noch einmal.
 - Test zuerst, Review und Live-Prüfung fallen nie weg.
 
 ## Schnellmodus: Der Agent mergt
@@ -80,6 +80,6 @@ Der Standard ist Arbeitsregel 7 in `AGENTS.md`: Du mergst nie selbst. Die Person
 - **Danach:** Warte auf den Lauf „Main“, mach die Live-Prüfung (`WORKSHOP-ABLAUF.md`, „Live prüfen“) und melde den PR mit Link und drei Sätzen. Erst dann kommt der nächste Merge.
 - **Nie erfasst,** hier mergt immer die Person:
   - `t00` und PRs, die `render.yaml`, `.github/`, `.env.example` oder etwas anderes zu Secrets ändern
-  - PRs, die Regeln für Agents ändern: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Rollen, Skills, Einstellungen der Agents (`.claude/settings.json`, `.mcp.json`, `.codex/config.toml`, `.gemini/settings.json`, `opencode.json`), `scripts/`, diese Seite und [[Sicherheit-hinter-Render]]
+  - PRs, die Regeln für Agents ändern: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Rollen, Skills, Einstellungen der Agents (`.claude/settings.json`, `.mcp.json`, `.codex/config.toml`, `.gemini/settings.json`, `opencode.json`), `scripts/`, diese Seite, [[Sicherheit-hinter-Render]] und [[Test-Regeln]]
   - ein roter, fehlender oder abgebrochener Check, offene Befunde, `--admin`, `push --force` und direkte Pushes auf `main`
 - **Aus** ist er, sobald die Person es sagt, die Session endet, alle Tasks aus 6b gemergt sind oder der Lauf „Main“ oder die Live-Prüfung rot ist. Dann gilt wieder Regel 7, bis die Person ihn neu einschaltet.

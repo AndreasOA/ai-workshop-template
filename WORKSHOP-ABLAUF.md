@@ -250,7 +250,7 @@ Erst die Requirements (3a), dann das Design (3b). Beides beschreibt das Was, noc
 
 ### 3a · Requirements
 
-**Ziel:** Jede Anforderung hat ein Akzeptanzkriterium, das ein Test prüfen kann. Etwa 6 FR, 4 NFR, 10 Akzeptanzkriterien.
+**Ziel:** Jede Anforderung hat ein Akzeptanzkriterium, das ein Test prüfen kann. Richtwert: etwa 6 FR, 4 NFR und 10 Akzeptanzkriterien, dazu die Sicherheits-NFR.
 **Ergebnis:** je Anforderung eine Datei unter `docs/03-Requirements/FR/` oder `NFR/`, dazu `Requirements.md` als Index · **Skill:** `requirements`
 
 Funktional heißt: was das System tut (Features, Regeln, Rollen). Nicht-funktional heißt: wie gut (Sicherheit, Tempo, Mobil, Barrierefreiheit).
@@ -264,7 +264,7 @@ Das Interview klärt, was das Produkt tut, nicht wie es aussieht; den Look klär
 Nach dem Interview streichst du, was zu groß für einen Tag ist.
 Eine Datei je Anforderung hat einen Grund: Jeder Task verlinkt genau das, was er umsetzt, und der Obsidian-Graph zeigt es.
 
-Die Vorlage bringt unter `NFR/` vier Sicherheits-NFR mit (NFR-S1 bis NFR-S4: Security-Header, Rate Limits, Längenprüfung, gehashte PIN). Sie gelten in jedem Projekt; passe nur die Zahlen an. Erklärt sind sie in Schritt 9.
+Die Vorlage bringt unter `NFR/` vier Sicherheits-NFR mit (NFR-S1 bis NFR-S4: Security-Header, Rate Limits, Längenprüfung, gehashte PIN). Sie gelten in jedem Projekt; passe nur die Zahlen an. Hat dein Produkt keine PIN, entfällt NFR-S4, wenn du zustimmst. Erklärt sind sie in Schritt 9.
 
 **Fertig, wenn:** jede FR und NFR mindestens ein prüfbares Akzeptanzkriterium hat und du zugestimmt hast (Frontmatter von `Requirements.md`: `status: approved`). Commit „Requirements“.
 
