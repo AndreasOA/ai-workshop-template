@@ -23,9 +23,8 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[Architektur]] · [[ADR-001-Stack]
 > Dieser Task kommt mit dem Template und passt zu jedem Stack: Was „der Stack“ heißt, steht in [[ADR-001-Stack]]. In Schritt 5 ergänzt der Agent nur Pakete, Dateien und Befehle.
 
 ## 1. Ist-Zustand
-- Stack, Design und Task-Baum sind freigegeben. Es gibt noch keinen App-Code: `backend/`, `frontend/` und `e2e/` fehlen.
-- `.github/workflows/`, `.github/dependabot.yml` und `render.yaml` sind noch das Beispiel der Vorlage (Python und Node). Die Test-Jobs werden darum übersprungen.
-- Die Haupt-Session hat Werkzeuge und Pakete geprüft und installiert; Manifeste und Lockfiles liegen auf dem Branch dieses Tasks (siehe Ansatz, Schritt 1).
+- Stack, Design und Task-Baum sind freigegeben. Es gibt noch keinen App-Code. In `backend/`, `frontend/` und `e2e/` liegen nur die Manifeste und Lockfiles, die die Haupt-Session auf dem Branch dieses Tasks committet hat (siehe Ansatz, Schritt 1).
+- `.github/workflows/`, `.github/dependabot.yml` und `render.yaml` sind noch das Beispiel der Vorlage (Python und Node). Auf `main` werden die Test-Jobs darum übersprungen.
 
 ## 2. Zielzustand
 
@@ -47,8 +46,10 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[Architektur]] · [[ADR-001-Stack]
 - In `dependabot.yml` sind die Blöcke für die Paketmanager des Stacks aktiv.
 
 ### Render
-- `render.yaml` passt zum Stack: `runtime`, `buildCommand`, `startCommand` und Versionen. Der Healthcheck zeigt auf `/api/health`.
-- Alle Namen aus `envVars`, deren Wert die Person einträgt, stehen auch in `.env.example`.
+- `name` in `render.yaml` ist der Name, den die Person gewählt hat. Den Grund nennt `WORKSHOP-ABLAUF.md`, „Live auf Render“.
+- `render.yaml` passt zum Stack: `runtime`, `buildCommand`, `startCommand` und Versionen. Der Healthcheck zeigt auf `/api/health`, der Server läuft mit genau einem Prozess und ohne Proxy-Header.
+- Nennt [[ADR-001-Stack]] Render Postgres, sind `DATABASE_URL` und `databases` in `render.yaml` schon jetzt aktiv, mit `ipAllowList: []`, auch wenn noch nichts die Datenbank nutzt. Sonst sind beide Beispiele gelöscht.
+- Alle Namen aus `envVars`, deren Wert die Person einträgt, stehen auch in `.env.example`. Was das Produkt nicht braucht (z. B. `ADMIN_PIN_HASH` ohne Admin-Bereich), ist in beiden Dateien gelöscht. `RENDER_DEPLOY_HOOK_URL` bleibt in `.env.example`.
 
 ### Doku
 - „Lokale Befehle“ in `AGENTS.md` sind ausgefüllt. [[Technische-Doku]] beschreibt Aufbau, Befehle und Deploy.
@@ -63,11 +64,11 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[Architektur]] · [[ADR-001-Stack]
 - [ ] „PR ok“ grün. Im Pipeline-Lauf sind Backend, Frontend und E2E gelaufen, nicht übersprungen.
 
 ### Nach dem Merge (die Person)
-- [ ] Render einrichten: `WORKSHOP-ABLAUF.md`, Schritt 6a, „Live auf Render“.
-- [ ] `<URL>/api/health` antwortet `200`. Der Agent trägt die Live-URL in [[Technische-Doku]] ein.
+- [ ] Render einrichten: `WORKSHOP-ABLAUF.md`, Schritt 6a, „Live auf Render“. Der Agent führt durch die Punkte und macht am Ende die Live-Prüfung.
+- [ ] `<URL>/api/health` antwortet `200`. Die Live-URL kommt im nächsten PR in [[Technische-Doku]], nie per Push auf `main`.
 
 ## 4. Ansatz
-1. **Haupt-Session, vor dem Start des Sub-Agenten:** Branch anlegen, Werkzeuge und Pakete des Stacks mit Vordix prüfen und installieren, auch Linter und Test-Werkzeuge. Alle Versionen festnageln und jedes Lockfile prüfen (`AGENTS.md`, „Alles festnageln“), dann Manifeste und Lockfiles committen. Gate `packages_checked` in der State-Datei abhaken.
+1. **Haupt-Session, vor dem Start des Sub-Agenten:** Die Person nach dem Namen für den Render-Dienst fragen und ihn dem Sub-Agenten mitgeben. Branch anlegen, Werkzeuge und Pakete des Stacks mit Vordix prüfen und installieren, auch Linter und Test-Werkzeuge. Alle Versionen festnageln und jedes Lockfile prüfen (`AGENTS.md`, „Alles festnageln“), dann Manifeste und Lockfiles committen. Gate `packages_checked` in der State-Datei abhaken.
 2. **Ab hier der `implementer`:** Tests zuerst schreiben (RED): Health, Security-Header, Startseite.
 3. Minimal implementieren bis grün (GREEN), dann aufräumen (REFACTOR).
 4. Linter, Typen und Playwright einrichten.

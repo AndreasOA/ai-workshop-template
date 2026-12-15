@@ -4,14 +4,18 @@
 # Native runtimes: node, python, ruby, go, rust, elixir; sonst docker (mit Dockerfile).
 services:
   - type: web
-    name: mein-projekt            # dein Projektname, wird Teil der URL
+    # The person chooses the name; it becomes part of the URL. After the Blueprint exists, never change it:
+    # another name creates a second service, and that one gets the database.
+    name: mein-projekt
     runtime: python
     plan: free
     buildCommand: |
       cd frontend && npm ci && npm run build
       cd ../backend && pip install -r requirements.txt
+    # Exactly one process: rate limit counters live in memory, several processes would multiply the limits.
+    # Without --workers uvicorn reads WEB_CONCURRENCY, and Render sets that variable itself.
     startCommand: |
-      cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-proxy-headers
+      cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-proxy-headers --workers 1
     # No auto-deploy: the last job of main.yml calls the deploy hook with the tested commit.
     # checksPass deployed untested commits in the trial run (two quick merges, render.yaml changes).
     autoDeployTrigger: "off"
@@ -24,7 +28,7 @@ services:
       - key: NODE_VERSION
         value: "26"
       - key: ADMIN_PIN_HASH
-        sync: false              # Render asks for the value; enter it in the dashboard
+        sync: false              # Render asks for the value. No admin area yet: enter "platzhalter"
       - key: SESSION_SECRET
         generateValue: true      # Render generates a random value
       # Rate limits count this header; Cloudflare in front of Render overwrites it (AGENTS.md).
@@ -32,4 +36,15 @@ services:
         value: CF-Connecting-IP
       # The app sees only http behind Render; origin checks use this address.
       - key: PUBLIC_ORIGIN
-        sync: false              # your service URL, e.g. https://mein-projekt.onrender.com
+        sync: false              # leave empty at first; after the first deploy: the URL Render shows
+      # Example Render Postgres: if ADR-001 chooses it, remove the "# " here and at "databases" below.
+      # - key: DATABASE_URL
+      #   fromDatabase:
+      #     name: mein-projekt-db
+      #     property: connectionString
+
+# databases:
+#   - name: mein-projekt-db
+#     plan: free                 # 1 GB, gone after 30 days, only one per Render workspace
+#     # Empty list: no access from the internet, only from the web service. Without this line any IP may connect.
+#     ipAllowList: []
