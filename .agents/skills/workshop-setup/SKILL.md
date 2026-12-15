@@ -33,19 +33,21 @@ Fehlt etwas aus 1.2 oder 1.3, löst du das zuerst mit der Person. Ist alles ande
 
 **3. Versionen holen, dann einmal fragen.** Hol die Versionen von `skills` und `playwright` bei Vordix (B, „Noch ohne MCP“). Zeig dann eine kurze Liste:
 - Vordix als MCP-Server: Adresse, und dass er Paketnamen und Versionen bekommt, keinen Code. Dazu, ob dein Agent ihn nur für dieses Projekt oder für alle einträgt
-- die neun Hilfs-Skills mit ihren drei Quellen, und der Installer mit fester Version
+- die neun Hilfs-Skills mit ihren drei Quellen, und der Installer mit fester Version. Sag dazu in einem Satz, welche davon ein Prüfdienst als riskant einstuft (Tabelle in C)
 - Playwright mit fester Version und der Chromium-Browser, einige hundert MB
 - Node über `nvm`, falls es fehlt oder zu alt ist
 
 Frag: „Soll ich das einrichten?“ Warte auf das „ja“.
 
 **4. Einrichten,** in dieser Reihenfolge: Node (nur falls nötig), Vordix (B), Hilfs-Skills (C), Browser (D). Setz überall die Version ein, die Vordix genannt hat.
+- Lies die ganze Ausgabe des Installers, auch die Tabelle „Security Risk Assessments“. Kürz sie nicht mit `tail` oder `head`.
 - Unter Linux installierst du den Browser zuerst ohne Systempakete. Nur wenn das Prüf-Bild an fehlenden Bibliotheken scheitert, braucht die Person den `sudo`-Befehl aus D.
 - Öffne `e2e/proof/check.png` selbst, wenn du Bilder lesen kannst. Sonst bitte die Person, es zu öffnen.
 
 **5. Neue Skills zeigen, dann Neustart.** Führ die zwei Befehle zum Lesen aus C aus. Schreib alles in deine Antwort, denn eine eingeklappte Werkzeug-Ausgabe sieht die Person oft nicht:
 - die Liste der neuen Dateien, je Skill eine Zeile mit allen Dateinamen
 - welche davon Skripte sind, denn die kann ein Agent später ausführen
+- die Risiko-Stufen des Installers, jede über „Low“, mit dem Grund aus C. Weicht etwas von C ab, sag es deutlich
 - die Treffer der Suche im Original, Zeile für Zeile, ohne Auswahl und ohne Kürzen. Darunter sagst du in ein, zwei Sätzen, was sie bedeuten
 
 Sag der Person, wo die Ordner liegen, und bitte sie, hineinzusehen. Frag: „Gibst du die Skills frei?“ Will sie einen nicht, entfern ihn mit dem Befehl aus C.

@@ -1,7 +1,8 @@
 # Workshop-Ablauf: vom leeren Repo bis live
 
 Diese Datei ist der Leitfaden für das Projekt, für dich und für deinen Coding-Agenten. Sie sagt, worum es geht, welche Schritte es gibt und in welcher Reihenfolge.
-Zu jedem Schritt stehen hier das Ziel, das Ergebnis im Repo, der passende Skill, der Prompt und woran man sieht, dass er fertig ist. Am Ende stehen alle Links.
+Zu jedem Schritt stehen hier das Ziel, das Ergebnis im Repo, der passende Skill oder ein kurzer Prompt und woran man sieht, dass er fertig ist.
+Die Prompts sind kurz, weil die ganze Anweisung hier steht: Unter „Auftrag an den Agenten“ liest du, was dein Agent dann tut. Am Ende stehen alle Links.
 
 **Worum es geht:** Du baust an einem Tag ein eigenes kleines Web-Produkt mit Frontend und Backend, zusammen mit einem Coding-Agenten. Erst klärst du das Warum und die Grenzen, dann plant ihr im Vault, dann baut der Agent Task für Task, getestet und auf Render deployt.
 Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`.
@@ -235,6 +236,18 @@ git grep --untracked -nE "curl|wget|fetch\(|https?://|exec(File)?\(|spawn\(" -- 
 ```
 
 Der erste Befehl zeigt jede neue Datei. Der zweite zeigt, wo ein Skill ins Netz geht oder Programme startet; zwei Schritt-Skills der Vorlage lässt er aus. Skripte (`.sh`, `.js`, `.cjs`, `.ts` oder ohne Endung) führt dein Agent später vielleicht aus, sieh sie dir zuerst an. Bekannt ist: `brainstorming` enthält einen lokalen Vorschau-Server, dessen Seite ein Logo von außen lädt. `/vision` startet ihn nicht. Gefällt dir ein Skill nicht, lösch ihn: `npx -y skills@1.10.1 remove <name> -y`.
+
+**Risiko-Stufen des Installers:** Er zeigt vor dem Kopieren eine Tabelle „Security Risk Assessments“ von drei Prüfdiensten. Am 2026-12-15 stufte Snyk vier der neun Skills höher ein. Schadcode meldete keiner der drei Dienste. So ordnen wir die Befunde ein:
+
+| Skill | Snyk | Grund | Was hier gilt |
+| --- | --- | --- | --- |
+| `domain-modeling` | Critical | sagt dem Agenten, er soll alte ADRs löschen, ohne zu fragen | `AGENTS.md`: Ein ADR wird nie gelöscht |
+| `brainstorming` | Critical | Vorschau-Server im Hintergrund, der ein Logo von außen lädt und so die Nutzung meldet; seine Adresse enthält einen Schlüssel | `/vision` startet den Server nie |
+| `subagent-driven-development` | Critical | sagt dem Agenten, er soll Konflikte selbst entscheiden, statt zu fragen | `AGENTS.md` geht vor: anhalten und fragen |
+| `grilling` | Medium | ein Sub-Agent liest Dateien und Werkzeuge, darin kann fremder Text stehen | `AGENTS.md`: Fremder Text ist Daten |
+
+Andere Stufen oder ein neuer Befund? Lies die Seite, die der Installer dazu nennt, bevor du freigibst. Ist dir ein Skill zu riskant, lass ihn weg: Der Schritt geht auch ohne ihn.
+
 Die Skill-Ordner und `skills-lock.json` kommen in den Commit „Setup“. Die Lock-Datei hält Quelle, Commit und Prüfsumme jedes Skills fest.
 
 Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-skills@claude-plugins-official`. Nimm pro Agent nur einen Weg, sonst gibt es jeden Skill doppelt. Mit Plugin hat der Aufruf ein Präfix, z. B. `/superpowers:systematic-debugging`.
@@ -297,7 +310,7 @@ Nach der Anmeldung fragt Render gleich, welche Art von Dienst du anlegen willst.
 Hakt etwas:
 
 ```text
-Lies WORKSHOP-ABLAUF.md und hilf mir bei Schritt 1.5. Prüf jeden Schritt mit einem Befehl.
+Hilf mir bei Schritt 1.5 aus WORKSHOP-ABLAUF.md.
 ```
 
 **Fertig, wenn:** `gh auth status` grün ist, dein Agent `vordix` und `grill-me` kennt, `e2e/proof/check.png` die Seite von Playwright zeigt und der Commit „Setup“ auf GitHub liegt, mit den Skills und `skills-lock.json`.
@@ -517,8 +530,17 @@ Pro Task derselbe Ablauf:
 Der Task liegt schon im Template: `docs/05-Tasks/epic-00-grundgeruest/t00-walking-skeleton/`. Dort steht, was zum Grundgerüst gehört.
 
 ```text
-Setz den Task t00-walking-skeleton um. Prüf zuerst selbst die Werkzeuge und Pakete für den Stack aus ADR-001-Stack.md mit Vordix und installier sie, dazu den Browser für Playwright. Gib den Task dann nach AGENTS.md an die Sub-Agents. Sag mir Bescheid, wenn „PR ok“ grün ist. Ich merge selbst. Führ mich danach Punkt für Punkt durch „Live auf Render“.
+Mach Schritt 6a aus WORKSHOP-ABLAUF.md: das Walking Skeleton.
 ```
+
+**Auftrag an den Agenten für 6a:**
+1. Prüf, ob Stack (`ADR-001-Stack.md`) und Task-Baum freigegeben sind. Fehlt eins, nenn der Person den Schritt und hör auf.
+2. Frag sie nach dem Namen des Dienstes („Live auf Render“, Punkt 1).
+3. Prüf selbst, in der Haupt-Session, die Werkzeuge und Pakete für den Stack mit Vordix und installier sie danach, dazu den Browser für Playwright.
+4. Gib den Task `t00-walking-skeleton` nach `AGENTS.md` an die Sub-Agents: erst `implementer`, dann `reviewer`.
+5. Sag der Person Bescheid, wenn „PR ok“ grün ist. Sie mergt selbst, du nie.
+6. Führ sie nach dem Merge Punkt für Punkt durch „Live auf Render“. Was dort „Du“ heißt, macht sie.
+7. Halte an, wenn etwas nicht wie geplant geht, und sag, was du brauchst.
 
 #### Live auf Render
 
@@ -608,8 +630,16 @@ GitHub Actions braucht nur den Deploy-Hook. Braucht ein Job später mehr, kommt 
 ### 6b · Features
 
 ```text
-Arbeite die Tasks in docs/05-Tasks/ in der Reihenfolge von depends_on ab, unabhängige parallel, höchstens zwei gleichzeitig, wie in docs/00-Start/Arbeiten-mit-Sub-Agents.md. Leg Branch oder Worktree je Task selbst an, und prüf und installier neue Pakete selbst, bevor du einen Task an die Sub-Agents gibst. Pro Task: Test rot, Code, Test grün, aufräumen, Doku, State-Datei mit Output, Commit. Halte an, wenn ein Task nicht wie geplant geht.
+Mach Schritt 6b aus WORKSHOP-ABLAUF.md: die Features.
 ```
+
+**Auftrag an den Agenten für 6b:**
+1. Prüf, ob 6a fertig ist (Ende von 6a). Ist das Walking Skeleton nicht live, sag es und hör auf.
+2. Arbeite die Tasks in `docs/05-Tasks/` in der Reihenfolge von `depends_on` ab, unabhängige parallel, höchstens zwei gleichzeitig, wie in `docs/00-Start/Arbeiten-mit-Sub-Agents.md`.
+3. Leg Branch oder Worktree je Task selbst an. Prüf neue Pakete mit Vordix und installier sie selbst, bevor du einen Task an die Sub-Agents gibst.
+4. Pro Task gilt der Ablauf am Anfang von Schritt 6: Test rot, Code, Test grün, aufräumen, Doku, State-Datei mit echtem Output, Commit, PR, Review.
+5. Melde jeden PR mit grünem „PR ok“. Die Person mergt, außer sie hat den Schnellmodus selbst eingeschaltet (Schritt 7).
+6. Halte an, wenn ein Task nicht wie geplant geht.
 
 Wie du mit Sub-Agents arbeitest, steht unten unter „Sub-Agents“. Eine Session pro Task oder pro Runde paralleler Tasks, dann frisch starten.
 Sollen die Merges schneller gehen, lies „Schnellmodus“ in Schritt 7.
@@ -698,8 +728,13 @@ Optional, aber im echten Projekt Pflicht: eine Branch-Regel (Ruleset) für `main
 Ablauf: PR gemergt → volle Suite (Chromium) → Gitleaks (ganze Git-Historie) und Trivy (Pakete und Konfiguration, mit `Dockerfile` auch das Image) → alle Checks grün → Job „Deploy auf Render“ ruft den Deploy-Hook mit dem Commit auf → Healthcheck → live. Kein Release-Tag nötig. Im Probelauf dauerte der Lauf knapp 3 Minuten (168–179 s). Kommen mehrere Merges schnell nacheinander, überspringt GitHub wartende Läufe; der neueste Lauf deployt dann alle Änderungen zusammen.
 
 ```text
-Zeig mir mit gh run list den letzten Lauf „Main“ auf main und ob Render diese Version deployt hat. Ist etwas rot, erklär mir den Fehler und schlag einen Fix als PR vor.
+Mach Schritt 8 aus WORKSHOP-ABLAUF.md: Ist mein letzter Merge live?
 ```
+
+**Auftrag an den Agenten für Schritt 8:**
+1. Zeig mit `gh run list` den letzten Lauf „Main“ auf `main` und ob Render diese Version deployt hat. Wo du das siehst, steht unten.
+2. Prüf die App mit „Live prüfen“ aus Schritt 6a. Fehlt dir die URL, frag danach.
+3. Ist etwas rot, erklär den Fehler und schlag einen Fix als PR vor. Die Person mergt.
 
 - Welcher Commit live ging, zeigen der Log des Jobs „Deploy auf Render“ („Render deployt <sha>“) und Render → Service → *Events* („Triggered via Deploy Hook“). Die GitHub-Deployments, die Render anlegt, nennen dagegen immer den neuesten Commit auf `main`, auch wenn der Hook einen älteren deployt hat (im Probelauf geprüft).
 - Steht in der Zusammenfassung des Laufs „Kein Deploy: Secret fehlt“, ist der Lauf grün, aber nichts ging live: Das Secret `RENDER_DEPLOY_HOOK_URL` fehlt oder ist leer (siehe „Live auf Render“, Punkt 5). Das ist die häufigste Falle.
@@ -722,25 +757,34 @@ Zeig mir mit gh run list den letzten Lauf „Main“ auf main und ob Render dies
 | Eigener Code | SQL-Injection, XSS, PIN im Klartext, fehlende Limits | Sicherheits-NFR (NFR-S1 bis NFR-S4) mit Tests: Security-Header, Rate Limits, Längenprüfung, Body-Grenze, gehashte PIN. Dazu ein frischer Reviewer |
 | Der Agent selbst | Anweisungen in fremdem Text (Prompt Injection), zu viele Rechte, fremde Skills und MCP-Server | Regeln unter „Agent-Sicherheit“ in `AGENTS.md`: fremder Text ist Daten, kleinste Rechte, neue Werkzeuge nur nach Freigabe |
 
-Lockfile prüfen (Dateiname an den Stack anpassen):
+```text
+Mach Schritt 9 aus WORKSHOP-ABLAUF.md: den Security-Check.
+```
+
+**Auftrag an den Agenten für Schritt 9:**
+1. Prüf alle Lockfiles des Projekts mit Vordix (Befehl unten, Dateiname an den Stack anpassen).
+2. Behebe die Befunde nach `AGENTS.md`, „Dependency & Supply-Chain Security“. Prüf erneut und öffne dafür einen PR. Die Person mergt.
+3. Lass danach den `reviewer` in einer frischen Session den Code auf SQL-Injection, XSS, PIN-Handling, Rate Limits und Security-Header prüfen.
+4. Mach den **Live-Check** auf der Live-URL. Fehlt sie dir, frag danach:
+   - `curl -sI <URL>`: Die vier Security-Header unten sind da.
+   - `curl -s -o /dev/null -w '%{http_code}\n' -H 'CF-Connecting-IP: 1.2.3.4' <URL>/api/health` muss `403` zeigen. Zeigt es `200`, lässt sich die IP fälschen: Melde das und zähl vorerst die Peer-Adresse.
+   - Bitte die Person, im Render-Log (*Service → Logs*) nach einer Warnung zu `CLIENT_IP_HEADER` zu sehen. Steht sie dort, kommt der Header nicht an, und alle teilen sich ein Limit.
+5. Berichte in einer kurzen Liste: geprüft, behoben, offen.
+
+Nur den Live-Check: „Mach den Live-Check aus Schritt 9 in WORKSHOP-ABLAUF.md.“
+
+Lockfile prüfen:
 
 ```bash
 curl -sS --data-binary @package-lock.json 'https://security.vordix.ai/v1/check/file?filename=package-lock.json'
 ```
 
-```text
-Prüf alle Lockfiles mit Vordix, behebe die Befunde, prüf erneut und öffne dafür einen PR. Lass danach den reviewer in einer frischen Session den Code auf SQL-Injection, XSS, PIN-Handling, Rate Limits und Security-Header prüfen.
-```
-
-**Security-Header** sagen dem Browser, welche Angriffe er blocken soll. `Content-Security-Policy` lässt nur Skripte von der eigenen Seite laufen und stoppt so die meisten XSS-Angriffe. `Strict-Transport-Security` erzwingt HTTPS, `X-Content-Type-Options: nosniff` verhindert falsch gedeutete Dateien, `frame-ancestors 'none'` verbietet das Einbetten in fremde Seiten (Clickjacking). Prüfen: `curl -sI <URL>` oder Mozilla HTTP Observatory.
+**Security-Header** sagen dem Browser, welche Angriffe er blocken soll. `Content-Security-Policy` lässt nur Skripte von der eigenen Seite laufen und stoppt so die meisten XSS-Angriffe. `Strict-Transport-Security` erzwingt HTTPS, `X-Content-Type-Options: nosniff` verhindert falsch gedeutete Dateien, `frame-ancestors 'none'` verbietet das Einbetten in fremde Seiten (Clickjacking). Prüfen: der Live-Check oben oder Mozilla HTTP Observatory.
 
 **Rate Limits** begrenzen, wie oft eine IP einen Endpunkt aufrufen darf. Ohne sie flutet ein Skript das Board oder rät eine kurze PIN in Minuten. Antwort über dem Limit: `429` mit `Retry-After`.
-- Welche IP? Vor Render steht Cloudflare. Die echte IP steht in `CF-Connecting-IP`; Cloudflare setzt den Header selbst. Im Probelauf wies Cloudflare einen gefälschten Wert mit `403` ab. Render sagt das aber nirgends zu, darum prüfst du es nach dem ersten Deploy (unten). `X-Forwarded-For` dagegen schreibt der Client selbst: Wer ihn zählt, hat kein Limit. Im Probelauf fand erst der Reviewer diese Lücke.
+- Welche IP? Vor Render steht Cloudflare. Die echte IP steht in `CF-Connecting-IP`; Cloudflare setzt den Header selbst. Im Probelauf wies Cloudflare einen gefälschten Wert mit `403` ab. Render sagt das aber nirgends zu, darum prüft es der Live-Check oben nach dem ersten Deploy. `X-Forwarded-For` dagegen schreibt der Client selbst: Wer ihn zählt, hat kein Limit. Im Probelauf fand erst der Reviewer diese Lücke.
 - IPv6 zählt pro `/64`-Netz. Ein Anschluss bekommt Milliarden Adressen; pro Adresse gezählt gäbe es unbegrenzte PIN-Versuche.
 - Im Raum teilen sich alle Handys eine öffentliche IP. Darum 120 Anfragen pro Minute für Gäste, nicht 10.
-- Prüfen nach dem ersten Deploy:
-  - `curl -s -o /dev/null -w '%{http_code}\n' -H 'CF-Connecting-IP: 1.2.3.4' <URL>/api/health` muss `403` zeigen. Zeigt es `200`, lässt sich die IP fälschen: Melde das und zähl vorerst die Peer-Adresse.
-  - Im Render-Log (*Service → Logs*) darf keine Warnung zu `CLIENT_IP_HEADER` stehen. Steht sie dort, kommt der Header nicht an, und alle teilen sich ein Limit.
 
 **Eingaben, die Datenbank und Anzeige brechen:**
 - **NUL-Zeichen** (`\x00`): Postgres lehnt es in Text ab. Ungeprüft wird daraus ein `500`. Im Probelauf passierte das an drei Stellen.
@@ -770,8 +814,14 @@ Die Admin-PIN kommt aus einer Env-Variable, wird nur gehasht verglichen und steh
 Ablauf: neue Anforderung als Datei unter `docs/03-Requirements/` → Agent legt den Task an, du gibst frei → Test zuerst, dann Code → Doku im selben PR → Pipeline grün, du mergst → Render deployt → live testen.
 
 ```text
-Neue Anforderung: <Feature in einem Satz>. Schreib sie mit prüfbarem Akzeptanzkriterium als eigene Datei nach _TEMPLATE-requirement.md, verlinke sie in Requirements.md, leg den Task nach _TEMPLATE-task an und zeig ihn mir zur Freigabe. Arbeite ihn danach wie in Schritt 6 ab, bis er live ist.
+Mach Schritt 10 aus WORKSHOP-ABLAUF.md. Neues Feature: <ein Satz>.
 ```
+
+**Auftrag an den Agenten für Schritt 10:**
+1. Schreib die Anforderung mit prüfbarem Akzeptanzkriterium als eigene Datei nach `_TEMPLATE-requirement.md` und verlinke sie in `Requirements.md`.
+2. Leg den Task nach `_TEMPLATE-task` an und zeig beides zur Freigabe. Ohne „ja“ schreibst du keinen Code.
+3. Arbeite den Task danach wie in 6b ab. Die Person mergt.
+4. Prüf nach dem Merge mit „Live prüfen“ aus Schritt 6a, ob das Feature live ist.
 
 Beispiele: Export als CSV, ein Filter, Dark Mode. Ruf die Live-URL vor dem Test einmal auf, damit der Dienst wach ist.
 
