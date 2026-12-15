@@ -229,7 +229,8 @@ Alles öffnet sich im Browser, ohne Design-Werkzeug. Obsidian zeigt `DESIGN.md`;
 /design
 ```
 
-Hast du schon Farben oder Vorbilder im Kopf, schreib sie dahinter. Der Agent fragt dich zuerst nach dem Look und zeigt dir einen Plan, dann schreibt er die Dateien. Danach schaust du Style Tile und Mockups am Handy (390px) und am Desktop an und sagst, was sich ändern soll („Akzent zu laut“, „mehr Abstand“). Der Agent ändert zuerst `DESIGN.md`, dann den Rest.
+Hast du schon Farben oder Vorbilder im Kopf, schreib sie dahinter. Der Agent fragt dich zuerst nach dem Look und zeigt dir einen Plan, dann schreibt er die Dateien. Entworfen wird zuerst für das Hauptgerät aus der Vision. Danach schaust du Style Tile und Mockups am Desktop (1920 × 1080) und am Handy (414 × 896) an und sagst, was sich ändern soll („Akzent zu laut“, „mehr Abstand“). Der Agent ändert zuerst `DESIGN.md`, dann den Rest.
+Muss etwas ohne Scrollen sichtbar sein, prüft er es auf 1920 × 950: So viel bleibt der Seite im Browser auf einem Bildschirm mit 1920 × 1080.
 Prüfen: `npx @google/design.md lint docs/04-Design/DESIGN.md` meldet Kontrast unter 4,5 : 1, kaputte Verweise und ungenutzte Tokens. Prüf das Paket vorher mit Vordix.
 
 **Mit Design-Werkzeug (optional):** Die Dateien im Repo bleiben die Quelle. Ein Werkzeug liefert nur zu.
@@ -483,7 +484,7 @@ Optional, aber im echten Projekt Pflicht: eine Branch-Regel (Ruleset) für `main
 
 ### Beweis im PR: Bilder und Video
 
-- `e2e/tests/pr-proof.spec.ts` läuft das Feature des PR durch und speichert `proof/desktop.png` (1440 × 900), `proof/phone.png` (390 × 844) und bei einem Ablauf `proof/flow.webm` (unter 30 Sekunden).
+- `e2e/tests/pr-proof.spec.ts` läuft das Feature des PR durch und speichert `proof/desktop.png` (1920 × 1080), `proof/phone.png` (414 × 896) und bei einem Ablauf `proof/flow.webm` (unter 30 Sekunden, 1280 × 720).
 - Der E2E-Job lädt die drei Dateien als Artefakte des Pipeline-Laufs hoch, ungezippt (`archive: false`). Ein Klick öffnet sie direkt im Browser.
 - Der Job „Beweis im PR verlinken“ schreibt einen Kommentar mit den drei Links in den PR. Bei jedem Push aktualisiert er denselben Kommentar.
 - GitHub hebt die Dateien 30 Tage auf. Schlägt E2E fehl, liegt zusätzlich der `playwright-report` bereit (7 Tage).

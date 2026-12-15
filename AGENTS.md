@@ -48,8 +48,9 @@ Gemeinsame Regeln für alle fünf:
 - Die Person wählt den Stack in Schritt 4. Er steht verbindlich in `docs/02-Architektur/ADR-001-Stack.md`. Ohne ausgefüllten ADR legst du keinen Code an.
 - **Frontend:** web-basiert, baut zu HTML, CSS und JS. Semantisches HTML (Labels und Rollen für Playwright).
 - **Design:** `docs/04-Design/DESIGN.md` ist verbindlich. Das Frontend nutzt nur die Tokens aus `docs/04-Design/tokens.css`, direkt oder als Theme der UI-Bibliothek aus `ADR-001-Stack.md` (keine eigenen Farben, Größen oder Abstände), und folgt den Mockups. Weicht ein Screen ab, ändere zuerst `DESIGN.md` und das Mockup.
+- **Größen:** Desktop 1920 × 1080, Handy 414 × 896, für Mockups, Tests und Beweis-Bilder. Was ohne Scrollen sichtbar sein muss, prüfst du auf der Seitenfläche 1920 × 950, denn Tabs, Adressleiste und Taskleiste brauchen den Rest. Welches Gerät zuerst kommt, sagt die Vision.
 - **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere per `Dockerfile`.
-- **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`, ein Projekt `chromium`. Für Handy-Ansichten ein Chromium-Gerät wie `devices['Pixel 7']` oder ein eigener Viewport, kein iPhone-Profil (das startet WebKit). In CI nimmt `playwright.config.ts` das vorinstallierte Google Chrome (`channel: 'chrome'`, wenn `CI` gesetzt ist).
+- **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`, ein Projekt `chromium`. Handy-Ansichten laufen mit eigenem Viewport: `{ ...devices['Pixel 7'], viewport: { width: 414, height: 896 } }`. `Pixel 7` bringt Touch und das mobile Chromium mit; ein iPhone-Profil startet WebKit. In CI nimmt `playwright.config.ts` das vorinstallierte Google Chrome (`channel: 'chrome'`, wenn `CI` gesetzt ist).
 - **Hosting:** ein einziger Render Web Service (`render.yaml`). Das Backend liefert das gebaute Frontend selbst aus.
 - **Repo-Aufbau:** `backend/`, `frontend/`, `e2e/`. Die Workflows unter `.github/workflows/` sind als Beispiel für Python und Node geschrieben. Passe Pfade und Befehle im Walking Skeleton (`t00`) an den Stack an, damit kein Test-Job still übersprungen wird. Schalte dabei in `.github/dependabot.yml` die Blöcke für die Paketmanager des Stacks frei.
 
@@ -106,7 +107,7 @@ Der Linter prüft diese Regeln in der PR-Pipeline. Richte ihn im Walking Skeleto
 
 ## Beweis im PR (sichtbare Änderungen)
 - Ändert ein Task etwas Sichtbares (Frontend oder ein ganzes Feature), schreib `e2e/tests/pr-proof.spec.ts` neu. Die Datei zeigt immer den aktuellen PR; ihre alte Version wird ersetzt.
-- Der Test läuft den Ablauf des Features mit echten Prüfungen durch und speichert drei Dateien: `proof/desktop.png` (1440 × 900), `proof/phone.png` (390 × 844) und bei einem Ablauf `proof/flow.webm` (unter 30 Sekunden).
+- Der Test läuft den Ablauf des Features mit echten Prüfungen durch und speichert drei Dateien: `proof/desktop.png` (1920 × 1080), `proof/phone.png` (414 × 896) und bei einem Ablauf `proof/flow.webm` (unter 30 Sekunden, 1280 × 720: das ist die Aufnahmegröße, kein Bildschirm).
 - Die PR-Pipeline lädt die Dateien hoch und verlinkt sie als Kommentar im PR. Committe `e2e/proof/` nie; es steht in `.gitignore`.
 - Keine echten Personendaten, Tokens oder PINs auf den Bildern.
 
@@ -120,9 +121,9 @@ test('Beweis: T03 Eintrag erscheint in der Liste', async ({ page }) => {
   // Ablauf des Features, mit echten Prüfungen
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.screenshot({ path: 'proof/desktop.png', fullPage: true });
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 414, height: 896 });
   await page.screenshot({ path: 'proof/phone.png', fullPage: true });
 
   await page.close();
