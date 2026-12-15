@@ -52,7 +52,8 @@ Prüf das Ergebnis selbst im Worktree. Warte nicht auf die Pipeline; ihre Dateie
      for (const [name, size] of Object.entries(sizes)) {
        const page = await browser.newPage(size);
        await page.goto(`http://127.0.0.1:${process.env.E2E_PORT || 8765}/`);
-       // Ablauf durchgehen, nach jedem Schritt ein Bild
+       // Ablauf durchgehen, nach jedem Schritt ein Bild. Warte vorher auf den neuen Text, sonst zeigt es den Stand davor:
+       // await page.getByText('Gespeichert').waitFor();
        await page.screenshot({ path: `${__dirname}/${name}-1.png`, fullPage: true });
      }
      await browser.close();
