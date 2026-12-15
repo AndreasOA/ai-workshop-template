@@ -749,7 +749,7 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 | Render deployt nicht | Prüf den Job „Deploy auf Render“ im letzten Lauf „Main“. „Kein Deploy: Secret fehlt“: `RENDER_DEPLOY_HOOK_URL` setzen (Schritt 6a, „Live auf Render“, Punkt 5). Rot: Hook-URL in Render neu erzeugen und das Secret ersetzen. |
 | Zwei Dienste in Render, oder der Deploy ist grün und die alte Version bleibt | „Live prüfen“ in Schritt 6a: Der Name in `render.yaml` passt nicht zum Dienst mit dem Hook. |
 | Die neue Version ist kaputt | Render → Service → *Events* → *Rollback* auf die letzte gute Version. Dann den Fehler mit einem Revert-PR beheben (`git revert <sha>`), nie direkt auf `main`. |
-| Ein Test-Job läuft nie, oder der Check bricht mit „`backend/` ohne `requirements.txt`“ ab | Pfade und Befehle in den Workflows an den Stack anpassen. |
+| Ein Test-Job läuft nie, oder der Check bricht mit „… fehlt, darum liefen nicht alle Tests“ ab | Pfade und Befehle in den Workflows an den Stack anpassen. |
 | `/vision` oder ein anderer Schritt-Skill startet nicht | Agent im Projektordner neu starten. Den Aufruf für deinen Agenten zeigt die Tabelle unter „Aufrufregeln“, dort steht auch der Satz, der immer geht. |
 | `/grill-me` startet nicht | Hilfs-Skills installieren (siehe „Skills“). |
 | Der Agent sieht den Vault nicht | Vault in `docs/` im Repo nutzen oder den Prompt aus 1.5 stellen. |
