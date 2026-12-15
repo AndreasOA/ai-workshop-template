@@ -1,7 +1,8 @@
 # Workshop-Ablauf: vom leeren Repo bis live
 
 Diese Datei ist der Leitfaden für das Projekt, für dich und für deinen Coding-Agenten. Sie sagt, worum es geht, welche Schritte es gibt und in welcher Reihenfolge.
-Zu jedem Schritt stehen hier das Ziel, das Ergebnis im Repo, der passende Skill, der Prompt und woran man sieht, dass er fertig ist. Am Ende stehen alle Links.
+Zu jedem Schritt stehen hier das Ziel, das Ergebnis im Repo, der passende Skill oder ein kurzer Prompt und woran man sieht, dass er fertig ist.
+Die Prompts sind kurz, weil die ganze Anweisung hier steht: Unter „Auftrag an den Agenten“ liest du, was dein Agent dann tut. Am Ende stehen alle Links.
 
 **Worum es geht:** Du baust an einem Tag ein eigenes kleines Web-Produkt mit Frontend und Backend, zusammen mit einem Coding-Agenten. Erst klärst du das Warum und die Grenzen, dann plant ihr im Vault, dann baut der Agent Task für Task, getestet und auf Render deployt.
 Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`.
@@ -10,7 +11,7 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`.
 
 | Schritt | Ergebnis im Repo | Skill | Was du entscheidest |
 | --- | --- | --- | --- |
-| 1 · Setup | Repo, Vault, Agent, Vordix, Hilfs-Skills, Playwright-Browser, Render-Konto, Commit „Setup“ | – | – |
+| 1 · Setup | Repo, Vault, Agent, Vordix, Hilfs-Skills, Playwright-Browser, Render-Konto, Commit „Setup“ | `/workshop-setup` | welche Werkzeuge und Skills der Agent einrichten darf |
 | 2 · Produktvision | `docs/01-Vision/Produktvision.md` | `/vision` | Problem, Zielgruppe, Nutzen, Erfolgsmaß, Non-Goals |
 | 3 · Requirements & Design | `docs/03-Requirements/` (Index, eine Datei je FR und NFR), `docs/04-Design/` (DESIGN.md, Style Tile, Mockups) | `/requirements`, `/design` | Features, Regeln, Fehlerfälle; Look und Screens |
 | 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, ein ADR je weiterer Entscheidung, Glossar | `/architecture` | welcher der zwei vorgeschlagenen Stacks |
@@ -32,42 +33,14 @@ Was nach dem Workshop für ein echtes Produkt dazukommt, steht unter „Vom Work
 ## Skills
 
 Ein Skill ist eine fertige Anleitung für den Agenten (eine `SKILL.md`). Es gibt zwei Arten:
-- **Schritt-Skills** für die Schritte 2 bis 5 liegen schon im Repo, unter `.agents/skills/`. Du startest sie, sie führen dich durch den Schritt. Sie bringen alle Regeln mit; du musst keinen Prompt kopieren.
-- **Hilfs-Skills** von anderen installierst du in Schritt 1. Die Schritt-Skills laden sie, z. B. für das Interview. Fehlt einer, sagt der Agent es dir und macht ohne ihn weiter.
-
-### Hilfs-Skills installieren
-
-Verzeichnis und Installer: https://skills.sh
-
-Installier sie selbst im Terminal, im Projektordner, an der Stelle in Schritt 1.7. Setz für `DEIN-AGENT` den Namen aus der Tabelle dort ein, z. B. `claude-code` oder `codex`. Nutzt du zwei Agents, schreib beide: `-a claude-code -a codex`.
-
-```bash
-npx -y skills@1.10.1 add mattpocock/skills -s grill-me -s grilling -s domain-modeling -a DEIN-AGENT --copy -y
-npx -y skills@1.10.1 add obra/superpowers -s brainstorming -s test-driven-development -s subagent-driven-development -s verification-before-completion -s systematic-debugging -a DEIN-AGENT --copy -y
-npx -y skills@1.10.1 add anthropics/skills -s frontend-design -a DEIN-AGENT --copy -y
-```
-
-- **Feste Version:** `1.10.1` nannte Vordix am 2026-12-15. Nennt es dir eine neuere, nimm die. Ohne Version lädt `npx` immer die allerneueste, auch wenn sie erst eine Stunde alt ist.
-- **Keine Rückfragen:** `-s` wählt die Skills, `-a` den Agenten, `-y` bestätigt. `--copy` legt echte Dateien an statt Symlinks, denn die machen unter Windows Ärger.
-- **Schreib die Optionen direkt in den Befehl, nicht in eine Variable.** zsh (Standard auf dem Mac) trennt `$A` nicht in Wörter; der Installer liest dann `claude-code -y` als einen Namen.
-- **Windows:** Die Befehle sind gleich. Blockiert PowerShell `npx`, nimm `npx.cmd`.
-
-**Lies den ganzen Ordner, bevor du den Agenten wieder startest.** Ein Skill ist eine Anweisung an deinen Agenten, also ein Weg für Prompt Injection, und er bringt mehr mit als seine `SKILL.md`: Skripte, Vorlagen, weitere Texte. Dein Lesen ist die Freigabe, die `AGENTS.md` verlangt.
-
-```bash
-git status --short -uall
-git grep --untracked -nE "curl|wget|fetch\(|https?://|exec(File)?\(|spawn\(" -- .agents/skills .claude/skills
-```
-
-Der erste Befehl zeigt jede neue Datei. Der zweite zeigt, wo ein Skill ins Netz geht oder Programme startet. Bekannt ist: `brainstorming` enthält einen lokalen Vorschau-Server, dessen Seite ein Logo von außen lädt. `/vision` startet ihn nicht. Gefällt dir ein Skill nicht, lösch ihn: `npx -y skills@1.10.1 remove <name>`.
-Die Skill-Ordner und `skills-lock.json` kommen in den Commit „Setup“. Die Lock-Datei hält Quelle, Commit und Prüfsumme jedes Skills fest.
-
-Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-skills@claude-plugins-official`. Nimm pro Agent nur einen Weg, sonst gibt es jeden Skill doppelt. Mit Plugin hat der Aufruf ein Präfix, z. B. `/superpowers:systematic-debugging`.
+- **Schritt-Skills** für die Schritte 1 bis 5 liegen schon im Repo, für jeden Agenten, unter `.agents/skills/`. Du startest sie, sie führen dich durch den Schritt. Sie bringen alle Regeln mit; du musst keinen Prompt kopieren.
+- **Hilfs-Skills** von anderen installiert dein Agent in Schritt 1.8, nach deinem „ja“. Es sind neun ausgewählte, nicht die ganzen Sammlungen. Die Schritt-Skills laden sie, z. B. für das Interview. Fehlt einer, sagt der Agent es dir und macht ohne ihn weiter.
 
 ### Welcher Skill in welchem Schritt
 
 | Schritt | Du startest | Er lädt | Quelle |
 | --- | --- | --- | --- |
+| 1 · Setup | `/workshop-setup` | – | – |
 | 2 · Produktvision | `/vision <Idee>` | `brainstorming` | Superpowers |
 | 3a · Requirements | `/requirements` | `grilling` | Matt Pocock |
 | 3b · Design | `/design` | `frontend-design` | Anthropic |
@@ -78,6 +51,8 @@ Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-sk
 | jederzeit | `/grill-me <Plan oder Frage>`, wenn du eine eigene Idee prüfen willst | `grilling` | Matt Pocock |
 
 ### Aufrufregeln
+
+Die Tabelle zeigt `vision`. Die anderen Schritt-Skills startest du genauso, z. B. `/workshop-setup` oder in Codex `$workshop-setup`.
 
 | Agent | So startest du `vision` | Liest |
 | --- | --- | --- |
@@ -100,6 +75,7 @@ Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-sk
 ## Schritt 1 · Setup
 
 **Ziel:** Repo, Vault, Agent, Vordix, Hilfs-Skills, Playwright und Render-Konto stehen. Der Commit „Setup“ liegt auf GitHub.
+Befehle tippst du nur bis zum ersten Start deines Agenten (1.2, 1.3 und 1.7). Danach richtet er den Rest ein (1.8).
 Diese neun Schritte stehen auch auf der Aufgabenliste vor dem Workshop.
 
 **1.1 GitHub-Account.** Leg einen Account auf https://github.com/signup an und schalte den Zwei-Faktor-Login ein.
@@ -173,10 +149,43 @@ Zugriff außerhalb des Projekts: Claude Code `--add-dir`, Codex `--add-dir` oder
 
 **1.6 IDE oder Terminal.** Nimm, was du kennst: VS Code, Cursor, JetBrains oder nur ein Terminal. Öffne den Projektordner, nicht deinen Home-Ordner.
 
-**1.7 Coding-Agent, Vordix und Skills.** Installier deinen Agenten nach seiner offiziellen Anleitung. Ein Abo für etwa 20 $ im Monat reicht. Prüfen: z. B. `claude --version`.
+**1.7 Coding-Agent.** Installier deinen Agenten nach seiner offiziellen Anleitung. Ein Abo für etwa 20 $ im Monat reicht. Öffne ein Terminal im Projektordner, starte ihn (z. B. `claude`, `codex` oder `opencode`) und melde dich an. Fragt er, ob du dem Ordner vertraust, wähl „Ja“ (in Claude Code steht die Auswahl zuerst auf „No, exit“).
 `CLAUDE.md` und `GEMINI.md` importieren `AGENTS.md`, darum gibt es die Regeln nur einmal. Codex, OpenCode und Copilot lesen `AGENTS.md` direkt.
 
-**Werkzeuge prüfen.** Der Skills-Installer braucht Node.js ab 22.20. Den Rest schaust du nur an, denn den Stack entscheidest du erst in Schritt 4, und installiert wird er in Schritt 6a.
+**1.8 Setup mit dem Agenten.** Ab hier tippst du keine Installationsbefehle mehr. Ruf in deinem Agenten den Skill `workshop-setup` auf:
+
+| Agent | Aufruf |
+| --- | --- |
+| Claude Code, Antigravity, GitHub Copilot | `/workshop-setup` |
+| Codex | `$workshop-setup` |
+| OpenCode | `@workshop-setup` tippen und in der Liste den Eintrag mit „skill“ wählen |
+| Gemini CLI | „Nutze den Skill `workshop-setup`.“ |
+| jeder, wenn der Aufruf nicht geht | „Lies `.agents/skills/workshop-setup/SKILL.md` und arbeite danach.“ |
+
+Dein Agent prüft dann die Werkzeuge, trägt Vordix ein, installiert die neun Hilfs-Skills, lädt den Browser für Playwright und macht den Commit „Setup“. Das bleibt bei dir:
+
+1. **Ja sagen, bevor etwas installiert wird.** Der Agent zeigt dir vorher, was er einrichtet, woher es kommt und in welcher Version.
+2. **Die neuen Skills ansehen.** Er zeigt dir die neuen Dateien und jede Stelle, die ins Netz geht oder Programme startet. Dein „ja“ ist die Freigabe, die `AGENTS.md` verlangt.
+3. **Nur unter Linux und WSL, falls Systempakete fehlen:** einen Befehl mit `sudo` in einem zweiten Terminal eingeben. Dein Passwort gehört nicht in den Agenten.
+4. **Den Agenten einmal neu starten.** Er nennt dir die zwei Befehle. Schreib danach „weiter“. Ein Agent lädt neue MCP-Server und Skills sicher erst beim Start.
+5. **Den Push erlauben.**
+
+Fragt dein Agent vor einem Befehl um Erlaubnis, lies ihn und bestätige. Bricht etwas ab, ruf den Skill noch einmal auf: Er prüft zuerst, was schon da ist, und macht dort weiter.
+
+#### Die Befehle zu 1.8
+
+Hier stehen die Befehle für deinen Agenten. Du kannst sie auch selbst eingeben, von A bis F, im Projektordner.
+
+| Agent | B · Vordix eintragen | C · `-a`, Skills landen in | E · Beenden → Weiter | E · Prüfen |
+| --- | --- | --- | --- | --- |
+| Claude Code | `claude mcp add --transport http --scope local vordix https://security.vordix.ai/mcp` | `claude-code`, `.claude/skills/` | `/exit` → `claude --continue` | `/mcp`, dann `/` tippen |
+| Codex | `codex mcp add vordix --url https://security.vordix.ai/mcp` | `codex`, `.agents/skills/` | `/exit` → `codex resume --last` | `/mcp`, `/skills` |
+| OpenCode | `opencode mcp add --url https://security.vordix.ai/mcp vordix` | `opencode`, `.agents/skills/` | `/exit` → `opencode --continue` | `/mcps`, `/skills` |
+| Antigravity CLI | `agy mcp add vordix https://security.vordix.ai/mcp` | `antigravity`, `.agents/skills/` | `/exit` → `agy --continue` | `/mcp`, `/skills` |
+| Copilot CLI | `copilot mcp add --transport http vordix https://security.vordix.ai/mcp` | `github-copilot`, `.agents/skills/` | `/exit` → `copilot --continue` | `/mcp list`, `/skills list` |
+| Gemini CLI | `gemini mcp add --transport http vordix https://security.vordix.ai/mcp` | `gemini-cli`, `.agents/skills/` | `/quit` → `gemini --resume latest` | `/mcp list`, `/skills list` |
+
+**A · Werkzeuge prüfen.** Der Skills-Installer braucht Node.js ab 22.20. Den Rest schaust du nur an, denn den Stack entscheidest du erst in Schritt 4, und installiert wird er in Schritt 6a.
 
 ```bash
 node --version
@@ -187,55 +196,68 @@ docker info
 
 Die Workflows der Vorlage nutzen Node 26 und Python 3.15. Unter Windows heißt der zweite Befehl `py --version`.
 
-- **Node fehlt oder ist zu alt:** über `nvm` ([Anleitung](https://github.com/nvm-sh/nvm#git-install), Abschnitt „Git Install“), unter Windows `winget install CoreyButler.NVMforWindows`. Dann `nvm install 26` und `nvm use 26`.
+- **Node fehlt oder ist zu alt:** über `nvm` ([Anleitung](https://github.com/nvm-sh/nvm#git-install), Abschnitt „Git Install“), unter Windows `winget install CoreyButler.NVMforWindows`. Dann `nvm install 26` und `nvm use 26`. Starte danach ein neues Terminal und den Agenten neu, sonst findet er Node nicht.
 - **Python** kommt in 6a über `uv` (`brew install uv`, `winget install astral-sh.uv` oder `pipx install uv`), falls dein Stack es braucht. Das Python des Systems bleibt, wie es ist.
 - **`uv` ist alt:** Dann kennt es neue Python-Versionen nicht. Frag Vordix nach der Version und nimm `uv self update <version>`. Kam `uv` über einen Paketmanager, aktualisierst du es dort, z. B. `brew upgrade uv`.
 - **Docker** ist kein Muss. Du brauchst es nur für ein `Dockerfile` oder eine lokale Datenbank im Container. Meldet `docker info` „Cannot connect“, ist es installiert, aber nicht gestartet.
 
-Der Agent darf Node über `nvm` und Python über `uv` auch selbst installieren, wenn du zustimmst.
-
-**Vordix und Skills einrichten.** Mach das vor dem ersten richtigen Gespräch: Ein Agent lädt neue MCP-Server und Skills sicher erst beim Start, und jetzt kostet der Neustart nichts.
-
-1. **Vordix eintragen.** Beende den Agenten, falls er läuft. Gib im Terminal, im Projektordner, den Befehl aus der Tabelle ein. Die Adresse ist immer `https://security.vordix.ai/mcp`.
-   **Gemini CLI:** Starte vorher einmal `gemini` im Projektordner, bestätige, dass du dem Ordner vertraust, und beende es mit `/quit`. Sonst lehnt `gemini mcp add` ab („untrusted workspace“).
-2. **Agenten starten und testen.** Er soll Vordix aufrufen und eine Version nennen:
-
-   ```text
-   Prüf das npm-Paket skills mit Vordix. Welche Version soll ich nehmen?
-   ```
-3. **Agenten beenden und Skills installieren:** die drei Befehle unter „Hilfs-Skills installieren“. Lies danach den ganzen Ordner.
-4. **Weitermachen und prüfen.** Starte mit dem Befehl aus der Spalte „Weiter“. Er öffnet dein letztes Gespräch wieder. Prüf dann beides: `vordix` ist verbunden, und `grill-me` steht in der Liste.
-
-| Agent | 1 · Vordix eintragen | 3 · `-a`, Skills landen in | Beenden → Weiter | 4 · Prüfen |
-| --- | --- | --- | --- | --- |
-| Claude Code | `claude mcp add --transport http --scope local vordix https://security.vordix.ai/mcp` | `claude-code`, `.claude/skills/` | `/exit` → `claude --continue` | `/mcp`, dann `/` tippen |
-| Codex | `codex mcp add vordix --url https://security.vordix.ai/mcp` | `codex`, `.agents/skills/` | `/exit` → `codex resume --last` | `/mcp`, `/skills` |
-| OpenCode | `opencode mcp add --url https://security.vordix.ai/mcp vordix` | `opencode`, `.agents/skills/` | `/exit` → `opencode --continue` | `/mcps`, `/skills` |
-| Antigravity CLI | `agy mcp add vordix https://security.vordix.ai/mcp` | `antigravity`, `.agents/skills/` | `/exit` → `agy --continue` | `/mcp`, `/skills` |
-| Copilot CLI | `copilot mcp add --transport http vordix https://security.vordix.ai/mcp` | `github-copilot`, `.agents/skills/` | `/exit` → `copilot --continue` | `/mcp list`, `/skills list` |
-| Gemini CLI | `gemini mcp add --transport http vordix https://security.vordix.ai/mcp` | `gemini-cli`, `.agents/skills/` | `/quit` → `gemini --resume latest` | `/mcp list`, `/skills list` |
+**B · Vordix eintragen.** Den Befehl für deinen Agenten zeigt die Tabelle. Die Adresse ist immer `https://security.vordix.ai/mcp`. Von Hand: Beende vorher den Agenten.
 
 - **Du hast schon einen Eintrag `vordix` für alle Projekte?** Claude Code (`--scope local`), OpenCode und Gemini CLI schreiben nur für dieses Projekt; der alte bleibt. Codex, Antigravity und Copilot schreiben für alle Projekte: Nimm dort einen anderen Namen, z. B. `vordix-workshop`. Denselben Namen überschreibt Codex, und Copilot lehnt ihn ab.
 - OpenCode legt `opencode.json` an, Gemini CLI `.gemini/settings.json`. Darin steht nur die Adresse, kein Secret. Beide kommen in den Commit.
-- **Etwas fehlt nach dem Neustart?** Bist du im Projektordner? OpenCode läuft mit einem Dienst im Hintergrund: `opencode reload` lädt ihn neu.
-- **Copilot in VS Code:** Befehlspalette → *MCP: Add Server* → *HTTP* → Adresse eingeben. Die Skills-Befehle sind gleich. Nimm danach einen neuen Chat.
-- **Andere Desktop-App oder IDE-Erweiterung:** Codex und Antigravity lesen dort dieselbe Einstellung. Starte die App neu.
+- **Gemini CLI:** `gemini mcp add` lehnt ab („untrusted workspace“), solange du dem Ordner nicht vertraust. Starte dann einmal `gemini` im Projektordner, bestätige und beende es mit `/quit`.
 
-**1.8 Playwright.** Playwright öffnet deine App in einem echten Browser, klickt sich durch und macht die Beweis-Bilder und Videos. Jeder Stack in diesem Workshop nutzt es. Den Browser, ein eigenes Chromium, lädst du jetzt: Das sind einige hundert MB, und in Schritt 6a wartest du dann nicht darauf. Du brauchst dafür Node.js aus 1.7.
-
-Frag den Agenten nach der Version:
-
-```text
-Prüf das npm-Paket playwright mit Vordix. Welche Version soll ich nehmen?
-```
-
-Vordix nannte am 2026-12-15 die `1.66.0`. Nennt es dir eine andere, setz sie in jeden Befehl ein. Öffne ein zweites Terminal im Projektordner, denn im ersten läuft dein Agent. Gib die Befehle dort selbst ein:
+**Noch ohne MCP:** Der neue Server antwortet erst nach dem Neustart. Bis dahin geht dieselbe Prüfung mit `curl`. Das Feld `use` nennt die Version, die du nimmst:
 
 ```bash
-# macOS und Windows
+curl -sS https://security.vordix.ai/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_packages","arguments":{"packages":["npm:skills","npm:playwright"],"min_age_days":3}}}'
+```
+
+In PowerShell speicherst du den Teil in `{…}` in einer Datei außerhalb des Projekts und nimmst `curl.exe` mit `--data-binary "@<datei>"`.
+
+**C · Hilfs-Skills installieren.** Verzeichnis und Installer: https://skills.sh. Setz für `DEIN-AGENT` den Namen aus der Tabelle ein, z. B. `claude-code` oder `codex`. Nutzt du zwei Agents, schreib beide: `-a claude-code -a codex`.
+
+```bash
+npx -y skills@1.10.1 add mattpocock/skills -s grill-me -s grilling -s domain-modeling -a DEIN-AGENT --copy -y
+npx -y skills@1.10.1 add obra/superpowers -s brainstorming -s test-driven-development -s subagent-driven-development -s verification-before-completion -s systematic-debugging -a DEIN-AGENT --copy -y
+npx -y skills@1.10.1 add anthropics/skills -s frontend-design -a DEIN-AGENT --copy -y
+```
+
+- **Feste Version:** `1.10.1` nannte Vordix am 2026-12-15. Nennt es dir eine neuere, nimm die. Ohne Version lädt `npx` immer die allerneueste, auch wenn sie erst eine Stunde alt ist.
+- **Keine Rückfragen:** `-s` wählt die Skills, `-a` den Agenten, `-y` bestätigt. `--copy` legt echte Dateien an statt Symlinks, denn die machen unter Windows Ärger.
+- **Schreib die Optionen direkt in den Befehl, nicht in eine Variable.** zsh (Standard auf dem Mac) trennt `$A` nicht in Wörter; der Installer liest dann `claude-code -y` als einen Namen.
+- **Windows:** Die Befehle sind gleich. Blockiert PowerShell `npx`, nimm `npx.cmd`.
+
+**Lies den ganzen Ordner, bevor du den Agenten neu startest.** Ein Skill ist eine Anweisung an deinen Agenten, also ein Weg für Prompt Injection, und er bringt mehr mit als seine `SKILL.md`: Skripte, Vorlagen, weitere Texte. Dein Lesen ist die Freigabe, die `AGENTS.md` verlangt.
+
+```bash
+git status --short -uall --ignored
+git grep --untracked --no-exclude-standard -nE "curl|wget|fetch\(|https?://|exec(File)?\(|spawn\(" -- .agents/skills .claude/skills ":(exclude).agents/skills/architecture" ":(exclude).claude/skills/architecture" ":(exclude).agents/skills/workshop-setup" ":(exclude).claude/skills/workshop-setup"
+```
+
+Der erste Befehl zeigt jede neue Datei, mit `!!` auch die, die Git ignoriert. Der zweite zeigt, wo ein Skill ins Netz geht oder Programme startet; zwei Schritt-Skills der Vorlage lässt er aus. Skripte (`.sh`, `.js`, `.cjs`, `.ts` oder ohne Endung) führt dein Agent später vielleicht aus, sieh sie dir zuerst an. Bekannt ist: `brainstorming` enthält einen lokalen Vorschau-Server, dessen Seite ein Logo von außen lädt. `/vision` startet ihn nicht. Gefällt dir ein Skill nicht, lösch ihn: `npx -y skills@1.10.1 remove <name> -y`.
+
+**Risiko-Stufen des Installers:** Er zeigt vor dem Kopieren eine Tabelle „Security Risk Assessments“ von drei Prüfdiensten. Am 2026-12-15 stufte Snyk vier der neun Skills höher ein. Schadcode meldete keiner der drei Dienste. So ordnen wir die Befunde ein:
+
+| Skill | Snyk | Grund | Was hier gilt |
+| --- | --- | --- | --- |
+| `domain-modeling` | Critical | sagt dem Agenten, er soll alte ADRs löschen, ohne zu fragen | `AGENTS.md`: Ein ADR wird nie gelöscht |
+| `brainstorming` | Critical | Vorschau-Server im Hintergrund, der ein Logo von außen lädt und so die Nutzung meldet; seine Adresse enthält einen Schlüssel | `/vision` startet den Server nie |
+| `subagent-driven-development` | Critical | sagt dem Agenten, er soll Konflikte selbst entscheiden, statt zu fragen | `AGENTS.md` geht vor: anhalten und fragen |
+| `grilling` | Medium | ein Sub-Agent liest Dateien und Werkzeuge, darin kann fremder Text stehen | `AGENTS.md`: Fremder Text ist Daten |
+
+Andere Stufen oder ein neuer Befund? Lies die Seite, die der Installer dazu nennt, bevor du freigibst. Ist dir ein Skill zu riskant, lass ihn weg: Der Schritt geht auch ohne ihn.
+
+Die Skill-Ordner und `skills-lock.json` kommen in den Commit „Setup“. Die Lock-Datei hält Quelle, Commit und Prüfsumme jedes Skills fest.
+
+Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-skills@claude-plugins-official`. Nimm pro Agent nur einen Weg, sonst gibt es jeden Skill doppelt. Mit Plugin hat der Aufruf ein Präfix, z. B. `/superpowers:systematic-debugging`.
+
+**D · Browser für Playwright laden.** Playwright öffnet deine App in einem echten Browser, klickt sich durch und macht die Beweis-Bilder und Videos. Jeder Stack in diesem Workshop nutzt es. Den Browser, ein eigenes Chromium, lädst du jetzt: Das sind einige hundert MB, und in Schritt 6a wartest du dann nicht darauf.
+
+Vordix nannte am 2026-12-15 die `1.66.0`. Nennt es dir eine andere, setz sie in jeden Befehl ein.
+
+```bash
 npx -y playwright@1.66.0 install chromium
-# Linux und WSL: auch die Systempakete, fragt nach deinem sudo-Passwort
-npx -y playwright@1.66.0 install --with-deps chromium
 ```
 
 Der Kasten „without first installing your project's dependencies“ ist hier normal: Das Projekt hat noch keine Pakete.
@@ -248,18 +270,28 @@ npx -y playwright@1.66.0 screenshot https://playwright.dev e2e/proof/check.png
 
 Öffne `e2e/proof/check.png`. Siehst du die Startseite von Playwright, ist alles bereit. Das Bild kommt nicht in den Commit, der Ordner steht in `.gitignore`.
 
-- **Systeme laut Playwright:** Windows 11 oder WSL, macOS ab 14, Debian 12 und 13, Ubuntu 22.04, 24.04 und 26.04. Andere Linux-Systeme unterstützt Playwright nicht offiziell. Ohne `apt` bricht `--with-deps` ab: Nimm den Befehl ohne `--with-deps` und frag deinen Agenten nach den Systempaketen.
+Meldet der zweite Befehl unter Linux oder WSL „error while loading shared libraries“, fehlen Systempakete. Gib diesen Befehl selbst ein, in einem zweiten Terminal, denn er fragt nach deinem `sudo`-Passwort. Mach danach das Bild noch einmal:
+
+```bash
+npx -y playwright@1.66.0 install-deps chromium
+```
+
+- **Systeme laut Playwright:** Windows 11 oder WSL, macOS ab 14, Debian 12 und 13, Ubuntu 22.04, 24.04 und 26.04. Andere Linux-Systeme unterstützt Playwright nicht offiziell. Ohne `apt` bricht `install-deps` ab: Frag deinen Agenten nach den Systempaketen.
 - **Windows:** Blockiert PowerShell `npx`, nimm `npx.cmd`.
-- **„error while loading shared libraries“** (Linux): Systempakete fehlen. Nimm den Befehl mit `--with-deps`.
 - **Der Download bricht ab:** Oft blockt ein Firmennetz. Nimm ein anderes Netz oder setz `HTTPS_PROXY` ([Anleitung](https://playwright.dev/docs/browsers#install-behind-a-firewall-or-a-proxy)).
 - **Jede Playwright-Version braucht ihren eigenen Browser.** In `e2e/` installiert der Agent Playwright erst in Schritt 6a. Nimmt er dort eine neuere Version, lädt er den passenden Browser nach.
 
-**1.9 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig.
-Nach der Anmeldung fragt Render gleich, welche Art von Dienst du anlegen willst. **Hör hier auf** und schließ die Seite, ohne etwas zu wählen. Dein Konto ist fertig, auch wenn es nicht so aussieht. Den Dienst legst du in Schritt 6a an, mit *New → Blueprint*.
+**E · Neu starten und prüfen.** Beende den Agenten und starte ihn mit dem Befehl aus der Spalte „Beenden → Weiter“. Er öffnet dein letztes Gespräch wieder. Prüf dann beides: `vordix` ist verbunden, und `grill-me` steht in der Liste. Zum Test von Vordix:
 
-**Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable. Wie das zusammenhängt, steht in Schritt 6a unter „Secrets: lokal und auf Render“. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
+```text
+Prüf das npm-Paket skills mit Vordix. Welche Version soll ich nehmen?
+```
 
-**Check in einer Minute, dann erster Commit.** Lies die Liste von `git status`, bevor du weitermachst: Die Skills und `skills-lock.json` sind dabei, `.env` und andere Secrets nicht.
+- **Etwas fehlt nach dem Neustart?** Bist du im Projektordner? OpenCode läuft mit einem Dienst im Hintergrund: `opencode reload` lädt ihn neu.
+- **Copilot in VS Code:** Befehlspalette → *MCP: Add Server* → *HTTP* → Adresse eingeben. Die Skills-Befehle sind gleich. Nimm danach einen neuen Chat.
+- **Andere Desktop-App oder IDE-Erweiterung:** Codex und Antigravity lesen dort dieselbe Einstellung. Starte die App neu.
+
+**F · Erster Commit.** Lies die Liste von `git status`, bevor du weitermachst: Die Skills und `skills-lock.json` sind dabei, `.env` und andere Secrets nicht.
 
 ```bash
 gh auth status
@@ -267,13 +299,23 @@ git --version
 git status
 git add -A
 git commit -m "Setup"
+```
+
+Hat dein Agent den Commit gemacht, fragt er dich vor dem Push:
+
+```bash
 git push
 ```
+
+**1.9 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig.
+Nach der Anmeldung fragt Render gleich, welche Art von Dienst du anlegen willst. **Hör hier auf** und schließ die Seite, ohne etwas zu wählen. Dein Konto ist fertig, auch wenn es nicht so aussieht. Den Dienst legst du in Schritt 6a an, mit *New → Blueprint*.
+
+**Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable. Wie das zusammenhängt, steht in Schritt 6a unter „Secrets: lokal und auf Render“. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
 
 Hakt etwas:
 
 ```text
-Lies WORKSHOP-ABLAUF.md und hilf mir bei Schritt 1.5. Prüf jeden Schritt mit einem Befehl.
+Hilf mir bei Schritt 1.5 aus WORKSHOP-ABLAUF.md.
 ```
 
 **Fertig, wenn:** `gh auth status` grün ist, dein Agent `vordix` und `grill-me` kennt, `e2e/proof/check.png` die Seite von Playwright zeigt und der Commit „Setup“ auf GitHub liegt, mit den Skills und `skills-lock.json`.
@@ -493,8 +535,17 @@ Pro Task derselbe Ablauf:
 Der Task liegt schon im Template: `docs/05-Tasks/epic-00-grundgeruest/t00-walking-skeleton/`. Dort steht, was zum Grundgerüst gehört.
 
 ```text
-Setz den Task t00-walking-skeleton um. Prüf zuerst selbst die Werkzeuge und Pakete für den Stack aus ADR-001-Stack.md mit Vordix und installier sie, dazu den Browser für Playwright. Gib den Task dann nach AGENTS.md an die Sub-Agents. Sag mir Bescheid, wenn „PR ok“ grün ist. Ich merge selbst. Führ mich danach Punkt für Punkt durch „Live auf Render“.
+Mach Schritt 6a aus WORKSHOP-ABLAUF.md: das Walking Skeleton.
 ```
+
+**Auftrag an den Agenten für 6a:**
+1. Prüf, ob Stack (`ADR-001-Stack.md`) und Task-Baum freigegeben sind. Fehlt eins, nenn der Person den Schritt und hör auf.
+2. Frag sie nach dem Namen des Dienstes („Live auf Render“, Punkt 1).
+3. Prüf selbst, in der Haupt-Session, die Werkzeuge und Pakete für den Stack mit Vordix und installier sie danach, dazu den Browser für Playwright.
+4. Gib den Task `t00-walking-skeleton` nach `AGENTS.md` an die Sub-Agents: erst `implementer`, dann `reviewer`.
+5. Sag der Person Bescheid, wenn „PR ok“ grün ist. Sie mergt selbst, du nie.
+6. Führ sie nach dem Merge Punkt für Punkt durch „Live auf Render“. Was dort „Du“ heißt, macht sie.
+7. Halte an, wenn etwas nicht wie geplant geht, und sag, was du brauchst.
 
 #### Live auf Render
 
@@ -584,8 +635,16 @@ GitHub Actions braucht nur den Deploy-Hook. Braucht ein Job später mehr, kommt 
 ### 6b · Features
 
 ```text
-Arbeite die Tasks in docs/05-Tasks/ in der Reihenfolge von depends_on ab, unabhängige parallel, höchstens zwei gleichzeitig, wie in docs/00-Start/Arbeiten-mit-Sub-Agents.md. Leg Branch oder Worktree je Task selbst an, und prüf und installier neue Pakete selbst, bevor du einen Task an die Sub-Agents gibst. Pro Task: Test rot, Code, Test grün, aufräumen, Doku, State-Datei mit Output, Commit. Halte an, wenn ein Task nicht wie geplant geht.
+Mach Schritt 6b aus WORKSHOP-ABLAUF.md: die Features.
 ```
+
+**Auftrag an den Agenten für 6b:**
+1. Prüf, ob 6a fertig ist (Ende von 6a). Ist das Walking Skeleton nicht live, sag es und hör auf.
+2. Arbeite die Tasks in `docs/05-Tasks/` in der Reihenfolge von `depends_on` ab, unabhängige parallel, höchstens zwei gleichzeitig, wie in `docs/00-Start/Arbeiten-mit-Sub-Agents.md`.
+3. Leg Branch oder Worktree je Task selbst an. Prüf neue Pakete mit Vordix und installier sie selbst, bevor du einen Task an die Sub-Agents gibst.
+4. Pro Task gilt der Ablauf am Anfang von Schritt 6: Test rot, Code, Test grün, aufräumen, Doku, State-Datei mit echtem Output, Commit, PR, Review.
+5. Melde jeden PR mit grünem „PR ok“. Die Person mergt, außer sie hat den Schnellmodus selbst eingeschaltet (Schritt 7).
+6. Halte an, wenn ein Task nicht wie geplant geht.
 
 Wie du mit Sub-Agents arbeitest, steht unten unter „Sub-Agents“. Eine Session pro Task oder pro Runde paralleler Tasks, dann frisch starten.
 Sollen die Merges schneller gehen, lies „Schnellmodus“ in Schritt 7.
@@ -674,8 +733,13 @@ Optional, aber im echten Projekt Pflicht: eine Branch-Regel (Ruleset) für `main
 Ablauf: PR gemergt → volle Suite (Chromium) → Gitleaks (ganze Git-Historie) und Trivy (Pakete und Konfiguration, mit `Dockerfile` auch das Image) → alle Checks grün → Job „Deploy auf Render“ ruft den Deploy-Hook mit dem Commit auf → Healthcheck → live. Kein Release-Tag nötig. Im Probelauf dauerte der Lauf knapp 3 Minuten (168–179 s). Kommen mehrere Merges schnell nacheinander, überspringt GitHub wartende Läufe; der neueste Lauf deployt dann alle Änderungen zusammen.
 
 ```text
-Zeig mir mit gh run list den letzten Lauf „Main“ auf main und ob Render diese Version deployt hat. Ist etwas rot, erklär mir den Fehler und schlag einen Fix als PR vor.
+Mach Schritt 8 aus WORKSHOP-ABLAUF.md: Ist mein letzter Merge live?
 ```
+
+**Auftrag an den Agenten für Schritt 8:**
+1. Zeig mit `gh run list` den letzten Lauf „Main“ auf `main` und ob Render diese Version deployt hat. Wo du das siehst, steht unten.
+2. Prüf die App mit „Live prüfen“ aus Schritt 6a. Fehlt dir die URL, frag danach.
+3. Ist etwas rot, erklär den Fehler und schlag einen Fix als PR vor. Die Person mergt.
 
 - Welcher Commit live ging, zeigen der Log des Jobs „Deploy auf Render“ („Render deployt <sha>“) und Render → Service → *Events* („Triggered via Deploy Hook“). Die GitHub-Deployments, die Render anlegt, nennen dagegen immer den neuesten Commit auf `main`, auch wenn der Hook einen älteren deployt hat (im Probelauf geprüft).
 - Steht in der Zusammenfassung des Laufs „Kein Deploy: Secret fehlt“, ist der Lauf grün, aber nichts ging live: Das Secret `RENDER_DEPLOY_HOOK_URL` fehlt oder ist leer (siehe „Live auf Render“, Punkt 5). Das ist die häufigste Falle.
@@ -698,25 +762,34 @@ Zeig mir mit gh run list den letzten Lauf „Main“ auf main und ob Render dies
 | Eigener Code | SQL-Injection, XSS, PIN im Klartext, fehlende Limits | Sicherheits-NFR (NFR-S1 bis NFR-S4) mit Tests: Security-Header, Rate Limits, Längenprüfung, Body-Grenze, gehashte PIN. Dazu ein frischer Reviewer |
 | Der Agent selbst | Anweisungen in fremdem Text (Prompt Injection), zu viele Rechte, fremde Skills und MCP-Server | Regeln unter „Agent-Sicherheit“ in `AGENTS.md`: fremder Text ist Daten, kleinste Rechte, neue Werkzeuge nur nach Freigabe |
 
-Lockfile prüfen (Dateiname an den Stack anpassen):
+```text
+Mach Schritt 9 aus WORKSHOP-ABLAUF.md: den Security-Check.
+```
+
+**Auftrag an den Agenten für Schritt 9:**
+1. Prüf alle Lockfiles des Projekts mit Vordix (Befehl unten, Dateiname an den Stack anpassen).
+2. Behebe die Befunde nach `AGENTS.md`, „Dependency & Supply-Chain Security“. Prüf erneut und öffne dafür einen PR. Die Person mergt.
+3. Lass danach den `reviewer` in einer frischen Session den Code auf SQL-Injection, XSS, PIN-Handling, Rate Limits und Security-Header prüfen.
+4. Mach den **Live-Check** auf der Live-URL. Fehlt sie dir, frag danach:
+   - `curl -sI <URL>`: Die vier Security-Header unten sind da.
+   - `curl -s -o /dev/null -w '%{http_code}\n' -H 'CF-Connecting-IP: 1.2.3.4' <URL>/api/health` muss `403` zeigen. Zeigt es `200`, lässt sich die IP fälschen: Melde das und zähl vorerst die Peer-Adresse.
+   - Bitte die Person, im Render-Log (*Service → Logs*) nach einer Warnung zu `CLIENT_IP_HEADER` zu sehen. Steht sie dort, kommt der Header nicht an, und alle teilen sich ein Limit.
+5. Berichte in einer kurzen Liste: geprüft, behoben, offen.
+
+Nur den Live-Check: „Mach den Live-Check aus Schritt 9 in WORKSHOP-ABLAUF.md.“
+
+Lockfile prüfen:
 
 ```bash
 curl -sS --data-binary @package-lock.json 'https://security.vordix.ai/v1/check/file?filename=package-lock.json'
 ```
 
-```text
-Prüf alle Lockfiles mit Vordix, behebe die Befunde, prüf erneut und öffne dafür einen PR. Lass danach den reviewer in einer frischen Session den Code auf SQL-Injection, XSS, PIN-Handling, Rate Limits und Security-Header prüfen.
-```
-
-**Security-Header** sagen dem Browser, welche Angriffe er blocken soll. `Content-Security-Policy` lässt nur Skripte von der eigenen Seite laufen und stoppt so die meisten XSS-Angriffe. `Strict-Transport-Security` erzwingt HTTPS, `X-Content-Type-Options: nosniff` verhindert falsch gedeutete Dateien, `frame-ancestors 'none'` verbietet das Einbetten in fremde Seiten (Clickjacking). Prüfen: `curl -sI <URL>` oder Mozilla HTTP Observatory.
+**Security-Header** sagen dem Browser, welche Angriffe er blocken soll. `Content-Security-Policy` lässt nur Skripte von der eigenen Seite laufen und stoppt so die meisten XSS-Angriffe. `Strict-Transport-Security` erzwingt HTTPS, `X-Content-Type-Options: nosniff` verhindert falsch gedeutete Dateien, `frame-ancestors 'none'` verbietet das Einbetten in fremde Seiten (Clickjacking). Prüfen: der Live-Check oben oder Mozilla HTTP Observatory.
 
 **Rate Limits** begrenzen, wie oft eine IP einen Endpunkt aufrufen darf. Ohne sie flutet ein Skript das Board oder rät eine kurze PIN in Minuten. Antwort über dem Limit: `429` mit `Retry-After`.
-- Welche IP? Vor Render steht Cloudflare. Die echte IP steht in `CF-Connecting-IP`; Cloudflare setzt den Header selbst. Im Probelauf wies Cloudflare einen gefälschten Wert mit `403` ab. Render sagt das aber nirgends zu, darum prüfst du es nach dem ersten Deploy (unten). `X-Forwarded-For` dagegen schreibt der Client selbst: Wer ihn zählt, hat kein Limit. Im Probelauf fand erst der Reviewer diese Lücke.
+- Welche IP? Vor Render steht Cloudflare. Die echte IP steht in `CF-Connecting-IP`; Cloudflare setzt den Header selbst. Im Probelauf wies Cloudflare einen gefälschten Wert mit `403` ab. Render sagt das aber nirgends zu, darum prüft es der Live-Check oben nach dem ersten Deploy. `X-Forwarded-For` dagegen schreibt der Client selbst: Wer ihn zählt, hat kein Limit. Im Probelauf fand erst der Reviewer diese Lücke.
 - IPv6 zählt pro `/64`-Netz. Ein Anschluss bekommt Milliarden Adressen; pro Adresse gezählt gäbe es unbegrenzte PIN-Versuche.
 - Im Raum teilen sich alle Handys eine öffentliche IP. Darum 120 Anfragen pro Minute für Gäste, nicht 10.
-- Prüfen nach dem ersten Deploy:
-  - `curl -s -o /dev/null -w '%{http_code}\n' -H 'CF-Connecting-IP: 1.2.3.4' <URL>/api/health` muss `403` zeigen. Zeigt es `200`, lässt sich die IP fälschen: Melde das und zähl vorerst die Peer-Adresse.
-  - Im Render-Log (*Service → Logs*) darf keine Warnung zu `CLIENT_IP_HEADER` stehen. Steht sie dort, kommt der Header nicht an, und alle teilen sich ein Limit.
 
 **Eingaben, die Datenbank und Anzeige brechen:**
 - **NUL-Zeichen** (`\x00`): Postgres lehnt es in Text ab. Ungeprüft wird daraus ein `500`. Im Probelauf passierte das an drei Stellen.
@@ -746,8 +819,14 @@ Die Admin-PIN kommt aus einer Env-Variable, wird nur gehasht verglichen und steh
 Ablauf: neue Anforderung als Datei unter `docs/03-Requirements/` → Agent legt den Task an, du gibst frei → Test zuerst, dann Code → Doku im selben PR → Pipeline grün, du mergst → Render deployt → live testen.
 
 ```text
-Neue Anforderung: <Feature in einem Satz>. Schreib sie mit prüfbarem Akzeptanzkriterium als eigene Datei nach _TEMPLATE-requirement.md, verlinke sie in Requirements.md, leg den Task nach _TEMPLATE-task an und zeig ihn mir zur Freigabe. Arbeite ihn danach wie in Schritt 6 ab, bis er live ist.
+Mach Schritt 10 aus WORKSHOP-ABLAUF.md. Neues Feature: <ein Satz>.
 ```
+
+**Auftrag an den Agenten für Schritt 10:**
+1. Schreib die Anforderung mit prüfbarem Akzeptanzkriterium als eigene Datei nach `_TEMPLATE-requirement.md` und verlinke sie in `Requirements.md`.
+2. Leg den Task nach `_TEMPLATE-task` an und zeig beides zur Freigabe. Ohne „ja“ schreibst du keinen Code.
+3. Arbeite den Task danach wie in 6b ab. Die Person mergt.
+4. Prüf nach dem Merge mit „Live prüfen“ aus Schritt 6a, ob das Feature live ist.
 
 Beispiele: Export als CSV, ein Filter, Dark Mode. Ruf die Live-URL vor dem Test einmal auf, damit der Dienst wach ist.
 
@@ -816,14 +895,14 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 | Die neue Version ist kaputt | Render → Service → *Events* → *Rollback* auf die letzte gute Version. Dann den Fehler mit einem Revert-PR beheben (`git revert <sha>`), nie direkt auf `main`. |
 | Ein Test-Job läuft nie, oder der Check bricht mit „… fehlt, darum liefen nicht alle Tests“ ab | Pfade und Befehle in den Workflows an den Stack anpassen. |
 | `/vision` oder ein anderer Schritt-Skill startet nicht | Agent im Projektordner neu starten. Den Aufruf für deinen Agenten zeigt die Tabelle unter „Aufrufregeln“, dort steht auch der Satz, der immer geht. |
-| `/grill-me` startet nicht | Hilfs-Skills installieren (siehe „Skills“). |
+| `/grill-me` startet nicht | `/workshop-setup` noch einmal aufrufen: Er findet, was fehlt (Schritt 1.8). |
 | Obsidian zeigt einen leeren Vault | *Open folder as vault* mit `docs/` wählen, nicht *Create new vault*. Den leeren Unterordner löschen (Schritt 1.5). |
 | Der Agent sieht den Vault nicht | Vault in `docs/` im Repo nutzen oder den Prompt aus 1.5 stellen. |
 | Der Agent erfindet ein Paket oder meldet „fertig“ ohne Beweis | Vordix vor jedem Install. Echten Test-Output in der State-Datei verlangen. |
 | Der Agent baut ungefragte Extras | Auf Task-Datei und Non-Goals verweisen. |
 | Der Beweis-Test ist rot, aber die App läuft | Die Meldung nennt den Grund: Seite zu breit, Fehler in der Konsole oder ein Befund zur Barrierefreiheit. Die Seite reparieren, nicht den Test. Hilfe: `docs/00-Start/Test-Regeln.md`, „Beweis-Test“. |
 | Playwright meldet „Executable doesn't exist“ | Der Browser passt nicht zur installierten Version. Ab Schritt 6a: `cd e2e && npx playwright install chromium`. |
-| Playwright meldet „error while loading shared libraries“ | Unter Linux fehlen Systempakete. In Schritt 1 nimm den Befehl aus 1.8. Ab Schritt 6a im eigenen Terminal: `cd e2e && npx playwright install --with-deps chromium` (fragt nach `sudo`). |
+| Playwright meldet „error while loading shared libraries“ | Unter Linux fehlen Systempakete. In Schritt 1 nimm den Befehl mit `install-deps` aus 1.8, D. Ab Schritt 6a im eigenen Terminal: `cd e2e && npx playwright install --with-deps chromium` (fragt nach `sudo`). |
 | Die Pipeline meldet, dass das Skript `lint` oder `test` fehlt | Das Skript in der `package.json` des genannten Ordners ergänzen. `frontend/` braucht beide, `e2e/` nur `lint`. |
 | Ein PR zeigt gar keine Checks | Er hat einen Konflikt mit `main`. Sag dem Agenten: „Hol main in den Branch und lös die Konflikte.“ |
 | Der Git-Stand ist durcheinander | `git status` ansehen. `git stash -u` legt Änderungen ohne Commit zur Seite, `git stash pop` holt sie zurück. Sonst den Agenten fragen, bevor du etwas löschst. |
