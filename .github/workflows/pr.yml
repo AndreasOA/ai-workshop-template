@@ -1,11 +1,14 @@
 # PR pipeline: fast feedback for AI-written changes.
 # Runs only the parts a PR touches. A change to a shared part (dependencies, test setup, CI) runs everything.
-# Adapt the paths and commands to the stack in docs/02-Architektur/ADR-001-Stack.md.
+# The walking skeleton (task t00-walking-skeleton) adapts the paths and commands to the stack in
+# docs/02-Architektur/ADR-001-Stack.md.
 name: PR Checks
 
 on:
+  # No branches filter: a stacked PR (its base is another PR's branch, not main) needs the same checks,
+  # otherwise it gets no "PR ok" at all. The jobs compare with github.base_ref, so they see only the
+  # commits of this PR, whatever its base is.
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
