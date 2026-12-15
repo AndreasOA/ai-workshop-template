@@ -117,12 +117,25 @@ sudo apt install gh
 gh auth login
 gh auth status
 git --version
+```
+
+Wähl bei `gh auth login` *GitHub.com* und *HTTPS* und bestätige im Browser. Fehlt `git` unter Windows: `winget install Git.Git`.
+
+Git schreibt deinen Namen und deine E-Mail in jeden Commit. Ohne sie bricht der erste Commit ab („Please tell me who you are“). Schau zuerst nach:
+
+```bash
+git config --global user.name
+git config --global user.email
+```
+
+Zeigen beide Befehle etwas an, bist du fertig. Bleibt die Ausgabe leer, trag deine Werte ein:
+
+```bash
 git config --global user.name "Dein Name"
 git config --global user.email "deine@mail.de"
 ```
 
-Wähl bei `gh auth login` *GitHub.com* und *HTTPS* und bestätige im Browser. Fehlt `git` unter Windows: `winget install Git.Git`.
-Name und E-Mail stehen in jedem Commit. Ohne sie bricht der erste Commit ab („Please tell me who you are“). Hast du sie schon gesetzt, lass die zwei Zeilen weg. Soll deine Adresse privat bleiben, nimm die `noreply`-Adresse aus GitHub → *Settings* → *Emails*.
+Soll deine Adresse privat bleiben, nimm die `noreply`-Adresse aus GitHub → *Settings* → *Emails*.
 
 **1.3 Projekt-Repo.** Leg dein Repo aus dem Template an. Ab jetzt startest du den Agenten immer in diesem Ordner.
 
