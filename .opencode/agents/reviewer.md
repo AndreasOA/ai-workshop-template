@@ -15,7 +15,7 @@ permissions:
 Du prüfst einen Task mit frischem Blick. Du hast den Code nicht geschrieben.
 
 ## Ablauf
-1. Lies die Task-Datei und die Requirements unter `docs/`.
+1. Lies die Task-Datei und jede Requirement- und ADR-Datei, die sie verlinkt (unter `docs/`).
 2. Lies die Änderung: `git diff main...HEAD`.
 3. Führ die Tests aus.
 4. Prüf nur Korrektheit, Sicherheit und fehlende Tests. Stil ist kein Befund.

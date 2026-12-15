@@ -9,6 +9,19 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 - **Reihenfolge:** Architektur und Stack (Schritt 4) → Task-Baum (Schritt 5) → Walking Skeleton (Schritt 6a) → Features (Schritt 6b).
 - **Walking Skeleton ist der erste Task:** `epic-00-grundgeruest/t00-walking-skeleton` bringt das leere Grundgerüst mit Pipeline und Render-Deploy live. Erst danach kommen Features, jedes als eigener PR bis live.
 
+## Schritt-Skills
+Die Schritte 2 bis 5 haben je einen Skill unter `.agents/skills/`: `vision`, `requirements`, `design`, `architecture`, `task-tree`. Wie die Person sie in ihrem Agenten aufruft, steht in `WORKSHOP-ABLAUF.md`, „Aufrufregeln“.
+- **Nur die Person startet sie,** mit dem Aufruf oder mit „Nutze den Skill `<name>`“. Starte sie nie von selbst. Passt ein Schritt gerade, nenn ihr den Aufruf.
+- **`brainstorming` läuft nur in Schritt 2 über `vision`.** Starte es in keinem anderen Schritt, auch wenn seine Beschreibung das verlangt. Nichts kommt nach `docs/superpowers/`: Pläne und Entscheidungen stehen im Vault.
+
+Gemeinsame Regeln für alle fünf:
+- **Grenzen und Vorgaben:** `docs/00-Start/Workshop-Grenzen.md` trennt beides. Was du selbst ableitest, ist immer nur eine Vorgabe, die die Person ändern darf, nie eine feste Grenze.
+- **Nichts voraussetzen:** Die Skills passen zu jeder Idee. Nimm Gerät, Rollen und Beispiele aus Vision und Requirements dieses Projekts.
+- **Hilfs-Skill fehlt** (`brainstorming`, `grilling`, `domain-modeling`, `frontend-design`): Sag es in einem Satz und mach ohne ihn weiter. Interview heißt dann: Runden mit nummerierten Fragen, je mit deiner Empfehlung, so dass „ja“ reicht, bis alles klar ist. Installier ihn nicht selbst. Als Plugin hat er ein Präfix, z. B. `superpowers:brainstorming`.
+- **Schon freigegeben?** Dann frag, was sich ändern soll, statt neu anzufangen.
+- **Eigene Entscheidungen nennen:** Liste vor jeder Freigabe auf, was du entschieden hast, ohne dass die Person es gesagt hat.
+- **Freigabe vor Commit:** Committe erst nach dem „ja“ und nur die Dateien, die der Skill nennt. Push erst nach Rückfrage.
+
 ## Arbeitsweise mit Sub-Agents
 - Rollen-Dateien liegen je Agent bereit: `.claude/agents/`, `.codex/agents/` (ohne `hauptsession`), `.opencode/agents/`, `.agents/agents/` (Antigravity), `.github/agents/` (Copilot), `.gemini/agents/` (Gemini CLI, nur `implementer` und `reviewer`).
 - **Session + Sub-Agents:** Arbeitest du als normale Haupt-Session, gib jeden Task, auch `t00`, an den Sub-Agenten `implementer` und lass ihn danach vom Sub-Agenten `reviewer` prüfen. Lies selbst nur deren Zusammenfassung und die State-Datei.
@@ -20,9 +33,10 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
   - **Task-Datei** `<task-id>.md`, z. B. `t00-walking-skeleton.md`: YAML-Frontmatter mit `status`, `epic`, `depends_on`, `gates` und die 4 Pflichtteile (Ist-Zustand, Zielzustand, Verifikation, Ansatz).
   - **State-Datei** `<task-id>-state.md`: aktueller Fortschritt, Gates, Beweis-Outputs und Resume-Point für die nächste Session.
   - Die Epic-Datei heißt wie der Epic-Ordner (`epic-01-kern.md`). Ein Epic ist erst fertig, wenn alle Tasks darin fertig sind.
-  - Verweise sind Wikilinks, auch im Frontmatter: `epic: "[[epic-01-kern]]"`, `depends_on: ["[[t00-walking-skeleton]]"]`. Im Text verlinkst du Requirements und Architektur, z. B. `[[Requirements]]`. Jeder Link ist eine Linie im Graph.
+  - Verweise sind Wikilinks, auch im Frontmatter: `epic: "[[epic-01-kern]]"`, `depends_on: ["[[t00-walking-skeleton]]"]`. Im Text verlinkst du genau die Requirements und ADRs, die der Task umsetzt, z. B. `[[NFR-S2-Rate-Limits]]`, `[[ADR-001-Stack]]`. Jeder Link ist eine Linie im Graph.
   - Neuer Task: Ordner `_TEMPLATE-task/` kopieren und Ordner und Dateien auf die Task-ID umbenennen.
-- Lies vor jedem Task zuerst `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, `docs/03-Requirements/Requirements.md` sowie Task-Datei **und** State-Datei des jeweiligen Task-Ordners. Bei Frontend-Tasks zusätzlich `docs/04-Design/DESIGN.md` und das passende Mockup unter `docs/04-Design/mockups/`.
+- **Requirements und Entscheidungen sind einzelne Dateien:** je FR und NFR eine unter `docs/03-Requirements/FR/` oder `NFR/`, mit ihren Akzeptanzkriterien; `Requirements.md` ist der Index. Je Entscheidung ein `docs/02-Architektur/ADR-00N-<thema>.md`, verlinkt in `Architektur.md`.
+- Lies vor jedem Task zuerst `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, `docs/03-Requirements/Requirements.md` sowie Task-Datei **und** State-Datei des jeweiligen Task-Ordners, dazu jede Requirement- und ADR-Datei, die die Task-Datei verlinkt. Bei Frontend-Tasks zusätzlich `docs/04-Design/DESIGN.md` und das passende Mockup unter `docs/04-Design/mockups/`.
 
 ## Leitplanken für die Produktidee
 - Das Produkt braucht ein **web-basiertes Frontend und ein Backend** (eine API mit Daten).
@@ -53,7 +67,7 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 2. **Test-First (TDD):** Schreibe für neue Backend-Endpunkte und Business-Regeln zuerst fehlschlagende Unit-Tests (RED), dann die minimale Implementierung (GREEN). Räum danach auf (REFACTOR): Duplikate raus, klare Namen, kleine Funktionen. Die Tests bleiben dabei grün.
 3. **Verifikation & Handover (State-Datei):** Ein Task ist erst `done`, wenn alle Gates in der Task-Datei grün sind. Trage den echten Test-Output und Commit-Hash in die State-Datei ein, bevor du `status: done` in der Task-Datei setzt. Das passiert im PR, vor dem Merge. Was erst live prüfbar ist (die Render-URL), prüft die Person nach dem Merge. Werte für `status`: `scheduled`, `in_progress`, `blocked`, `done`. Übliche Gates: `packages_checked`, `tests_red`, `tests_green`, `build_green`, `e2e_green`, `pr_ok`, `verified`.
 4. **Playwright-Qualität:** Nutze `getByRole`, `getByLabel`, `getByTestId`. Niemals `waitForTimeout(...)`. Jeder E2E-Test legt seine eigenen Testdaten an und hängt von keinem anderen ab. Nur der Test für den Login meldet sich über die Oberfläche an; alle anderen holen die Sitzung per API (`request`), denn der Klick vor dem Laden von React ging im Probelauf unter Last verloren. Lass einen neuen E2E-Test einmal mit `--repeat-each=20` laufen. Ein einmal roter Lauf ohne Ursache wird ein eigener Task, kein Rerun.
-5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden. Ein neues Secret bekommt seinen Namen in `.env.example` und unter `envVars` in `render.yaml` (`sync: false`), nie seinen Wert. Die Sicherheits-NFR in `Requirements.md` gelten immer: Security-Header ab dem Walking Skeleton, Rate Limit und Längenprüfung für jeden neuen Schreib-Endpunkt, jeweils mit Test.
+5. **Sicherheit:** Niemals Secrets, Tokens oder Klartext-PINs ins Repo, Logs oder Frontend-Bundle schreiben. Nur parametrisierte SQL-Queries verwenden. Ein neues Secret bekommt seinen Namen in `.env.example` und unter `envVars` in `render.yaml` (`sync: false`), nie seinen Wert. Die Sicherheits-NFR (`docs/03-Requirements/NFR/`, NFR-S1 bis NFR-S4) gelten immer: Security-Header ab dem Walking Skeleton, Rate Limit und Längenprüfung für jeden neuen Schreib-Endpunkt, jeweils mit Test.
 6. **Doku synchron halten:** Aktualisiere nach Änderungen `docs/06-Knowledge-Base/Technische-Doku.md` bzw. `Fachliche-Doku.md`.
 7. **Du mergst nie selbst:** Bei grünem „PR ok“ meldest du den PR als bereit, mit Link und einer Zusammenfassung in drei Sätzen. Den Merge macht die Person.
 
