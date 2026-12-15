@@ -55,11 +55,11 @@ npx -y skills@1.10.1 add anthropics/skills -s frontend-design -a DEIN-AGENT --co
 **Lies den ganzen Ordner, bevor du den Agenten wieder startest.** Ein Skill ist eine Anweisung an deinen Agenten, also ein Weg für Prompt Injection, und er bringt mehr mit als seine `SKILL.md`: Skripte, Vorlagen, weitere Texte. Dein Lesen ist die Freigabe, die `AGENTS.md` verlangt.
 
 ```bash
-git status --short -uall    # jede neue Datei
+git status --short -uall
 git grep --untracked -nE "curl|wget|fetch\(|https?://|exec(File)?\(|spawn\(" -- .agents/skills .claude/skills
 ```
 
-Der zweite Befehl zeigt, wo ein Skill ins Netz geht oder Programme startet. Bekannt ist: `brainstorming` enthält einen lokalen Vorschau-Server, dessen Seite ein Logo von außen lädt. `/vision` startet ihn nicht. Gefällt dir ein Skill nicht, lösch ihn: `npx -y skills@1.10.1 remove <name>`.
+Der erste Befehl zeigt jede neue Datei. Der zweite zeigt, wo ein Skill ins Netz geht oder Programme startet. Bekannt ist: `brainstorming` enthält einen lokalen Vorschau-Server, dessen Seite ein Logo von außen lädt. `/vision` startet ihn nicht. Gefällt dir ein Skill nicht, lösch ihn: `npx -y skills@1.10.1 remove <name>`.
 Die Skill-Ordner und `skills-lock.json` kommen in den Commit „Setup“. Die Lock-Datei hält Quelle, Commit und Prüfsumme jedes Skills fest.
 
 Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-skills@claude-plugins-official`. Nimm pro Agent nur einen Weg, sonst gibt es jeden Skill doppelt. Mit Plugin hat der Aufruf ein Präfix, z. B. `/superpowers:systematic-debugging`.
@@ -114,10 +114,12 @@ winget install GitHub.cli
 # Linux
 sudo apt install gh
 
-gh auth login      # GitHub.com, HTTPS, im Browser bestätigen
+gh auth login
 gh auth status
-git --version      # fehlt git: Windows winget install Git.Git
+git --version
 ```
+
+Wähl bei `gh auth login` *GitHub.com* und *HTTPS* und bestätige im Browser. Fehlt `git` unter Windows: `winget install Git.Git`.
 
 **1.3 Projekt-Repo.** Leg dein Repo aus dem Template an. Ab jetzt startest du den Agenten immer in diesem Ordner.
 
@@ -147,22 +149,25 @@ Zugriff außerhalb des Projekts: Claude Code `--add-dir`, Codex `--add-dir` oder
 **Werkzeuge prüfen.** Der Skills-Installer braucht Node.js ab 22.20. Den Rest schaust du nur an, denn den Stack entscheidest du erst in Schritt 4, und installiert wird er in Schritt 6a.
 
 ```bash
-node --version       # die Workflows der Vorlage nutzen 26
-python3 --version    # Windows: py --version; die Vorlage nutzt 3.15
-uv --version         # falls schon da
-docker info          # Fehler „Cannot connect“: installiert, aber nicht gestartet
+node --version
+python3 --version
+uv --version
+docker info
 ```
+
+Die Workflows der Vorlage nutzen Node 26 und Python 3.15. Unter Windows heißt der zweite Befehl `py --version`.
 
 - **Node fehlt oder ist zu alt:** über `nvm` ([Anleitung](https://github.com/nvm-sh/nvm#git-install), Abschnitt „Git Install“), unter Windows `winget install CoreyButler.NVMforWindows`. Dann `nvm install 26` und `nvm use 26`.
 - **Python** kommt in 6a über `uv` (`brew install uv`, `winget install astral-sh.uv` oder `pipx install uv`), falls dein Stack es braucht. Das Python des Systems bleibt, wie es ist.
 - **`uv` ist alt:** Dann kennt es neue Python-Versionen nicht. Frag Vordix nach der Version und nimm `uv self update <version>`. Kam `uv` über einen Paketmanager, aktualisierst du es dort, z. B. `brew upgrade uv`.
-- **Docker** ist kein Muss. Du brauchst es nur für ein `Dockerfile` oder eine lokale Datenbank im Container.
+- **Docker** ist kein Muss. Du brauchst es nur für ein `Dockerfile` oder eine lokale Datenbank im Container. Meldet `docker info` „Cannot connect“, ist es installiert, aber nicht gestartet.
 
 Der Agent darf Node über `nvm` und Python über `uv` auch selbst installieren, wenn du zustimmst.
 
 **Vordix und Skills einrichten.** Mach das vor dem ersten richtigen Gespräch: Ein Agent lädt neue MCP-Server und Skills sicher erst beim Start, und jetzt kostet der Neustart nichts.
 
 1. **Vordix eintragen.** Beende den Agenten, falls er läuft. Gib im Terminal, im Projektordner, den Befehl aus der Tabelle ein. Die Adresse ist immer `https://security.vordix.ai/mcp`.
+   **Gemini CLI:** Starte vorher einmal `gemini` im Projektordner, bestätige, dass du dem Ordner vertraust, und beende es mit `/quit`. Sonst lehnt `gemini mcp add` ab („untrusted workspace“).
 2. **Agenten starten und testen.** Er soll Vordix aufrufen und eine Version nennen:
 
    ```text
@@ -180,7 +185,7 @@ Der Agent darf Node über `nvm` und Python über `uv` auch selbst installieren, 
 | Copilot CLI | `copilot mcp add --transport http vordix https://security.vordix.ai/mcp` | `github-copilot`, `.agents/skills/` | `/exit` → `copilot --continue` | `/mcp list`, `/skills list` |
 | Gemini CLI | `gemini mcp add --transport http vordix https://security.vordix.ai/mcp` | `gemini-cli`, `.agents/skills/` | `/quit` → `gemini --resume latest` | `/mcp list`, `/skills list` |
 
-- **Du hast schon einen Eintrag `vordix` für alle Projekte?** Claude Code (`--scope local`), OpenCode und Gemini CLI schreiben nur für dieses Projekt; der alte bleibt. Codex, Antigravity und Copilot schreiben für alle Projekte: Nimm dort einen anderen Namen, z. B. `vordix-workshop`, sonst ist der alte weg.
+- **Du hast schon einen Eintrag `vordix` für alle Projekte?** Claude Code (`--scope local`), OpenCode und Gemini CLI schreiben nur für dieses Projekt; der alte bleibt. Codex, Antigravity und Copilot schreiben für alle Projekte: Nimm dort einen anderen Namen, z. B. `vordix-workshop`. Denselben Namen überschreibt Codex, und Copilot lehnt ihn ab.
 - OpenCode legt `opencode.json` an, Gemini CLI `.gemini/settings.json`. Darin steht nur die Adresse, kein Secret. Beide kommen in den Commit.
 - **Etwas fehlt nach dem Neustart?** Bist du im Projektordner? OpenCode läuft mit einem Dienst im Hintergrund: `opencode reload` lädt ihn neu.
 - **Copilot in VS Code:** Befehlspalette → *MCP: Add Server* → *HTTP* → Adresse eingeben. Die Skills-Befehle sind gleich. Nimm danach einen neuen Chat.
@@ -191,13 +196,12 @@ Nach der Anmeldung fragt Render gleich, welche Art von Dienst du anlegen willst.
 
 **Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable. Wie das zusammenhängt, steht in Schritt 6a unter „Secrets: lokal und auf Render“. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
 
-**Check in einer Minute, dann erster Commit:**
+**Check in einer Minute, dann erster Commit.** Lies die Liste von `git status`, bevor du weitermachst: Die Skills und `skills-lock.json` sind dabei, `.env` und andere Secrets nicht.
 
 ```bash
 gh auth status
 git --version
-claude --version          # oder dein Agent
-git status                # keine .env, keine Secrets; dabei sind die Skills und skills-lock.json
+git status
 git add -A
 git commit -m "Setup"
 git push
