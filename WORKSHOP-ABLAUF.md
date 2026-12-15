@@ -651,7 +651,7 @@ Prüf alle Lockfiles mit Vordix, behebe die Befunde, prüf erneut und öffne daf
 **Weitere Lücken aus dem Probelauf,** die eine grüne Pipeline nicht zeigte:
 - **Fehlerantworten:** Der `500` kam ohne Security-Header, und der `422` schrieb die Eingabe zurück.
 - **Riesige Anfragen:** Ohne Grenze für den Body füllt eine einzige den Speicher.
-- **PIN raten mit vielen Adressen:** Ein Limit pro IP reicht nicht. Darum gibt es ein zweites über alle Adressen zusammen. Ist es erreicht, wartet auch der Admin bis zu eine Minute; wer schon angemeldet ist, bleibt es.
+- **PIN raten mit vielen Adressen:** Ein Limit pro IP reicht nicht. Darum gibt es ein zweites über alle Adressen zusammen. Ist es erreicht, wartet auch der Admin eine Minute, bei einem laufenden Angriff aus vielen Adressen so lange wie der Angriff. Wer schon angemeldet ist, bleibt es.
 
 Die Regeln stehen mit ihren Tests in `AGENTS.md` („Sicherheit hinter Render“), die Kriterien in NFR-S1 bis NFR-S4.
 
