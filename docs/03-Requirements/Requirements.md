@@ -31,8 +31,8 @@ Diese Sicherheits-NFR gelten in jedem Projekt. Passe nur die Zahlen an.
 | --- | --- |
 | [[NFR-S1-Security-Header]] | AC-S1 |
 | [[NFR-S2-Rate-Limits]] | AC-S2 |
-| [[NFR-S3-Eingaben]] | AC-S3 |
-| [[NFR-S4-PIN]] | AC-S4 |
+| [[NFR-S3-Eingaben]] | AC-S3, AC-S5 |
+| [[NFR-S4-PIN]] | AC-S4, AC-S6 |
 
 ## Nicht gebaut
 Was im Interview ausdrücklich wegfiel. Die großen Grenzen stehen in den Non-Goals der [[Produktvision]].
