@@ -32,10 +32,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: d
         run: |
-          # A backend these workflows do not know would skip its tests without a word. Adapt the detection and the jobs.
-          if [ -d backend ] && [ ! -f backend/requirements.txt ]; then
-            echo "::error::backend/ ohne requirements.txt: Passe Erkennung und Jobs in pr.yml und main.yml an den Stack an (Task t00-walking-skeleton)."
-            exit 1
+          # As soon as there is app code, every part must be known here. Otherwise its tests would be skipped without a
+          # word and the commit would still go live. Another stack: adapt this list, the detection below and the jobs.
+          if [ -d backend ] || [ -d frontend ]; then
+            for file in backend/requirements.txt frontend/package.json e2e/package.json; do
+              if [ ! -f "$file" ]; then
+                echo "::error::$file fehlt, darum liefen nicht alle Tests. Leg die Datei an oder passe Erkennung und Jobs in pr.yml und main.yml an den Stack an (Task t00-walking-skeleton)."
+                exit 1
+              fi
+            done
           fi
           [ -f backend/requirements.txt ] && echo "backend=true" >> "$GITHUB_OUTPUT" || echo "backend=false" >> "$GITHUB_OUTPUT"
           [ -f frontend/package.json ] && [ -f e2e/package.json ] && echo "app=true" >> "$GITHUB_OUTPUT" || echo "app=false" >> "$GITHUB_OUTPUT"
@@ -111,7 +116,7 @@ jobs:
       # channel 'chrome' when CI is set). Only ffmpeg is fetched, for the proof video.
       - name: Playwright einrichten
         working-directory: e2e
-        run: npm ci && npx playwright install ffmpeg
+        run: npm ci && npm run lint --if-present && npx playwright install ffmpeg
       - name: E2E-Tests (volle Suite)
         working-directory: e2e
         run: npx playwright test --project=chromium
