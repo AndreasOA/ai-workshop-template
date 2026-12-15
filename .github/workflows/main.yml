@@ -135,7 +135,16 @@ jobs:
           HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
           if [ -z "$HOOK" ]; then
-            echo "::warning::Secret RENDER_DEPLOY_HOOK_URL fehlt, kein Deploy. Siehe WORKSHOP-ABLAUF.md, Live auf Render."
+            # The run stays green (a fresh repo has no Render service yet), so say it where people look: on the run page.
+            echo "::warning title=Kein Deploy::Das Secret RENDER_DEPLOY_HOOK_URL fehlt oder ist leer. Dieser Commit ist nicht live."
+            {
+              echo "## Kein Deploy: Secret fehlt"
+              echo
+              echo "\`RENDER_DEPLOY_HOOK_URL\` fehlt oder ist leer. Die Checks sind grün, aber Commit \`${GITHUB_SHA:0:7}\` ist **nicht live**."
+              echo
+              echo "- **Noch kein Dienst in Render?** Dann ist das richtig so. Er kommt in Schritt 6a."
+              echo "- **Dienst läuft schon?** Setz das Secret: \`WORKSHOP-ABLAUF.md\`, „Live auf Render“. Starte danach \`gh workflow run main.yml\`."
+            } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           curl -fsS -X POST "${HOOK}&ref=${GITHUB_SHA}" -o /dev/null
