@@ -121,6 +121,22 @@ git --version
 
 Wähl bei `gh auth login` *GitHub.com* und *HTTPS* und bestätige im Browser. Fehlt `git` unter Windows: `winget install Git.Git`.
 
+Git schreibt deinen Namen und deine E-Mail in jeden Commit. Ohne sie bricht der erste Commit ab („Please tell me who you are“). Schau zuerst nach:
+
+```bash
+git config --global user.name
+git config --global user.email
+```
+
+Zeigen beide Befehle etwas an, bist du fertig. Bleibt die Ausgabe leer, trag deine Werte ein:
+
+```bash
+git config --global user.name "Dein Name"
+git config --global user.email "deine@mail.de"
+```
+
+Soll deine Adresse privat bleiben, nimm die `noreply`-Adresse aus GitHub → *Settings* → *Emails*.
+
 **1.3 Projekt-Repo.** Leg dein Repo aus dem Template an. Ab jetzt startest du den Agenten immer in diesem Ordner.
 
 ```bash
@@ -289,7 +305,7 @@ Alles öffnet sich im Browser, ohne Design-Werkzeug. Obsidian zeigt `DESIGN.md`;
 
 Hast du schon Farben oder Vorbilder im Kopf, schreib sie dahinter. Der Agent fragt dich zuerst nach dem Look und zeigt dir einen Plan, dann schreibt er die Dateien. Entworfen wird zuerst für das Hauptgerät aus der Vision. Danach schaust du Style Tile und Mockups am Desktop (1920 × 1080) und am Handy (414 × 896) an und sagst, was sich ändern soll („Akzent zu laut“, „mehr Abstand“). Der Agent ändert zuerst `DESIGN.md`, dann den Rest.
 Muss etwas ohne Scrollen sichtbar sein, prüft er es auf 1920 × 950: So viel bleibt der Seite im Browser auf einem Bildschirm mit 1920 × 1080.
-Prüfen: `npx @google/design.md lint docs/04-Design/DESIGN.md` meldet Kontrast unter 4,5 : 1, kaputte Verweise und ungenutzte Tokens. Prüf das Paket vorher mit Vordix.
+Prüfen: `npx @google/design.md@<version> lint docs/04-Design/DESIGN.md` meldet Kontrast unter 4,5 : 1, kaputte Verweise und ungenutzte Tokens. Die Version nennt Vordix; der Agent prüft das Paket vorher.
 
 **Mit Design-Werkzeug (optional):** Die Dateien im Repo bleiben die Quelle. Ein Werkzeug liefert nur zu.
 
@@ -303,7 +319,7 @@ Prüfen: `npx @google/design.md lint docs/04-Design/DESIGN.md` meldet Kontrast u
 Eine Bleistiftskizze auf Papier geht auch: fotografieren und dem Agenten beim Aufruf von `/design` mitgeben.
 
 **UI-Bibliotheken:** Fertige Komponenten (Buttons, Dialoge, Formulare, Tabellen) sparen Zeit und sind meist schon barrierefrei. Welche passt, hängt vom Frontend-Framework ab. Du wählst sie in Schritt 4 mit dem Stack und trägst sie in `ADR-001-Stack.md` ein.
-Die Tokens aus `DESIGN.md` werden dann das Theme der Bibliothek, z. B. die CSS-Variablen von shadcn/ui. `npx @google/design.md export --format css-tailwind` erzeugt dafür einen Tailwind-v4-`@theme`-Block. Jedes Paket vorher mit Vordix prüfen.
+Die Tokens aus `DESIGN.md` werden dann das Theme der Bibliothek, z. B. die CSS-Variablen von shadcn/ui. `npx @google/design.md@<version> export --format css-tailwind` erzeugt dafür einen Tailwind-v4-`@theme`-Block. Jedes Paket vorher mit Vordix prüfen.
 
 | Framework | Empfehlung | Weitere verbreitete |
 | --- | --- | --- |
@@ -342,7 +358,7 @@ Kennst du eine Sprache oder willst eine lernen, schreib sie dahinter. Der Agent 
 Jede echte Entscheidung, bei der ihr Alternativen abgewogen habt, wird ein eigenes ADR, z. B. wo die Daten liegen. `Architektur.md` verlinkt sie alle. So kann ein Task genau die Entscheidung verlinken, die er umsetzt.
 Das Glossar ist der Abschnitt „Glossar“ in `docs/06-Knowledge-Base/Fachliche-Doku.md`. Nach deiner Freigabe bekommen die ADRs `status: accepted`.
 
-**Fertig, wenn:** `Architektur.md` ausgefüllt ist, jedes ADR `status: accepted` hat und das Glossar steht. Commit „Architektur und Stack“ und push.
+**Fertig, wenn:** `Architektur.md` ausgefüllt ist, jedes ADR `status: accepted` hat und das Glossar steht. Commit „Architektur und Stack“ und push. Der Agent fragt dich vor dem Push.
 
 ---
 
@@ -398,7 +414,7 @@ review_model: stark
 
 **Deine Freigabe:** Hat jede Task-Datei alle vier Teile? Ist das erste Feature-Epic ein echter Durchstich? Hat jedes Akzeptanzkriterium genau einen Task, der es auf Unit- oder API-Ebene testet (die E2E-Suite darf alle abdecken)?
 
-**Fertig, wenn:** du freigegeben hast. Commit „Task-Baum freigegeben“ und push.
+**Fertig, wenn:** du freigegeben hast. Commit „Task-Baum freigegeben“ und push. Ohne Push fehlt der Baum auf GitHub, und der PR von `t00` zeigt alles auf einmal.
 
 ---
 

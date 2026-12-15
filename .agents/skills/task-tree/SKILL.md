@@ -33,10 +33,16 @@ Lade dann den Skill `grilling` und führ das Gespräch nach seiner Methode. `to-
 - Je Epic die Datei `<epic>.md` mit ihren Tasks und einer Tabelle AC → Task.
 - In jeder Requirement-Datei trägst du bei „Umgesetzt in:“ die Tasks als Wikilinks ein.
 
-**Kein Code:** keine Installation, keine Änderung außerhalb von `docs/05-Tasks/` und der Zeile „Umgesetzt in:“.
+**Kein Code:** keine Installation, keine Änderung außerhalb von `docs/05-Tasks/` und der Zeile „Umgesetzt in:“. Einzige Ausnahme: Quellen nach `AGENTS.md`, „Freigegebenes bleibt die Quelle“.
 
 **Abschluss, zwei Freigaben:**
 1. Zeig den Baum als Tabelle: Task, Epic, was er liefert, `depends_on`, ACs, parallel mit, `model` / `review_model`. Nenn deine eigenen Entscheidungen und jedes Kriterium ohne Task. Erst nach dem „ja“ schreibst du Dateien.
-2. Zeig die Dateien. Alle vier Teile da? Erstes Feature-Epic ein echter Durchstich? Jedes Kriterium ein Task? Nach dem zweiten „ja“ committest du `docs/05-Tasks/` und `docs/03-Requirements/` mit der Meldung „Task-Baum freigegeben“.
+2. Prüf die geschriebenen Dateien mit einem Befehl, nicht aus dem Gedächtnis, und nenn das Ergebnis:
+   - `depends_on` in jeder Datei ist wie in der freigegebenen Tabelle. Nur bei `t00` ist es leer; die ersten Feature-Tasks nennen `[[t00-walking-skeleton]]`.
+   - Jedes AC steht in den Epic-Tabellen genau einmal (die E2E-Suite zählt nicht). Ausnahme: Die ACs von `t00` stehen in dessen Zeile „Bezug:“.
+   - Jeder Wikilink hat eine Datei.
+   - `t00` nennt Pakete, Dateien und Befehle des Stacks, außer er ist schon `done`.
+
+   Dann zeig die Dateien. Alle vier Teile da? Erstes Feature-Epic ein echter Durchstich? Jedes Kriterium ein Task? Nach dem zweiten „ja“ committest du `docs/05-Tasks/` und `docs/03-Requirements/` mit der Meldung „Task-Baum freigegeben“, dazu geänderte Quellen. Frag dann, ob du pushen sollst: Der nächste Task startet vom `main` auf GitHub.
 
 Nächster Schritt: 6a, der Task `t00-walking-skeleton`. Sag dazu, welche Tasks danach als Erste starten und welche parallel laufen können.
