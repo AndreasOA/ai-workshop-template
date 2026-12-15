@@ -39,7 +39,7 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[NFR-S3-Eingaben]] (AC-S5) · [[Ar
 - Playwright läuft unter `e2e/`, wie in `AGENTS.md` („Tech Stack“) beschrieben. `e2e/tests/pr-proof.spec.ts` zeigt die leere Seite.
 
 ### Sicherheit
-Die Regeln und der Grund stehen in `AGENTS.md`, „Sicherheit hinter Render“, „Jede Antwort“. Sie liegen zentral, damit jeder spätere Endpunkt sie schon hat.
+Die Regeln und der Grund stehen in [[Sicherheit-hinter-Render]], „Jede Antwort“. Sie liegen zentral, damit jeder spätere Endpunkt sie schon hat.
 - Jede Antwort trägt die Security-Header aus [[NFR-S1-Security-Header]], auch `404`, `413` und `500`.
 - Fehlerantworten enthalten weder die Eingabe noch einen Stacktrace, auch nicht der Standard-Handler des Frameworks für ungültige Eingaben.
 - Ein Body über der Grenze aus [[NFR-S3-Eingaben]] bekommt `413`.
