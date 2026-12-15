@@ -7,7 +7,7 @@ kind: nfr
 
 Teil von [[Requirements]] · Umgesetzt in: noch offen (Schritt 5)
 
-Gilt, sobald es einen Admin-Bereich mit PIN gibt. Die PIN wird nur gehasht gespeichert (z. B. PBKDF2 oder Argon2, Mindestwerte in `AGENTS.md`, „Sicherheit hinter Render“), mit Constant-Time-Vergleich geprüft und steht in keiner API-Antwort und keinem Log. Ist der Hash in der Env-Variable leer, zu schwach oder ungültig (z. B. der Platzhalter aus dem ersten Deploy), öffnet keine PIN den Admin-Bereich.
+Gilt, sobald es einen Admin-Bereich mit PIN gibt. Die PIN wird nur gehasht gespeichert (z. B. PBKDF2 oder Argon2, Mindestwerte in [[Sicherheit-hinter-Render]]), mit Constant-Time-Vergleich geprüft und steht in keiner API-Antwort und keinem Log. Ist der Hash in der Env-Variable leer, zu schwach oder ungültig (z. B. der Platzhalter aus dem ersten Deploy), öffnet keine PIN den Admin-Bereich.
 
 Die Prüfung erlaubt höchstens 5 Fehlversuche pro Minute und IP und höchstens 20 pro Minute über alle Adressen zusammen. Darüber: `429` mit `Retry-After`, bevor der Hash gerechnet wird. Eine neue PIN hat 8 bis 12 Zeichen.
 

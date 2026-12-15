@@ -7,7 +7,7 @@ kind: nfr
 
 Teil von [[Requirements]] · Umgesetzt in: noch offen (Schritt 5)
 
-Schreib-Endpunkte erlauben höchstens 120 Anfragen pro Minute und IP. Darüber: `429` mit `Retry-After`. Die IP kommt aus `CF-Connecting-IP`, IPv6 zählt pro `/64` (siehe `AGENTS.md`, „Sicherheit hinter Render“). Im Raum teilen sich alle Handys eine öffentliche IP: darum 120 und nicht 10. Die Grenzen für die PIN stehen in [[NFR-S4-PIN]].
+Schreib-Endpunkte erlauben höchstens 120 Anfragen pro Minute und IP. Darüber: `429` mit `Retry-After`. Die IP kommt aus `CF-Connecting-IP`, IPv6 zählt pro `/64` (siehe [[Sicherheit-hinter-Render]]). Im Raum teilen sich alle Handys eine öffentliche IP: darum 120 und nicht 10. Die Grenzen für die PIN stehen in [[NFR-S4-PIN]].
 
 ## Akzeptanzkriterien
 | ID | Gegeben … wenn … dann … | Test |

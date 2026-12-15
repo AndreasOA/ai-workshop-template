@@ -4,7 +4,7 @@ type: dashboard
 # Dashboard
 
 Startseite deines Vaults. Alle Schritte, Skills und Prompts stehen in `WORKSHOP-ABLAUF.md` im Repo-Root. Dort steht auch, wie du einen Skill in deinem Agenten aufrufst.
-Was im Workshop geht und was nicht: [[Workshop-Grenzen]].
+Was im Workshop geht und was nicht: [[Workshop-Grenzen]]. Welche Sicherheitsregeln immer gelten: [[Sicherheit-hinter-Render]]. Wie der Agent Tasks verteilt: [[Arbeiten-mit-Sub-Agents]].
 
 ## 1. Produkt
 - [[Produktvision]]: Schritt 2, Skill `vision`

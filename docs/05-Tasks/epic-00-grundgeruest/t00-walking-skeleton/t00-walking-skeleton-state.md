@@ -18,7 +18,7 @@ last_session: ""
 - [ ] `build_green`
 - [ ] `e2e_green`
 - [ ] `verified`
-- [ ] `pr_ok`
+- `pr_ok`: steht am PR auf GitHub, hier kein Haken
 
 ## Evidence (Outputs, Commits, Links)
 - (nach jedem Prüflauf hier konkrete Befehle + Ergebnis notieren)

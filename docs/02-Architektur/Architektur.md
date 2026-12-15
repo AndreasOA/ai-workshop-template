@@ -16,7 +16,7 @@ Endpunkte mit Methode, Pfad, Eingabe, Antwort und Fehlerfällen. Immer dabei: `G
 Was wird gespeichert, wo, und was darf bei einem Neustart verloren gehen?
 
 ## Sicherheit
-Wo im Aufbau sitzen Security-Header, Rate Limits, Eingabeprüfung und PIN? Bezug: [[NFR-S1-Security-Header]] · [[NFR-S2-Rate-Limits]] · [[NFR-S3-Eingaben]] · [[NFR-S4-PIN]] und `AGENTS.md`, „Sicherheit hinter Render“.
+Wo im Aufbau sitzen Security-Header, Rate Limits, Eingabeprüfung und PIN? Bezug: [[NFR-S1-Security-Header]] · [[NFR-S2-Rate-Limits]] · [[NFR-S3-Eingaben]] · [[NFR-S4-PIN]] und [[Sicherheit-hinter-Render]].
 
 ## Entscheidungen
 Jede Entscheidung, bei der ihr Alternativen abgewogen habt, ist eine eigene Datei `ADR-00N-<thema>.md` in diesem Ordner. Hier steht je ein Satz mit Link.

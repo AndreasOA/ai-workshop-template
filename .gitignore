@@ -20,3 +20,6 @@ test-results/
 
 # Proof files from e2e/tests/pr-proof.spec.ts: uploaded by the PR pipeline, never committed
 e2e/proof/
+
+# Worktrees of parallel tasks (scripts/worktree.mjs): each one is its own checkout
+.worktrees/

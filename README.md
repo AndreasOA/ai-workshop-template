@@ -19,6 +19,7 @@ Dann folge [`WORKSHOP-ABLAUF.md`](WORKSHOP-ABLAUF.md): der Leitfaden mit allen S
 | `AGENTS.md` | Regeln für jeden Agenten (`CLAUDE.md` und `GEMINI.md` importieren sie) |
 | `docs/` | Dein Obsidian-Vault: die Grenzen des Workshops, leere Seiten für Vision, Requirements, Design (`DESIGN.md`), Architektur, dazu die Vorlage für Tasks und der erste Task `t00-walking-skeleton`. Reihenfolge: Architektur und Stack, Task-Baum, Walking Skeleton, Features |
 | `.claude/`, `.codex/`, `.opencode/`, `.agents/`, `.github/agents/`, `.gemini/` | Rollen für Sub-Agents, je Werkzeug (Codex ohne `hauptsession`, Gemini nur `implementer` und `reviewer`) |
+| `scripts/worktree.mjs` | Bereitet je Task einen Git-Worktree vor, damit zwei Tasks parallel laufen (Regeln in `docs/00-Start/Arbeiten-mit-Sub-Agents.md`) |
 | `.github/workflows/pr.yml` | PR-Pipeline: nur betroffene Tests, Gitleaks, Trivy bei neuen Paketen |
 | `.github/workflows/main.yml` | Nach dem Merge: volle Suite, Gitleaks, Trivy; erst dann deployt Render |
 | `.github/dependabot.yml` | Hält die gepinnten Actions aktuell, mit 3 Tagen Wartezeit; Blöcke für pip und npm schaltest du im Walking Skeleton (`t00`) frei |

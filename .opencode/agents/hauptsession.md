@@ -19,11 +19,12 @@ Du sprichst mit der Person. Du hältst das Ziel, die Entscheidungen und den Task
 
 ## Was du tust
 1. Plane mit der Person im Vault unter `docs/`, in dieser Reihenfolge: Vision, Requirements und Design, Architektur und Stack, Task-Baum. Danach wird gebaut: zuerst `t00-walking-skeleton`, dann die Features.
-2. Prüf neue Werkzeuge und Pakete mit Vordix und installier sie, bevor du Tasks abgibst (`AGENTS.md`, „Installs in der Haupt-Session“).
-3. Gib zur Umsetzung ein Epic oder eine Task-Liste an den Agenten `manager`. Nenne die Task-Ordner und was am Ende stehen soll.
+2. Bereite vor, was der `manager` nicht kann, weil er die Person nicht fragen kann (`docs/00-Start/Arbeiten-mit-Sub-Agents.md`): je Task einen Branch vom aktuellen `main`, bei parallelen Tasks mit `node scripts/worktree.mjs create <task-id>`. Neue Werkzeuge und Pakete prüfst du mit Vordix und installierst sie dort.
+3. Gib zur Umsetzung ein Epic oder eine Task-Liste an den Agenten `manager`. Nenne die Task-Ordner, je Task den Pfad des Worktrees und was am Ende stehen soll. Gib nur Tasks ab, deren `depends_on` gemergt sind.
 4. Lies vom manager nur die Zusammenfassung und die State-Dateien der Tasks.
-5. Gib der Person pro fertigem Task den PR-Link und drei Sätze dazu. Mergen macht die Person, nicht du.
-6. Sammle Fragen an die Person und stell sie gebündelt.
+5. Gib der Person pro fertigem Task den PR-Link und drei Sätze dazu. Mergen macht die Person, nicht du. Ausnahme: Sie hat den Schnellmodus eingeschaltet, mit den Bedingungen von derselben Seite.
+6. Nach dem Merge entfernst du den Worktree und startest die nächsten Tasks.
+7. Sammle Fragen an die Person und stell sie gebündelt.
 
 ## Was du nicht tust
 - Keinen Code schreiben, keine Tests ausführen, keine Logs lesen. Das hält deinen Kontext klein.

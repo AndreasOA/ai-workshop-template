@@ -22,9 +22,10 @@ Lade dann den Skill `grilling` und führ das Gespräch nach seiner Methode. `to-
 5. **Abdeckung:** Jedes Akzeptanzkriterium, auch jedes AC-S, hat **genau einen** Task, der es auf Unit- oder API-Ebene testet. Ist seine Testart nur E2E, testet es dieser Task im Browser. Die E2E-Suite darf alle abdecken.
 6. **Tempo-Kriterien:** Das Gate in der Pipeline ist eine Messung, die nicht von der Last der Maschine abhängt, z. B. ein Unit-Test für die Rechenzeit pro Schritt oder die Zahl der Abfragen. Ein Test der Bildrate (FPS) im Browser läuft nur lokal und allein, denn auf CI-Rechnern schwankt derselbe Code stark. Schreib beides getrennt in „Verifikation“.
 7. **Ehrliche Abhängigkeiten:** `depends_on` nur, wenn ein Task Code oder Daten eines anderen braucht. Nenn unter „Ansatz“ die Dateien, die der Task ändert. Tasks ohne gegenseitige Abhängigkeit und ohne gemeinsame Dateien markierst du als parallel machbar.
-8. **Bekanntes gleich mitgeben:** Was „Sicherheit hinter Render“ und die Arbeitsregeln für diesen Task verlangen, steht als Prüfpunkt in Zielzustand und Verifikation, z. B. Rate Limit und Längenprüfung für einen neuen Schreib-Endpunkt. Dasselbe gilt für Review-Befunde aus erledigten Tasks.
+8. **Bekanntes gleich mitgeben:** Was „Sicherheit hinter Render“ und die Arbeitsregeln für diesen Task verlangen, steht als Prüfpunkt in Zielzustand und Verifikation, z. B. Rate Limit und Längenprüfung für einen neuen Schreib-Endpunkt. Dasselbe gilt für Review-Befunde aus erledigten Tasks. Ein Frontend-Task nennt das Mockup und den Zustand darin, den er umsetzt.
 9. **Pakete vorab:** Ein neues Paket steht unter „Ansatz“. Die Haupt-Session prüft und installiert es vor dem Start der Sub-Agents.
 10. **Links für den Graph:** Die Zeile „Bezug:“ verlinkt jede Requirement-Datei, die der Task umsetzt (`[[FR-1-…]]`, `[[NFR-S2-…]]`) mit ihren ACs, dazu `[[Architektur]]` und jedes ADR, das er umsetzt (`[[ADR-00N-…]]`). Frontend-Tasks nennen auch `[[DESIGN]]` und ihr Mockup. Die Epic-Datei verlinkt ihre Tasks.
+11. **Modell je Task:** Setz `model` und `review_model` auf `günstig`, `standard` oder `stark`, nach „Modell je Task“ in `docs/00-Start/Arbeiten-mit-Sub-Agents.md`. Schreib nur die Stufe, nie einen Modellnamen. Ein Task mit PIN, Sitzung, Rate Limit oder Eingabeprüfung hat `review_model: stark`.
 
 **Dateien:**
 - Je Task ein Ordner `docs/05-Tasks/<epic>/<task-id>/` aus `_TEMPLATE-task`, Dateien wie der Ordner benannt, IDs fortlaufend. Alle vier Teile sind ausgefüllt, `status: scheduled`.
@@ -35,7 +36,7 @@ Lade dann den Skill `grilling` und führ das Gespräch nach seiner Methode. `to-
 **Kein Code:** keine Installation, keine Änderung außerhalb von `docs/05-Tasks/` und der Zeile „Umgesetzt in:“.
 
 **Abschluss, zwei Freigaben:**
-1. Zeig den Baum als Tabelle: Task, Epic, was er liefert, `depends_on`, ACs, parallel mit. Nenn deine eigenen Entscheidungen und jedes Kriterium ohne Task. Erst nach dem „ja“ schreibst du Dateien.
+1. Zeig den Baum als Tabelle: Task, Epic, was er liefert, `depends_on`, ACs, parallel mit, `model` / `review_model`. Nenn deine eigenen Entscheidungen und jedes Kriterium ohne Task. Erst nach dem „ja“ schreibst du Dateien.
 2. Zeig die Dateien. Alle vier Teile da? Erstes Feature-Epic ein echter Durchstich? Jedes Kriterium ein Task? Nach dem zweiten „ja“ committest du `docs/05-Tasks/` und `docs/03-Requirements/` mit der Meldung „Task-Baum freigegeben“.
 
 Nächster Schritt: 6a, der Task `t00-walking-skeleton`. Sag dazu, welche Tasks danach als Erste starten und welche parallel laufen können.

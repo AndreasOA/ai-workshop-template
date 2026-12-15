@@ -7,6 +7,8 @@ status: scheduled       # scheduled | in_progress | blocked | done
 priority: high
 owner: team
 depends_on: []
+model: standard         # Implementer: günstig | standard | stark (Arbeiten-mit-Sub-Agents.md, „Modell je Task“)
+review_model: stark     # Reviewer: standard | stark (Sicherheit), nie günstig
 gates:
   - packages_checked
   - tests_red
@@ -39,7 +41,7 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[NFR-S3-Eingaben]] (AC-S5) · [[Ar
 - Playwright läuft unter `e2e/`, wie in `AGENTS.md` („Tech Stack“) beschrieben. `e2e/tests/pr-proof.spec.ts` zeigt die leere Seite.
 
 ### Sicherheit
-Die Regeln und der Grund stehen in `AGENTS.md`, „Sicherheit hinter Render“, „Jede Antwort“. Sie liegen zentral, damit jeder spätere Endpunkt sie schon hat.
+Die Regeln und der Grund stehen in [[Sicherheit-hinter-Render]], „Jede Antwort“. Sie liegen zentral, damit jeder spätere Endpunkt sie schon hat.
 - Jede Antwort trägt die Security-Header aus [[NFR-S1-Security-Header]], auch `404`, `413` und `500`.
 - Fehlerantworten enthalten weder die Eingabe noch einen Stacktrace, auch nicht der Standard-Handler des Frameworks für ungültige Eingaben.
 - Ein Body über der Grenze aus [[NFR-S3-Eingaben]] bekommt `413`.
@@ -76,11 +78,12 @@ Die Regeln und der Grund stehen in `AGENTS.md`, „Sicherheit hinter Render“, 
 - [ ] `<URL>/api/health` antwortet `200`. Die Live-URL kommt im nächsten PR in [[Technische-Doku]], nie per Push auf `main`.
 
 ## 4. Ansatz
-1. **Haupt-Session, vor dem Start des Sub-Agenten:** Die Person nach dem Namen für den Render-Dienst fragen und ihn dem Sub-Agenten mitgeben. Branch anlegen, Werkzeuge und Pakete des Stacks mit Vordix prüfen und installieren, auch Linter und Test-Werkzeuge. Alle Versionen festnageln und jedes Lockfile prüfen (`AGENTS.md`, „Alles festnageln“), dann Manifeste und Lockfiles committen. Gate `packages_checked` in der State-Datei abhaken.
+1. **Haupt-Session, vor dem Start des Sub-Agenten:** Die Person nach dem Namen für den Render-Dienst fragen und ihn dem Sub-Agenten mitgeben. Branch `t00-walking-skeleton` vom aktuellen `main` anlegen, Werkzeuge und Pakete des Stacks mit Vordix prüfen und installieren, auch Linter und Test-Werkzeuge. Alle Versionen festnageln und jedes Lockfile prüfen (`AGENTS.md`, „Alles festnageln“), dann Manifeste und Lockfiles committen. Gate `packages_checked` in der State-Datei abhaken.
 2. **Ab hier der `implementer`:** Tests zuerst schreiben (RED): Health, Startseite, Security-Header, Body-Grenze, Fehlerantworten.
 3. Minimal implementieren bis grün (GREEN), dann aufräumen (REFACTOR).
 4. Linter, Typen und Playwright einrichten.
 5. Workflows, `dependabot.yml`, `render.yaml` und `.env.example` anpassen.
 6. Doku nachziehen: „Lokale Befehle“ und [[Technische-Doku]].
-7. Verifikations-Output in `t00-walking-skeleton-state.md` festhalten und `status: done` setzen.
-8. PR öffnen. Bei grünem „PR ok“ als bereit melden; die Person mergt.
+7. Code committen. Dann Verifikations-Output und Commit-Hash in `t00-walking-skeleton-state.md` festhalten, Gates abhaken, `status: done` setzen und das committen. `pr_ok` bleibt offen: Das zeigt der PR.
+8. Pushen und PR öffnen.
+9. **Haupt-Session:** Review durch den `reviewer`. Bei grünem „PR ok“ den PR als bereit melden; die Person mergt, auch im Schnellmodus.
