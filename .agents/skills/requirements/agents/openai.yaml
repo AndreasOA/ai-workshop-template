@@ -1,0 +1,6 @@
+# Nur für Codex: Der Skill startet nur, wenn die Person $requirements tippt.
+interface:
+  display_name: "Schritt 3a: Requirements"
+  short_description: "Requirements per Interview klären"
+policy:
+  allow_implicit_invocation: false

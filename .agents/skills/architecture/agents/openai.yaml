@@ -1,0 +1,6 @@
+# Nur für Codex: Der Skill startet nur, wenn die Person $architecture tippt.
+interface:
+  display_name: "Schritt 4: Architektur"
+  short_description: "Architektur und Stack entscheiden"
+policy:
+  allow_implicit_invocation: false

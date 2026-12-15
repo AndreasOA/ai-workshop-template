@@ -14,9 +14,10 @@ Dann folge [`WORKSHOP-ABLAUF.md`](WORKSHOP-ABLAUF.md): der Leitfaden mit allen S
 | --- | --- |
 | `WORKSHOP-ABLAUF.md` | Alle Schritte von Setup bis live: Skills, Prompts, Haltepunkte, Ressourcen |
 | `VOM-WORKSHOP-ZUM-PRODUKT.md` | Was nach dem Workshop für ein echtes Produkt dazukommt: Betrieb, Datenbank, E-Mail, Domain, Hosting, Login, Recht, Analytics, Team |
+| `.agents/skills/` | Die fünf Schritt-Skills für alle Agents: `vision`, `requirements`, `design`, `architecture`, `task-tree`. `.claude/skills/` verweist für Claude Code darauf |
 | `.claude/settings.json` | Sperrt `.env` für Claude Code |
 | `AGENTS.md` | Regeln für jeden Agenten (`CLAUDE.md` und `GEMINI.md` importieren sie) |
-| `docs/` | Dein Obsidian-Vault: leere Seiten für Vision, Requirements, Design (`DESIGN.md`), Architektur, dazu die Vorlage für Tasks und der erste Task `t00-walking-skeleton`. Reihenfolge: Architektur und Stack, Task-Baum, Walking Skeleton, Features |
+| `docs/` | Dein Obsidian-Vault: die Grenzen des Workshops, leere Seiten für Vision, Requirements, Design (`DESIGN.md`), Architektur, dazu die Vorlage für Tasks und der erste Task `t00-walking-skeleton`. Reihenfolge: Architektur und Stack, Task-Baum, Walking Skeleton, Features |
 | `.claude/`, `.codex/`, `.opencode/`, `.agents/`, `.github/agents/`, `.gemini/` | Rollen für Sub-Agents, je Werkzeug (Codex ohne `hauptsession`, Gemini nur `implementer` und `reviewer`) |
 | `.github/workflows/pr.yml` | PR-Pipeline: nur betroffene Tests, Gitleaks, Trivy bei neuen Paketen |
 | `.github/workflows/main.yml` | Nach dem Merge: volle Suite, Gitleaks, Trivy; erst dann deployt Render |

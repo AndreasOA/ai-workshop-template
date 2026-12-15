@@ -9,7 +9,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 Du setzt genau einen Task um: den Ordner, den dir dein Auftrag nennt.
 
 ## Ablauf
-1. Lies Task-Datei (`<task-id>.md`) und State-Datei (`<task-id>-state.md`) im Task-Ordner, dazu `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md` und `docs/03-Requirements/Requirements.md`. Bei Frontend-Tasks zusätzlich `docs/04-Design/DESIGN.md` und das passende Mockup.
+1. Lies Task-Datei (`<task-id>.md`) und State-Datei (`<task-id>-state.md`) im Task-Ordner, dazu `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md` und `docs/03-Requirements/Requirements.md`, und jede Requirement- und ADR-Datei, die die Task-Datei verlinkt. Bei Frontend-Tasks zusätzlich `docs/04-Design/DESIGN.md` und das passende Mockup.
 2. Installier nichts selbst: Die Haupt-Session hat die Pakete vor deinem Start mit Vordix Security geprüft und installiert. Fehlt eins, hör auf und melde Name und Zweck.
 3. Schreib zuerst einen Test, der fehlschlägt. Schreib dann den Code, bis er grün ist. Räum danach auf (Refactor), die Tests bleiben grün. Halte die Regeln unter „Code-Qualität“ in `AGENTS.md` ein: Komplexität höchstens 10, Kopfkommentar pro Datei, Docstring pro öffentlicher Funktion.
 4. Zieh die Doku im Vault nach, wenn sich etwas Sichtbares ändert.

@@ -45,7 +45,7 @@ Nicht alles auf einmal. Diese Reihenfolge hat sich bewährt:
 Ein Prompt für jeden Baustein, im Stil des Workshops:
 
 ```text
-Neuer Baustein: <z. B. Fehler-Tracking mit Sentry>. Lies VOM-WORKSHOP-ZUM-PRODUKT.md, Abschnitt <Name>. Schreib ein ADR mit zwei Optionen und deiner Empfehlung, trag die Anforderung mit prüfbarem Akzeptanzkriterium in Requirements.md ein und leg den Task an. Zeig mir alles zur Freigabe, bevor du etwas installierst.
+Neuer Baustein: <z. B. Fehler-Tracking mit Sentry>. Lies VOM-WORKSHOP-ZUM-PRODUKT.md, Abschnitt <Name>. Schreib ein ADR mit zwei Optionen und deiner Empfehlung, schreib die Anforderung mit prüfbarem Akzeptanzkriterium als eigene Datei unter docs/03-Requirements/ (Vorlage _TEMPLATE-requirement.md), verlinke sie in Requirements.md und leg den Task an. Zeig mir alles zur Freigabe, bevor du etwas installierst.
 ```
 
 ---
