@@ -10,7 +10,7 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`.
 
 | Schritt | Ergebnis im Repo | Skill | Was du entscheidest |
 | --- | --- | --- | --- |
-| 1 · Setup | Repo, Vault, Agent, Vordix, Render-Konto, Commit „Setup“ | – | – |
+| 1 · Setup | Repo, Vault, Agent, Vordix, Hilfs-Skills, Render-Konto, Commit „Setup“ | – | – |
 | 2 · Produktvision | `docs/01-Vision/Produktvision.md` | `/vision` | Problem, Zielgruppe, Nutzen, Erfolgsmaß, Non-Goals |
 | 3 · Requirements & Design | `docs/03-Requirements/` (Index, eine Datei je FR und NFR), `docs/04-Design/` (DESIGN.md, Style Tile, Mockups) | `/requirements`, `/design` | Features, Regeln, Fehlerfälle; Look und Screens |
 | 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, ein ADR je weiterer Entscheidung, Glossar | `/architecture` | welcher der zwei vorgeschlagenen Stacks |
@@ -39,15 +39,29 @@ Ein Skill ist eine fertige Anleitung für den Agenten (eine `SKILL.md`). Es gibt
 
 Verzeichnis und Installer: https://skills.sh
 
-Prüf das Installer-Paket `skills` vorher mit Vordix (siehe Schritt 1.7). Lies jede `SKILL.md`, bevor du sie installierst: Ein Skill ist eine Anweisung an deinen Agenten, also ein Weg für Prompt Injection.
+Installier sie selbst im Terminal, im Projektordner, an der Stelle in Schritt 1.7. Setz für `DEIN-AGENT` den Namen aus der Tabelle dort ein, z. B. `claude-code` oder `codex`. Nutzt du zwei Agents, schreib beide: `-a claude-code -a codex`.
 
 ```bash
-npx skills add mattpocock/skills
-npx skills add obra/superpowers
-npx skills add anthropics/skills
+npx -y skills@1.10.1 add mattpocock/skills -s grill-me -s grilling -s domain-modeling -a DEIN-AGENT --copy -y
+npx -y skills@1.10.1 add obra/superpowers -s brainstorming -s test-driven-development -s subagent-driven-development -s verification-before-completion -s systematic-debugging -a DEIN-AGENT --copy -y
+npx -y skills@1.10.1 add anthropics/skills -s frontend-design -a DEIN-AGENT --copy -y
 ```
 
-Der Installer fragt, welche Skills und welcher Agent. Nimm mindestens: `grill-me`, `grilling`, `domain-modeling` (Matt Pocock) und `brainstorming`, `test-driven-development`, `subagent-driven-development`, `verification-before-completion`, `systematic-debugging` (Superpowers) und `frontend-design` (Anthropic).
+- **Feste Version:** `1.10.1` nannte Vordix am 2026-12-15. Nennt es dir eine neuere, nimm die. Ohne Version lädt `npx` immer die allerneueste, auch wenn sie erst eine Stunde alt ist.
+- **Keine Rückfragen:** `-s` wählt die Skills, `-a` den Agenten, `-y` bestätigt. `--copy` legt echte Dateien an statt Symlinks, denn die machen unter Windows Ärger.
+- **Schreib die Optionen direkt in den Befehl, nicht in eine Variable.** zsh (Standard auf dem Mac) trennt `$A` nicht in Wörter; der Installer liest dann `claude-code -y` als einen Namen.
+- **Windows:** Die Befehle sind gleich. Blockiert PowerShell `npx`, nimm `npx.cmd`.
+
+**Lies den ganzen Ordner, bevor du den Agenten wieder startest.** Ein Skill ist eine Anweisung an deinen Agenten, also ein Weg für Prompt Injection, und er bringt mehr mit als seine `SKILL.md`: Skripte, Vorlagen, weitere Texte. Dein Lesen ist die Freigabe, die `AGENTS.md` verlangt.
+
+```bash
+git status --short -uall    # jede neue Datei
+git grep --untracked -nE "curl|wget|fetch\(|https?://|exec(File)?\(|spawn\(" -- .agents/skills .claude/skills
+```
+
+Der zweite Befehl zeigt, wo ein Skill ins Netz geht oder Programme startet. Bekannt ist: `brainstorming` enthält einen lokalen Vorschau-Server, dessen Seite ein Logo von außen lädt. `/vision` startet ihn nicht. Gefällt dir ein Skill nicht, lösch ihn: `npx -y skills@1.10.1 remove <name>`.
+Die Skill-Ordner und `skills-lock.json` kommen in den Commit „Setup“. Die Lock-Datei hält Quelle, Commit und Prüfsumme jedes Skills fest.
+
 Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-skills@claude-plugins-official`. Nimm pro Agent nur einen Weg, sonst gibt es jeden Skill doppelt. Mit Plugin hat der Aufruf ein Präfix, z. B. `/superpowers:systematic-debugging`.
 
 ### Welcher Skill in welchem Schritt
@@ -85,7 +99,7 @@ Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-sk
 
 ## Schritt 1 · Setup
 
-**Ziel:** Repo, Vault, Agent, Vordix und Render-Konto stehen. Der Commit „Setup“ liegt auf GitHub.
+**Ziel:** Repo, Vault, Agent, Vordix, Hilfs-Skills und Render-Konto stehen. Der Commit „Setup“ liegt auf GitHub.
 Diese acht Schritte stehen auch auf der Aufgabenliste vor dem Workshop.
 
 **1.1 GitHub-Account.** Leg einen Account auf https://github.com/signup an und schalte den Zwei-Faktor-Login ein.
@@ -114,7 +128,9 @@ cd mein-projekt
 
 **1.4 Obsidian.** Installier Obsidian von https://obsidian.md. Es ist kostenlos.
 
-**1.5 Vault.** Empfohlen: *Open folder as vault* → den Ordner `docs/` im Repo. Der Agent braucht dann keine Sonderrechte, und alles liegt in Git. `docs/.obsidian/workspace*.json` steht schon in `.gitignore`.
+**1.5 Vault.** Empfohlen: *Open folder as vault* → den Ordner `docs/` im Repo. Der Agent braucht dann keine Sonderrechte, und alles liegt in Git.
+Nimm nicht *Create new vault*: Das legt einen neuen, leeren Unterordner an, und du siehst keine der Seiten. Schon passiert? Öffne unten links die Vault-Auswahl, wähl *Open folder as vault* → `docs/` und lösch den leeren Unterordner.
+Obsidian legt beim Öffnen Dateien in `docs/.obsidian/` an. Das ist normal und darf in den Commit; `workspace*.json` steht schon in `.gitignore`.
 Eigener Ordner (z. B. `~/Notes/Projekt`): Inhalt von `docs/` hineinkopieren, dann den Agenten fragen:
 
 ```text
@@ -125,17 +141,53 @@ Zugriff außerhalb des Projekts: Claude Code `--add-dir`, Codex `--add-dir` oder
 
 **1.6 IDE oder Terminal.** Nimm, was du kennst: VS Code, Cursor, JetBrains oder nur ein Terminal. Öffne den Projektordner, nicht deinen Home-Ordner.
 
-**1.7 Coding-Agent und Vordix.** Installier deinen Agenten nach seiner offiziellen Anleitung. Ein Abo für etwa 20 $ im Monat reicht. Prüfen: z. B. `claude --version`.
+**1.7 Coding-Agent, Vordix und Skills.** Installier deinen Agenten nach seiner offiziellen Anleitung. Ein Abo für etwa 20 $ im Monat reicht. Prüfen: z. B. `claude --version`.
 `CLAUDE.md` und `GEMINI.md` importieren `AGENTS.md`, darum gibt es die Regeln nur einmal. Codex, OpenCode und Copilot lesen `AGENTS.md` direkt.
-Richte Vordix Security ein: Öffne https://security.vordix.ai, kopier im oberen Bereich den Setup-Prompt und gib ihn deinem Agenten. Er richtet den MCP-Server selbst ein. Test:
 
-```text
-Prüfe das Paket express mit Vordix.
+**Werkzeuge prüfen.** Der Skills-Installer braucht Node.js ab 22.20. Den Rest schaust du nur an, denn den Stack entscheidest du erst in Schritt 4, und installiert wird er in Schritt 6a.
+
+```bash
+node --version       # die Workflows der Vorlage nutzen 26
+python3 --version    # Windows: py --version; die Vorlage nutzt 3.15
+uv --version         # falls schon da
+docker info          # Fehler „Cannot connect“: installiert, aber nicht gestartet
 ```
 
-Dann die Skills installieren (siehe „Skills“). Node.js oder Python installierst du noch nicht: Den Stack entscheidest du in Schritt 4, installiert wird er in Schritt 6a.
+- **Node fehlt oder ist zu alt:** über `nvm` ([Anleitung](https://github.com/nvm-sh/nvm#git-install), Abschnitt „Git Install“), unter Windows `winget install CoreyButler.NVMforWindows`. Dann `nvm install 26` und `nvm use 26`.
+- **Python** kommt in 6a über `uv` (`brew install uv`, `winget install astral-sh.uv` oder `pipx install uv`), falls dein Stack es braucht. Das Python des Systems bleibt, wie es ist.
+- **`uv` ist alt:** Dann kennt es neue Python-Versionen nicht. Frag Vordix nach der Version und nimm `uv self update <version>`. Kam `uv` über einen Paketmanager, aktualisierst du es dort, z. B. `brew upgrade uv`.
+- **Docker** ist kein Muss. Du brauchst es nur für ein `Dockerfile` oder eine lokale Datenbank im Container.
 
-**1.8 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig. Leg noch keinen Dienst an: Das passiert in Schritt 6a mit dem Walking Skeleton.
+Der Agent darf Node über `nvm` und Python über `uv` auch selbst installieren, wenn du zustimmst.
+
+**Vordix und Skills einrichten.** Mach das vor dem ersten richtigen Gespräch: Ein Agent lädt neue MCP-Server und Skills sicher erst beim Start, und jetzt kostet der Neustart nichts.
+
+1. **Vordix eintragen.** Beende den Agenten, falls er läuft. Gib im Terminal, im Projektordner, den Befehl aus der Tabelle ein. Die Adresse ist immer `https://security.vordix.ai/mcp`.
+2. **Agenten starten und testen.** Er soll Vordix aufrufen und eine Version nennen:
+
+   ```text
+   Prüf das npm-Paket skills mit Vordix. Welche Version soll ich nehmen?
+   ```
+3. **Agenten beenden und Skills installieren:** die drei Befehle unter „Hilfs-Skills installieren“. Lies danach den ganzen Ordner.
+4. **Weitermachen und prüfen.** Starte mit dem Befehl aus der Spalte „Weiter“. Er öffnet dein letztes Gespräch wieder. Prüf dann beides: `vordix` ist verbunden, und `grill-me` steht in der Liste.
+
+| Agent | 1 · Vordix eintragen | 3 · `-a`, Skills landen in | Beenden → Weiter | 4 · Prüfen |
+| --- | --- | --- | --- | --- |
+| Claude Code | `claude mcp add --transport http --scope local vordix https://security.vordix.ai/mcp` | `claude-code`, `.claude/skills/` | `/exit` → `claude --continue` | `/mcp`, dann `/` tippen |
+| Codex | `codex mcp add vordix --url https://security.vordix.ai/mcp` | `codex`, `.agents/skills/` | `/exit` → `codex resume --last` | `/mcp`, `/skills` |
+| OpenCode | `opencode mcp add --url https://security.vordix.ai/mcp vordix` | `opencode`, `.agents/skills/` | `/exit` → `opencode --continue` | `/mcps`, `/skills` |
+| Antigravity CLI | `agy mcp add vordix https://security.vordix.ai/mcp` | `antigravity`, `.agents/skills/` | `/exit` → `agy --continue` | `/mcp`, `/skills` |
+| Copilot CLI | `copilot mcp add --transport http vordix https://security.vordix.ai/mcp` | `github-copilot`, `.agents/skills/` | `/exit` → `copilot --continue` | `/mcp list`, `/skills list` |
+| Gemini CLI | `gemini mcp add --transport http vordix https://security.vordix.ai/mcp` | `gemini-cli`, `.agents/skills/` | `/quit` → `gemini --resume latest` | `/mcp list`, `/skills list` |
+
+- **Du hast schon einen Eintrag `vordix` für alle Projekte?** Claude Code (`--scope local`), OpenCode und Gemini CLI schreiben nur für dieses Projekt; der alte bleibt. Codex, Antigravity und Copilot schreiben für alle Projekte: Nimm dort einen anderen Namen, z. B. `vordix-workshop`, sonst ist der alte weg.
+- OpenCode legt `opencode.json` an, Gemini CLI `.gemini/settings.json`. Darin steht nur die Adresse, kein Secret. Beide kommen in den Commit.
+- **Etwas fehlt nach dem Neustart?** Bist du im Projektordner? OpenCode läuft mit einem Dienst im Hintergrund: `opencode reload` lädt ihn neu.
+- **Copilot in VS Code:** Befehlspalette → *MCP: Add Server* → *HTTP* → Adresse eingeben. Die Skills-Befehle sind gleich. Nimm danach einen neuen Chat.
+- **Andere Desktop-App oder IDE-Erweiterung:** Codex und Antigravity lesen dort dieselbe Einstellung. Starte die App neu.
+
+**1.8 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig.
+Nach der Anmeldung fragt Render gleich, welche Art von Dienst du anlegen willst. **Hör hier auf** und schließ die Seite, ohne etwas zu wählen. Dein Konto ist fertig, auch wenn es nicht so aussieht. Den Dienst legst du in Schritt 6a an, mit *New → Blueprint*.
 
 **Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable. Wie das zusammenhängt, steht in Schritt 6a unter „Secrets: lokal und auf Render“. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
 
@@ -145,7 +197,7 @@ Dann die Skills installieren (siehe „Skills“). Node.js oder Python installie
 gh auth status
 git --version
 claude --version          # oder dein Agent
-git status                # keine .env, keine Secrets
+git status                # keine .env, keine Secrets; dabei sind die Skills und skills-lock.json
 git add -A
 git commit -m "Setup"
 git push
@@ -157,7 +209,7 @@ Hakt etwas:
 Lies WORKSHOP-ABLAUF.md und hilf mir bei Schritt 1.5. Prüf jeden Schritt mit einem Befehl.
 ```
 
-**Fertig, wenn:** `gh auth status` grün ist und der Commit „Setup“ auf GitHub liegt.
+**Fertig, wenn:** `gh auth status` grün ist, dein Agent `vordix` und `grill-me` kennt und der Commit „Setup“ auf GitHub liegt, mit den Skills und `skills-lock.json`.
 
 ---
 
