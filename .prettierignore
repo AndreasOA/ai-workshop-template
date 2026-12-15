@@ -1,0 +1,24 @@
+# Prettier reads an ignore file only from the folder it runs in. In frontend/ and e2e/ pass this one:
+# prettier --check . --ignore-path ../.prettierignore
+
+# Written by hand or by Obsidian: Prettier would rewrite every table and list
+*.md
+docs/
+.agents/
+.claude/
+.codex/
+.gemini/
+.github/
+.opencode/
+render.yaml
+
+# Generated
+dist/
+coverage/
+playwright-report/
+test-results/
+proof/
+package-lock.json
+
+# Formatted by hand, comes with the template
+scripts/worktree.mjs
