@@ -15,8 +15,9 @@ const port = Number(process.env.E2E_PORT || 8765);
 const baseURL = `http://127.0.0.1:${port}`;
 
 // Example for a Python backend: its .venv on your machine, the Python of the runner in CI.
+// The path counts from e2e/, where every documented command runs. No import.meta: it needs "type": "module".
 const venv = ['.venv/bin/python', '.venv/Scripts/python.exe'].find((file) =>
-  existsSync(new URL(`../backend/${file}`, import.meta.url)),
+  existsSync(`../backend/${file}`),
 );
 
 const FPS_TESTS = /fps\.spec\.ts$/;
@@ -52,7 +53,8 @@ export default defineConfig({
     ...(isCI ? [] : [fps]),
   ],
   webServer: {
-    command: `${venv ?? 'python'} -m uvicorn app.main:app --host 127.0.0.1 --port ${port} --no-proxy-headers`,
+    // Quoted, because cmd.exe on Windows does not start an unquoted path with "/".
+    command: `"${venv ?? 'python'}" -m uvicorn app.main:app --host 127.0.0.1 --port ${port} --no-proxy-headers`,
     cwd: '../backend',
     url: `${baseURL}/api/health`,
     // Never test against a server that is already running: it can be an old build or another task.

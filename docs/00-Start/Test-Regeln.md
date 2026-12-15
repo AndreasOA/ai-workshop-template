@@ -8,7 +8,7 @@ Für alle, die E2E-Tests oder Tests zu Tempo und Gleichzeitigkeit schreiben oder
 ## Was das Template mitbringt
 - `e2e/playwright.config.ts` hat zwei Projekte: `chromium` für alle Tests und `fps` nur für die Bildrate. Der Block `webServer` ist ein Beispiel für Python; `t00` passt ihn an den Stack an.
 - `E2E_PORT` ist der Port der App im Test, ohne Angabe `8765`. Jeder Worktree hat seinen eigenen; `scripts/worktree.mjs run` setzt ihn. Schreib nie eine feste Adresse in einen Test: `page.goto('/')` reicht.
-- Die Config startet die App immer selbst. Ist der Port belegt, bricht sie ab, statt einen alten oder fremden Server zu testen.
+- Die Config startet die App immer selbst, aber sie baut das Frontend nicht. Bau es vor jedem lokalen Lauf, sonst testest du den alten Stand. Ist der Port belegt, bricht sie ab, statt einen alten oder fremden Server zu testen.
 - `e2e/viewports.ts` hat die Größen. Ohne Angabe läuft ein Test auf dem Desktop. Einen Handy-Test startest du so; er geht auch in einem `describe`-Block:
   ```ts
   import { phone } from '../viewports';
