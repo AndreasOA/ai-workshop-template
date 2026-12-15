@@ -38,7 +38,7 @@ Lade dann den Skill `frontend-design` und arbeite nach seiner Methode. Diese Reg
 
 ## Was im Browser später erlaubt ist
 - Die App sendet `default-src 'self'` (NFR-S1). Darum keine Schriften, Bilder, Skripte oder Styles von fremden Servern und keine `data:`-Bilder. Nimm Systemschriften oder freie Schriften (z. B. SIL OFL), die im Repo liegen, mit Lizenz und Quelle im Plan.
-- Das Favicon ist eine eigene Datei: `docs/04-Design/favicon.svg`.
+- Das Favicon ist eine eigene Datei: `docs/04-Design/favicon.svg`. Dort liegt ein neutrales; ersetz es unter demselben Namen. Nimm ein quadratisches SVG, das bei 16 px noch erkennbar ist, mit Farben als Attribut (`fill="#…"`), ohne `<style>` und Skript. Gibt es schon App-Code, kopier es auch dorthin, wo die App es ausliefert (Pfad in `docs/06-Knowledge-Base/Technische-Doku.md`).
 - Eigener Look: keine Logos, Figuren, Namen oder Farbschemata bestehender Produkte nachbauen.
 - Kein Stack: keine UI-Bibliothek, kein Framework, kein Build. Die Mockups sind statisches HTML ohne Logik.
 
