@@ -1,0 +1,6 @@
+# Nur für Codex: Der Skill startet nur, wenn die Person $workshop-setup tippt.
+interface:
+  display_name: "Schritt 1: Setup"
+  short_description: "Vordix, Skills und Browser einrichten"
+policy:
+  allow_implicit_invocation: false

@@ -7,6 +7,7 @@ Startpunkt für den Workshop „Software Development with AI“. Du baust an ein
 gh repo create mein-projekt --template AndreasOA/ai-workshop-template --private --clone
 cd mein-projekt
 ```
+Starte deinen Coding-Agenten in diesem Ordner und ruf `/workshop-setup` auf (Codex: `$workshop-setup`). Er richtet den Rest ein.
 Dann folge [`WORKSHOP-ABLAUF.md`](WORKSHOP-ABLAUF.md): der Leitfaden mit allen Schritten von Setup bis live, mit Skills, Prompts und Links.
 
 ## Inhalt
@@ -14,7 +15,7 @@ Dann folge [`WORKSHOP-ABLAUF.md`](WORKSHOP-ABLAUF.md): der Leitfaden mit allen S
 | --- | --- |
 | `WORKSHOP-ABLAUF.md` | Alle Schritte von Setup bis live: Skills, Prompts, Haltepunkte, Ressourcen |
 | `VOM-WORKSHOP-ZUM-PRODUKT.md` | Was nach dem Workshop für ein echtes Produkt dazukommt: Betrieb, Datenbank, E-Mail, Domain, Hosting, Login, Recht, Analytics, Team |
-| `.agents/skills/` | Die fünf Schritt-Skills für alle Agents: `vision`, `requirements`, `design`, `architecture`, `task-tree`. `.claude/skills/` verweist für Claude Code darauf |
+| `.agents/skills/` | Die sechs Schritt-Skills für alle Agents: `workshop-setup`, `vision`, `requirements`, `design`, `architecture`, `task-tree`. `.claude/skills/` verweist für Claude Code darauf |
 | `.claude/settings.json` | Sperrt `.env` für Claude Code |
 | `AGENTS.md` | Regeln für jeden Agenten (`CLAUDE.md` und `GEMINI.md` importieren sie) |
 | `docs/` | Dein Obsidian-Vault: die Grenzen des Workshops, leere Seiten für Vision, Requirements, Design (`DESIGN.md`), Architektur, dazu die Vorlage für Tasks und der erste Task `t00-walking-skeleton`. Reihenfolge: Architektur und Stack, Task-Baum, Walking Skeleton, Features |
