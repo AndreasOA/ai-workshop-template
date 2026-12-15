@@ -19,6 +19,7 @@ Lade dann den Skill `brainstorming` und führ das Gespräch nach seiner Methode.
 4. **Nur Machbares vorschlagen:** nichts, was gegen die festen Grenzen verstößt, auch nicht als „später vielleicht“. Bringt die Person so etwas, nenn die Grenze, biete eine machbare Variante an und schreib das Gestrichene in die Non-Goals. Dorthin gehören auch die Render-Grenzen, die die Idee berühren.
 5. **Vorgaben sind ein Standard:** Entscheidet die Person anders, gilt ihre Wahl (z. B. nur Desktop).
 6. **Ziel-Datei:** `docs/01-Vision/Produktvision.md`, mit ihrem Frontmatter und ihrer Gliederung. Nichts nach `docs/superpowers/`.
-7. **Kein Visual Companion:** nicht anbieten, keinen Server starten.
+7. **Hier endet `brainstorming`:** Sein eigener Abschluss gilt nicht. Kein Spec-Dokument, kein „Builder check“ mit einem Sub-Agenten und danach kein `writing-plans`, auch wenn der Skill das als harte Regel verlangt. Nach der Vision kommt der Abschluss unten.
+8. **Kein Visual Companion:** nicht anbieten, keinen Server starten.
 
 **Abschluss:** Eigene Entscheidungen nennen, Ergebnis zeigen, Freigabe abwarten. Dann `status: approved` setzen und nur diese Datei mit der Meldung „Produktvision“ committen. Nächster Schritt: `requirements`.
