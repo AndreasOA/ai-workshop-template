@@ -29,7 +29,7 @@ Du richtest Schritt 1.8 aus `WORKSHOP-ABLAUF.md` ein. Die Person sagt ja oder ne
 - Werkzeuge (A)
 - Vordix eingetragen? Hilfs-Skills da? Browser da und `e2e/proof/check.png` vorhanden?
 
-Fehlt etwas aus 1.2 oder 1.3, löst du das zuerst mit der Person. Ist alles andere da, geh zu Punkt 6.
+Fehlt etwas aus 1.2 oder 1.3, löst du das zuerst mit der Person. Ist alles andere da, geh zu Punkt 6. **Ausnahme:** Liegen Hilfs-Skills ohne Commit da und hat die Person sie in diesem Gespräch nicht freigegeben, mach zuerst Punkt 5.
 
 **3. Versionen holen, dann einmal fragen.** Hol die Versionen von `skills` und `playwright` bei Vordix (B, „Noch ohne MCP“). Zeig dann eine kurze Liste:
 - Vordix als MCP-Server: Adresse, und dass er Paketnamen und Versionen bekommt, keinen Code. Dazu, ob dein Agent ihn nur für dieses Projekt oder für alle einträgt
@@ -41,6 +41,7 @@ Frag: „Soll ich das einrichten?“ Warte auf das „ja“.
 
 **4. Einrichten,** in dieser Reihenfolge: Node (nur falls nötig), Vordix (B), Hilfs-Skills (C), Browser (D). Setz überall die Version ein, die Vordix genannt hat.
 - Lies die ganze Ausgabe des Installers, auch die Tabelle „Security Risk Assessments“. Kürz sie nicht mit `tail` oder `head`.
+- Findest du Node nach der Installation nicht, kennt deine laufende Sitzung den neuen Pfad noch nicht. Bitte die Person, dich in einem neuen Terminal zu starten und den Skill noch einmal aufzurufen.
 - Unter Linux installierst du den Browser zuerst ohne Systempakete. Nur wenn das Prüf-Bild an fehlenden Bibliotheken scheitert, braucht die Person den `sudo`-Befehl aus D.
 - Öffne `e2e/proof/check.png` selbst, wenn du Bilder lesen kannst. Sonst bitte die Person, es zu öffnen.
 

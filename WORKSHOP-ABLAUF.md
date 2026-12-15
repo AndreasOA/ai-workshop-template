@@ -196,7 +196,7 @@ docker info
 
 Die Workflows der Vorlage nutzen Node 26 und Python 3.15. Unter Windows heißt der zweite Befehl `py --version`.
 
-- **Node fehlt oder ist zu alt:** über `nvm` ([Anleitung](https://github.com/nvm-sh/nvm#git-install), Abschnitt „Git Install“), unter Windows `winget install CoreyButler.NVMforWindows`. Dann `nvm install 26` und `nvm use 26`.
+- **Node fehlt oder ist zu alt:** über `nvm` ([Anleitung](https://github.com/nvm-sh/nvm#git-install), Abschnitt „Git Install“), unter Windows `winget install CoreyButler.NVMforWindows`. Dann `nvm install 26` und `nvm use 26`. Starte danach ein neues Terminal und den Agenten neu, sonst findet er Node nicht.
 - **Python** kommt in 6a über `uv` (`brew install uv`, `winget install astral-sh.uv` oder `pipx install uv`), falls dein Stack es braucht. Das Python des Systems bleibt, wie es ist.
 - **`uv` ist alt:** Dann kennt es neue Python-Versionen nicht. Frag Vordix nach der Version und nimm `uv self update <version>`. Kam `uv` über einen Paketmanager, aktualisierst du es dort, z. B. `brew upgrade uv`.
 - **Docker** ist kein Muss. Du brauchst es nur für ein `Dockerfile` oder eine lokale Datenbank im Container. Meldet `docker info` „Cannot connect“, ist es installiert, aber nicht gestartet.
@@ -231,11 +231,11 @@ npx -y skills@1.10.1 add anthropics/skills -s frontend-design -a DEIN-AGENT --co
 **Lies den ganzen Ordner, bevor du den Agenten neu startest.** Ein Skill ist eine Anweisung an deinen Agenten, also ein Weg für Prompt Injection, und er bringt mehr mit als seine `SKILL.md`: Skripte, Vorlagen, weitere Texte. Dein Lesen ist die Freigabe, die `AGENTS.md` verlangt.
 
 ```bash
-git status --short -uall
-git grep --untracked -nE "curl|wget|fetch\(|https?://|exec(File)?\(|spawn\(" -- .agents/skills .claude/skills ":!*/architecture/*" ":!*/workshop-setup/*"
+git status --short -uall --ignored
+git grep --untracked --no-exclude-standard -nE "curl|wget|fetch\(|https?://|exec(File)?\(|spawn\(" -- .agents/skills .claude/skills ":(exclude).agents/skills/architecture" ":(exclude).claude/skills/architecture" ":(exclude).agents/skills/workshop-setup" ":(exclude).claude/skills/workshop-setup"
 ```
 
-Der erste Befehl zeigt jede neue Datei. Der zweite zeigt, wo ein Skill ins Netz geht oder Programme startet; zwei Schritt-Skills der Vorlage lässt er aus. Skripte (`.sh`, `.js`, `.cjs`, `.ts` oder ohne Endung) führt dein Agent später vielleicht aus, sieh sie dir zuerst an. Bekannt ist: `brainstorming` enthält einen lokalen Vorschau-Server, dessen Seite ein Logo von außen lädt. `/vision` startet ihn nicht. Gefällt dir ein Skill nicht, lösch ihn: `npx -y skills@1.10.1 remove <name> -y`.
+Der erste Befehl zeigt jede neue Datei, mit `!!` auch die, die Git ignoriert. Der zweite zeigt, wo ein Skill ins Netz geht oder Programme startet; zwei Schritt-Skills der Vorlage lässt er aus. Skripte (`.sh`, `.js`, `.cjs`, `.ts` oder ohne Endung) führt dein Agent später vielleicht aus, sieh sie dir zuerst an. Bekannt ist: `brainstorming` enthält einen lokalen Vorschau-Server, dessen Seite ein Logo von außen lädt. `/vision` startet ihn nicht. Gefällt dir ein Skill nicht, lösch ihn: `npx -y skills@1.10.1 remove <name> -y`.
 
 **Risiko-Stufen des Installers:** Er zeigt vor dem Kopieren eine Tabelle „Security Risk Assessments“ von drei Prüfdiensten. Am 2026-12-15 stufte Snyk vier der neun Skills höher ein. Schadcode meldete keiner der drei Dienste. So ordnen wir die Befunde ein:
 
@@ -299,6 +299,11 @@ git --version
 git status
 git add -A
 git commit -m "Setup"
+```
+
+Hat dein Agent den Commit gemacht, fragt er dich vor dem Push:
+
+```bash
 git push
 ```
 
