@@ -11,16 +11,17 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`.
 | Schritt | Ergebnis im Repo | Skill | Was du entscheidest |
 | --- | --- | --- | --- |
 | 1 · Setup | Repo, Vault, Agent, Vordix, Render-Konto, Commit „Setup“ | – | – |
-| 2 · Produktvision | `docs/01-Vision/Produktvision.md` | `brainstorming` (optional) | Problem, Zielgruppe, Nutzen, Erfolgsmaß, Non-Goals |
-| 3 · Requirements & Design | `Requirements.md`, `docs/04-Design/` (DESIGN.md, Style Tile, Mockups) | `grill-me`, `frontend-design` | Features, Regeln, Fehlerfälle; Look und Screens |
-| 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, Glossar | `grill-with-docs` | welcher der zwei vorgeschlagenen Stacks |
-| 5 · Tasks & Epics | Task-Baum unter `docs/05-Tasks/`, erster Task ist `t00-walking-skeleton` | – (Schnitt wie `to-tickets`) | Freigabe des Task-Baums |
+| 2 · Produktvision | `docs/01-Vision/Produktvision.md` | `/vision` | Problem, Zielgruppe, Nutzen, Erfolgsmaß, Non-Goals |
+| 3 · Requirements & Design | `docs/03-Requirements/` (Index, eine Datei je FR und NFR), `docs/04-Design/` (DESIGN.md, Style Tile, Mockups) | `/requirements`, `/design` | Features, Regeln, Fehlerfälle; Look und Screens |
+| 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, ein ADR je weiterer Entscheidung, Glossar | `/architecture` | welcher der zwei vorgeschlagenen Stacks |
+| 5 · Tasks & Epics | Task-Baum unter `docs/05-Tasks/`, erster Task ist `t00-walking-skeleton` | `/task-tree` | Freigabe des Task-Baums |
 | 6 · Implementierung | zuerst das Walking Skeleton (`t00`): Grundgerüst mit Pipeline live auf Render; dann die Features: Code, Tests, Doku, State-Dateien, ein PR pro Task | Superpowers: `test-driven-development` u. a. | Render *New → Blueprint*, Secrets eintragen |
 | 7 · PR-Pipeline & Beweis | jeder Task als PR mit Beweis-Bildern, nach dem Merge live | – | Du mergst nach grünem „PR ok“ und Review |
 | 8 · Main-Pipeline | `main.yml`, Deploy des getesteten Commits | – | – |
 | 9 · Security | geprüfte Lockfiles, Review | – | – |
 | 10 · Iteration | ein neues Feature live | wie Schritt 3–6 | das nächste Feature, Live-Test am Handy |
 
+`/name` ist der Aufruf in Claude Code. Wie er in deinem Agenten heißt, steht unter „Aufrufregeln“.
 Schritt N entspricht Kapitel N auf den Folien und in den Vault-Seiten.
 Die Reihenfolge zählt: kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist, kein Frontend ohne freigegebenes Design, und keine Implementierung vor dem freigegebenen Task-Baum.
 Erst Architektur und Stack (Schritt 4), dann der Task-Baum (Schritt 5), dann das Walking Skeleton als erster Task (`t00`, Schritt 6a), dann die Features (Schritt 6b). Ab `t00` geht jeder Task als PR durch die Pipeline und nach dem Merge live. Schritte 7 und 8 erklären diese Pipeline genauer.
@@ -30,9 +31,13 @@ Was nach dem Workshop für ein echtes Produkt dazukommt, steht unter „Vom Work
 
 ## Skills
 
-Ein Skill ist eine fertige Anleitung für den Agenten (eine `SKILL.md`). Verzeichnis und Installer: https://skills.sh
+Ein Skill ist eine fertige Anleitung für den Agenten (eine `SKILL.md`). Es gibt zwei Arten:
+- **Schritt-Skills** für die Schritte 2 bis 5 liegen schon im Repo, unter `.agents/skills/`. Du startest sie, sie führen dich durch den Schritt. Sie bringen alle Regeln mit; du musst keinen Prompt kopieren.
+- **Hilfs-Skills** von anderen installierst du in Schritt 1. Die Schritt-Skills laden sie, z. B. für das Interview. Fehlt einer, sagt der Agent es dir und macht ohne ihn weiter.
 
-### Installieren
+### Hilfs-Skills installieren
+
+Verzeichnis und Installer: https://skills.sh
 
 Prüf das Installer-Paket `skills` vorher mit Vordix (siehe Schritt 1.7). Lies jede `SKILL.md`, bevor du sie installierst: Ein Skill ist eine Anweisung an deinen Agenten, also ein Weg für Prompt Injection.
 
@@ -42,26 +47,39 @@ npx skills add obra/superpowers
 npx skills add anthropics/skills
 ```
 
-Der Installer fragt, welche Skills und welcher Agent. Nimm mindestens: `grill-me`, `grilling`, `grill-with-docs`, `domain-modeling`, `to-tickets` (Matt Pocock) und `brainstorming`, `test-driven-development`, `subagent-driven-development`, `verification-before-completion`, `systematic-debugging` (Superpowers) und `frontend-design` (Anthropic).
-Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-skills@claude-plugins-official`. Nimm pro Agent nur einen Weg, sonst gibt es jeden Skill doppelt. Mit Plugin hat der Aufruf ein Präfix, z. B. `/superpowers:brainstorming`.
+Der Installer fragt, welche Skills und welcher Agent. Nimm mindestens: `grill-me`, `grilling`, `domain-modeling` (Matt Pocock) und `brainstorming`, `test-driven-development`, `subagent-driven-development`, `verification-before-completion`, `systematic-debugging` (Superpowers) und `frontend-design` (Anthropic).
+Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-skills@claude-plugins-official`. Nimm pro Agent nur einen Weg, sonst gibt es jeden Skill doppelt. Mit Plugin hat der Aufruf ein Präfix, z. B. `/superpowers:systematic-debugging`.
 
 ### Welcher Skill in welchem Schritt
 
-| Schritt | Skill | Quelle | Wer startet ihn |
+| Schritt | Du startest | Er lädt | Quelle |
 | --- | --- | --- | --- |
-| 2 · Produktvision | `brainstorming` | Superpowers | Agent lädt ihn selbst (optional) |
-| 3 · Requirements | `grill-me` → ruft `grilling` | Matt Pocock | du tippst `/grill-me …` |
-| 3 · Design | `frontend-design` | Anthropic | du tippst `/frontend-design …` (der Prompt in 3b beginnt damit) |
-| 4 · Architektur | `grill-with-docs` → ruft `grilling` und `domain-modeling` | Matt Pocock | du tippst `/grill-with-docs …` |
-| 5 · Tasks | `to-tickets` nur als Vorbild für den Schnitt | Matt Pocock | nicht nötig: der Prompt in Schritt 5 reicht |
-| 6 · Implementierung | `test-driven-development`, `subagent-driven-development`, `verification-before-completion` | Superpowers | Agent lädt sie selbst |
-| 6–9 · Fehler | `systematic-debugging` | Superpowers | Agent lädt ihn, wenn ein Test unerklärlich rot ist |
+| 2 · Produktvision | `/vision <Idee>` | `brainstorming` | Superpowers |
+| 3a · Requirements | `/requirements` | `grilling` | Matt Pocock |
+| 3b · Design | `/design` | `frontend-design` | Anthropic |
+| 4 · Architektur | `/architecture` | `grilling`, `domain-modeling` | Matt Pocock |
+| 5 · Tasks | `/task-tree` | `grilling` | Matt Pocock |
+| 6 · Implementierung | – (Agent lädt sie selbst) | `test-driven-development`, `subagent-driven-development`, `verification-before-completion` | Superpowers |
+| 6–9 · Fehler | – (Agent lädt ihn, wenn ein Test unerklärlich rot ist) | `systematic-debugging` | Superpowers |
+| jederzeit | `/grill-me <Plan oder Frage>`, wenn du eine eigene Idee prüfen willst | `grilling` | Matt Pocock |
 
 ### Aufrufregeln
-- Claude Code: `/name`. Codex: `$name`. Andere Agents: „Nutze den Skill `<name>`.“
-- `grill-me`, `grill-with-docs` und `to-tickets` sind auf manuellen Aufruf gestellt (`disable-model-invocation`): immer selbst tippen. Sie rufen intern `grilling` und `domain-modeling` auf.
-- Pro Schritt nur ein Interview-Skill. Sonst fragen zwei Skills dasselbe.
-- `grill-with-docs` legt ADRs sonst unter `docs/adr/` ab. Darum nennt der Prompt den Ort.
+
+| Agent | So startest du `vision` | Liest |
+| --- | --- | --- |
+| Claude Code | `/vision <Idee>` | `.claude/skills/` (verweist auf `.agents/skills/`) |
+| Codex | `$vision <Idee>` | `.agents/skills/` |
+| OpenCode | `@vision` tippen, in der Liste den Eintrag mit „skill“ wählen, dann die Idee | beide Ordner, zeigt jeden Skill einmal |
+| Antigravity | `/vision <Idee>` | `.agents/skills/` |
+| GitHub Copilot | `/vision <Idee>` | beide Ordner (in der CLI geht `.agents/skills/` vor; siehst du in VS Code zwei, nimm einen, beide gehen) |
+| Gemini CLI | „Nutze den Skill `vision`. Meine Idee: …“ | `.agents/skills/` |
+
+- Geht der Aufruf nicht, klappt in jedem Agenten dieser Satz: „Lies `.agents/skills/vision/SKILL.md` und arbeite danach. Meine Idee: …“
+- Text hinter dem Aufruf ist optional, außer bei `vision`.
+- **Nur du startest die Schritt-Skills.** Claude Code, Codex, OpenCode und Copilot sperren den automatischen Start. Antigravity und Gemini CLI haben dafür keinen Schalter; dort gilt die Regel in `AGENTS.md`, „Schritt-Skills“.
+- **`brainstorming` läuft nur über `/vision`.** Es will sonst vor jeder Änderung starten und schreibt an einen anderen Ort. `AGENTS.md` verbietet das.
+- `grill-me` ist dein eigener Einstieg. Ein Skill kann ihn nicht aufrufen, darum laden die Schritt-Skills direkt `grilling`.
+- Pro Schritt nur ein Interview-Skill. Sonst fragen zwei Skills dasselbe. `grill-with-docs` und `to-tickets` brauchst du nicht: `/architecture` und `/task-tree` decken sie ab und schreiben in den Vault.
 
 ---
 
@@ -146,14 +164,17 @@ Lies WORKSHOP-ABLAUF.md und hilf mir bei Schritt 1.5. Prüf jeden Schritt mit ei
 ## Schritt 2 · Produktvision
 
 **Ziel:** Problem, Zielgruppe, Kernnutzen, Erfolgsmaß und Non-Goals stehen schriftlich da.
-**Ergebnis:** `docs/01-Vision/Produktvision.md` · **Skill:** `brainstorming` (optional)
+**Ergebnis:** `docs/01-Vision/Produktvision.md` · **Skill:** `vision`
 
+Was im Workshop geht und was nicht, steht in `docs/00-Start/Workshop-Grenzen.md`: feste Grenzen und Vorgaben, die du ändern kannst.
 Die Render-Grenzen gehören in die Non-Goals: keine Webhooks, die sofort antworten müssen, und keine Daten, die ewig halten müssen.
 Render Free: schläft nach 15 Minuten (erster Aufruf danach ~1 Minute), das Dateisystem ist flüchtig (SQLite-Daten sind nach Deploy, Neustart oder Schlaf weg), Free Postgres hält 30 Tage und 1 GB, 750 Instanz-Stunden im Monat, kein Zustand nur im Speicher.
 
 ```text
-Stell mir Fragen, bis die fünf Bausteine klar sind. Prüf die Idee gegen die Leitplanken in AGENTS.md. Schreib dann Produktvision.md.
+/vision <deine Idee in ein, zwei Sätzen>
 ```
+
+Der Agent fragt, bis die fünf Bausteine klar sind, und gleicht die Idee mit den Grenzen ab. Über Technik redet ihr erst in Schritt 4.
 
 Optional, Marktrecherche:
 
@@ -174,26 +195,27 @@ Erst die Requirements (3a), dann das Design (3b). Beides beschreibt das Was, noc
 ### 3a · Requirements
 
 **Ziel:** Jede Anforderung hat ein Akzeptanzkriterium, das ein Test prüfen kann. Etwa 6 FR, 4 NFR, 10 Akzeptanzkriterien.
-**Ergebnis:** `docs/03-Requirements/Requirements.md` · **Skill:** `grill-me`
+**Ergebnis:** je Anforderung eine Datei unter `docs/03-Requirements/FR/` oder `NFR/`, dazu `Requirements.md` als Index · **Skill:** `requirements`
 
 Funktional heißt: was das System tut (Features, Regeln, Rollen). Nicht-funktional heißt: wie gut (Sicherheit, Tempo, Mobil, Barrierefreiheit).
 Wunsch: „Nutzer können gut voten.“ Prüfbar: „Eine Session kann pro Frage einmal voten; der zweite Klick ändert nichts.“ Nur die zweite Form wird zum Test.
-Das Interview klärt, was das Produkt tut, nicht wie es aussieht; den Look klärt 3b. Es klärt: Features mit Rollen (Besucher, Admin mit PIN), Regeln und Grenzwerte, Plattform (mobil zuerst), Fehlerfälle (leere Eingabe, falsche PIN, Reload), Sicherheit, Barrierefreiheit, Antwortzeit, und was ausdrücklich nicht gebaut wird.
+Das Interview klärt, was das Produkt tut, nicht wie es aussieht; den Look klärt 3b. Es klärt: Features mit Rollen (Besucher, Admin mit PIN), Regeln und Grenzwerte, Plattform (laut Vision), Fehlerfälle (leere Eingabe, falsche PIN, Reload), Sicherheit, Barrierefreiheit, Antwortzeit, und was ausdrücklich nicht gebaut wird.
 
 ```text
-/grill-me Interviewe mich zu Produktvision.md, bis alle Features, Regeln und Fehlerfälle klar sind. Schreib das Ergebnis nach docs/03-Requirements/Requirements.md: FR, NFR und prüfbare Akzeptanzkriterien.
+/requirements
 ```
 
 Nach dem Interview streichst du, was zu groß für einen Tag ist.
+Eine Datei je Anforderung hat einen Grund: Jeder Task verlinkt genau das, was er umsetzt, und der Obsidian-Graph zeigt es.
 
-Die Vorlage `Requirements.md` bringt vier Sicherheits-NFR mit (NFR-S1 bis NFR-S4: Security-Header, Rate Limits, Längenprüfung, gehashte PIN). Sie gelten in jedem Projekt; passe nur die Zahlen an. Erklärt sind sie in Schritt 9.
+Die Vorlage bringt unter `NFR/` vier Sicherheits-NFR mit (NFR-S1 bis NFR-S4: Security-Header, Rate Limits, Längenprüfung, gehashte PIN). Sie gelten in jedem Projekt; passe nur die Zahlen an. Erklärt sind sie in Schritt 9.
 
-**Fertig, wenn:** jede FR und NFR mindestens ein prüfbares Akzeptanzkriterium hat und du zugestimmt hast (Frontmatter `status: approved`). Commit „Requirements“.
+**Fertig, wenn:** jede FR und NFR mindestens ein prüfbares Akzeptanzkriterium hat und du zugestimmt hast (Frontmatter von `Requirements.md`: `status: approved`). Commit „Requirements“.
 
 ### 3b · Design
 
 **Ziel:** Look und Screens stehen fest, bevor Code entsteht. Der Agent baut später kein Frontend nach Gefühl, sondern nach festen Werten.
-**Ergebnis:** in `docs/04-Design/`: `DESIGN.md`, `tokens.css`, `styleguide.html` und je Hauptscreen eine Datei unter `mockups/` · **Skill:** `frontend-design`
+**Ergebnis:** in `docs/04-Design/`: `DESIGN.md`, `tokens.css`, `styleguide.html` und je Hauptscreen eine Datei unter `mockups/` · **Skill:** `design`
 
 Drei Begriffe:
 - **DESIGN.md** ist das Regelwerk für den Agenten: die Werte als Design Tokens (Farben hell und dunkel, Schrift, Abstände, Radien, Komponenten mit allen Zuständen) und kurze Regeln, wie man sie nutzt. Offenes Format von Google, von Stitch.
@@ -204,10 +226,10 @@ Drei Begriffe:
 Alles öffnet sich im Browser, ohne Design-Werkzeug. Obsidian zeigt `DESIGN.md`; die HTML-Dateien öffnest du per Doppelklick.
 
 ```text
-/frontend-design Frag mich zuerst nach Stimmung, Vorbildern, Farben, hell oder dunkel und Sprache. Lies dann Produktvision.md und Requirements.md. Schreib docs/04-Design/DESIGN.md im DESIGN.md-Format (Farben hell und dunkel, Typo-Skala, Abstände, Radien, Komponenten mit allen Zuständen). Leite daraus docs/04-Design/tokens.css ab und bau docs/04-Design/styleguide.html mit Farbfeldern und Kontrastwerten sowie je Hauptscreen ein Mockup unter docs/04-Design/mockups/, mobil zuerst. Nutze nur die Tokens.
+/design
 ```
 
-Der Agent fragt dich zuerst nach dem Look, dann schreibt er die Dateien. Danach schaust du Style Tile und Mockups am Handy (390px) und am Desktop an und sagst, was sich ändern soll („Akzent zu laut“, „mehr Abstand“). Der Agent ändert zuerst `DESIGN.md`, dann den Rest.
+Hast du schon Farben oder Vorbilder im Kopf, schreib sie dahinter. Der Agent fragt dich zuerst nach dem Look und zeigt dir einen Plan, dann schreibt er die Dateien. Danach schaust du Style Tile und Mockups am Handy (390px) und am Desktop an und sagst, was sich ändern soll („Akzent zu laut“, „mehr Abstand“). Der Agent ändert zuerst `DESIGN.md`, dann den Rest.
 Prüfen: `npx @google/design.md lint docs/04-Design/DESIGN.md` meldet Kontrast unter 4,5 : 1, kaputte Verweise und ungenutzte Tokens. Prüf das Paket vorher mit Vordix.
 
 **Mit Design-Werkzeug (optional):** Die Dateien im Repo bleiben die Quelle. Ein Werkzeug liefert nur zu.
@@ -219,7 +241,7 @@ Prüfen: `npx @google/design.md lint docs/04-Design/DESIGN.md` meldet Kontrast u
 | [Penpot](https://penpot.app) | Open Source (MPL-2.0), selbst hostbar per Docker | offizieller MCP-Server und Community-Server |
 | [Google Stitch](https://stitch.withgoogle.com) | AI-Generator für UI | erzeugt eine `DESIGN.md`, auch aus einer bestehenden Website |
 
-Eine Bleistiftskizze auf Papier geht auch: fotografieren und dem Agenten mit dem Prompt oben geben.
+Eine Bleistiftskizze auf Papier geht auch: fotografieren und dem Agenten beim Aufruf von `/design` mitgeben.
 
 **UI-Bibliotheken:** Fertige Komponenten (Buttons, Dialoge, Formulare, Tabellen) sparen Zeit und sind meist schon barrierefrei. Welche passt, hängt vom Frontend-Framework ab. Du wählst sie in Schritt 4 mit dem Stack und trägst sie in `ADR-001-Stack.md` ein.
 Die Tokens aus `DESIGN.md` werden dann das Theme der Bibliothek, z. B. die CSS-Variablen von shadcn/ui. `npx @google/design.md export --format css-tailwind` erzeugt dafür einen Tailwind-v4-`@theme`-Block. Jedes Paket vorher mit Vordix prüfen.
@@ -242,8 +264,8 @@ Für einen Tag reicht eine Bibliothek. Zwei mischen heißt doppelte Styles und d
 ## Schritt 4 · Architektur & Stack
 
 **Ziel:** Architektur und Stack sind entschieden und begründet. Code entsteht hier noch nicht.
-**Ergebnis:** `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, Glossar in `docs/06-Knowledge-Base/Fachliche-Doku.md`.
-**Skill:** `grill-with-docs`
+**Ergebnis:** `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, je weiterer Entscheidung ein `ADR-00N-<thema>.md`, Glossar in `docs/06-Knowledge-Base/Fachliche-Doku.md`.
+**Skill:** `architecture`
 
 Erst die Architektur, dann der Stack. Die Stack-Regeln:
 - Frontend: alles, was zu HTML, CSS und JS baut (React, Vue, Svelte, schlichtes HTML). Das Backend liefert die gebauten Dateien aus.
@@ -254,19 +276,21 @@ Erst die Architektur, dann der Stack. Die Stack-Regeln:
 - AI-freundlich: starke Typen, wenig Magie, schnelle Tests.
 
 ```text
-/grill-with-docs Interviewe mich zur Architektur für Requirements.md. Schlag zwei passende Stacks mit UI-Bibliothek vor, mit Vor- und Nachteilen, und frag mich, welchen ich nehme. Trag meine Wahl in docs/02-Architektur/ADR-001-Stack.md ein und schreib die Begriffe ins Glossar.
+/architecture
 ```
 
-Das Glossar ist der Abschnitt „Glossar“ in `docs/06-Knowledge-Base/Fachliche-Doku.md`. Nach deiner Wahl bekommt der ADR `status: accepted`.
+Kennst du eine Sprache oder willst eine lernen, schreib sie dahinter. Der Agent schlägt zwei Stacks vor, du wählst einen.
+Jede echte Entscheidung, bei der ihr Alternativen abgewogen habt, wird ein eigenes ADR, z. B. wo die Daten liegen. `Architektur.md` verlinkt sie alle. So kann ein Task genau die Entscheidung verlinken, die er umsetzt.
+Das Glossar ist der Abschnitt „Glossar“ in `docs/06-Knowledge-Base/Fachliche-Doku.md`. Nach deiner Freigabe bekommen die ADRs `status: accepted`.
 
-**Fertig, wenn:** `Architektur.md` ausgefüllt ist, der ADR `status: accepted` hat und das Glossar steht. Commit „Architektur und Stack“ und push.
+**Fertig, wenn:** `Architektur.md` ausgefüllt ist, jedes ADR `status: accepted` hat und das Glossar steht. Commit „Architektur und Stack“ und push.
 
 ---
 
 ## Schritt 5 · Tasks & Epics
 
-**Ziel:** Ein freigegebener, committeter Task-Baum. Das ist die eine Freigabe des Tages.
-**Ergebnis:** `docs/05-Tasks/<epic>/<epic>.md`, je Task `docs/05-Tasks/<epic>/<task-id>/<task-id>.md` und `<task-id>-state.md` · **Skill:** keiner (Schnitt wie `to-tickets`)
+**Ziel:** Ein freigegebener, committeter Task-Baum. Das ist die wichtigste Freigabe des Tages: Danach baut der Agent Task für Task.
+**Ergebnis:** `docs/05-Tasks/<epic>/<epic>.md`, je Task `docs/05-Tasks/<epic>/<task-id>/<task-id>.md` und `<task-id>-state.md` · **Skill:** `task-tree`
 
 So sind Tasks gebaut (angelehnt an https://agenttasks.dev):
 - AI-Sessions sind flüchtig, Tasks nicht. Jeder Task ist ein Ordner im Vault. Die Dateien heißen wie der Ordner.
@@ -278,8 +302,10 @@ So sind Tasks gebaut (angelehnt an https://agenttasks.dev):
 - Die ersten Feature-Tasks hängen per `depends_on` an `t00`.
 
 ```text
-Lies Vision, Requirements, Architektur und ADR-001. Der erste Task liegt schon da: epic-00-grundgeruest/t00-walking-skeleton. Ergänze dort nur, was unser Stack braucht: Pakete, Dateien, Befehle. Schneid danach die Features in 2–3 Epics mit je 2–4 vertikalen Tasks unter docs/05-Tasks/, nach der Vorlage _TEMPLATE-task; die ersten hängen per depends_on an t00. Bau noch nichts. Jedes Akzeptanzkriterium hat genau einen Task für die Unit- oder API-Ebene; die E2E-Suite darf alle abdecken.
+/task-tree
 ```
+
+Der Agent zeigt dir zuerst den Baum als Tabelle, nach deinem „ja“ schreibt er die Dateien. `t00` ergänzt er nur um Pakete, Dateien und Befehle deines Stacks. In jeder Requirement-Datei trägt er unter „Umgesetzt in:“ die Tasks ein.
 
 Baum und Frontmatter:
 
@@ -309,7 +335,7 @@ depends_on: ["[[t00-walking-skeleton]]"]
 
 `depends_on` nur für echte Abhängigkeiten setzen: Task B braucht Code oder Daten aus Task A. Eine Kette aus Gewohnheit (T05 → T06 → T07) verhindert paralleles Arbeiten. Tasks ohne gegenseitige Abhängigkeit und ohne gemeinsame Dateien laufen parallel, je in einem eigenen Git-Worktree und PR. Tasks, die dieselben Dateien ändern, laufen nacheinander. Schreib in die Task-Datei unter „Ansatz“, welche Dateien der Task ändert. Damit gemeinsame Doku keine Konflikte bringt: je Feature ein eigener Abschnitt oder eine eigene Datei in `docs/06-Knowledge-Base/`.
 
-**Deine Freigabe:** Hat jede Task-Datei alle vier Teile? Ist das erste Feature-Epic ein echter Durchstich? Hat jedes Akzeptanzkriterium einen Task, der es testet?
+**Deine Freigabe:** Hat jede Task-Datei alle vier Teile? Ist das erste Feature-Epic ein echter Durchstich? Hat jedes Akzeptanzkriterium genau einen Task, der es auf Unit- oder API-Ebene testet (die E2E-Suite darf alle abdecken)?
 
 **Fertig, wenn:** du freigegeben hast. Commit „Task-Baum freigegeben“ und push.
 
@@ -324,7 +350,7 @@ depends_on: ["[[t00-walking-skeleton]]"]
 Jeder Task geht denselben Weg, auch der erste. Zuerst kommt das Walking Skeleton (6a), danach die Features (6b).
 
 Pro Task derselbe Ablauf:
-1. Task- und State-Datei lesen, dazu Architektur, ADR, Requirements und bei Frontend-Tasks `docs/04-Design/` (DESIGN.md und das passende Mockup).
+1. Task- und State-Datei lesen, dazu Architektur, Stack-ADR, die verlinkten Requirements und ADRs und bei Frontend-Tasks `docs/04-Design/` (DESIGN.md und das passende Mockup).
 2. Neue Pakete mit Vordix prüfen (`min_age_days: 7`) und in der Haupt-Session installieren, bevor Sub-Agents starten (Grund: `AGENTS.md`, „Installs in der Haupt-Session“).
 3. Test schreiben, er ist rot.
 4. Code schreiben, bis der Test grün ist.
@@ -496,7 +522,7 @@ Zeig mir mit gh run list den letzten Lauf „Main“ auf main und ob Render dies
 | --- | --- | --- |
 | Lieferkette | erfundene Pakete, alte Versionen, gekaperte Actions | Vordix vor jedem Install, Lockfile-Audit, Actions per SHA, Trivy |
 | Secrets & Config | Keys im Chat, im Code, im Frontend-Bundle | `.env` plus `.gitignore`, Env-Variablen, Secret-Scan, Deny-Regel für `.env` |
-| Eigener Code | SQL-Injection, XSS, PIN im Klartext, fehlende Limits | Sicherheits-NFR aus `Requirements.md` mit Tests: Security-Header, Rate Limits, Längenprüfung, gehashte PIN. Dazu ein frischer Reviewer |
+| Eigener Code | SQL-Injection, XSS, PIN im Klartext, fehlende Limits | Sicherheits-NFR (NFR-S1 bis NFR-S4) mit Tests: Security-Header, Rate Limits, Längenprüfung, gehashte PIN. Dazu ein frischer Reviewer |
 | Der Agent selbst | Anweisungen in fremdem Text (Prompt Injection), zu viele Rechte, fremde Skills und MCP-Server | Regeln unter „Agent-Sicherheit“ in `AGENTS.md`: fremder Text ist Daten, kleinste Rechte, neue Werkzeuge nur nach Freigabe |
 
 Lockfile prüfen (Dateiname an den Stack anpassen):
@@ -539,10 +565,10 @@ Die Admin-PIN kommt aus einer Env-Variable, wird nur gehasht verglichen und steh
 
 **Ziel:** Ein neues Feature geht einmal den ganzen Weg bis auf die Live-URL.
 
-Ablauf: neue Anforderung in `Requirements.md` → Agent legt den Task an, du gibst frei → Test zuerst, dann Code → Doku im selben PR → Pipeline grün, du mergst → Render deployt → live testen.
+Ablauf: neue Anforderung als Datei unter `docs/03-Requirements/` → Agent legt den Task an, du gibst frei → Test zuerst, dann Code → Doku im selben PR → Pipeline grün, du mergst → Render deployt → live testen.
 
 ```text
-Neue Anforderung: <Feature in einem Satz>. Trag sie mit prüfbarem Akzeptanzkriterium in Requirements.md ein, leg den Task nach _TEMPLATE-task an und zeig ihn mir zur Freigabe. Arbeite ihn danach wie in Schritt 6 ab, bis er live ist.
+Neue Anforderung: <Feature in einem Satz>. Schreib sie mit prüfbarem Akzeptanzkriterium als eigene Datei nach _TEMPLATE-requirement.md, verlinke sie in Requirements.md, leg den Task nach _TEMPLATE-task an und zeig ihn mir zur Freigabe. Arbeite ihn danach wie in Schritt 6 ab, bis er live ist.
 ```
 
 Beispiele: Export als CSV, ein Filter, Dark Mode. Ruf die Live-URL vor dem Test einmal auf, damit der Dienst wach ist.
@@ -607,7 +633,8 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 | Render deployt nicht | Prüf den Job „Deploy auf Render“ im letzten Lauf „Main“. Warnung „kein Deploy“: Secret `RENDER_DEPLOY_HOOK_URL` setzen. Rot: Hook-URL in Render neu erzeugen und das Secret ersetzen. |
 | Die neue Version ist kaputt | Render → Service → *Events* → *Rollback* auf die letzte gute Version. Dann den Fehler mit einem Revert-PR beheben (`git revert <sha>`), nie direkt auf `main`. |
 | Ein Test-Job läuft nie | Pfade und Befehle in den Workflows an den Stack anpassen. |
-| `/grill-me` startet nicht | Skills installieren und den Namen tippen. In Codex `$grill-me`. |
+| `/vision` oder ein anderer Schritt-Skill startet nicht | Agent im Projektordner neu starten. Den Aufruf für deinen Agenten zeigt die Tabelle unter „Aufrufregeln“, dort steht auch der Satz, der immer geht. |
+| `/grill-me` startet nicht | Hilfs-Skills installieren (siehe „Skills“). |
 | Der Agent sieht den Vault nicht | Vault in `docs/` im Repo nutzen oder den Prompt aus 1.5 stellen. |
 | Der Agent erfindet ein Paket oder meldet „fertig“ ohne Beweis | Vordix vor jedem Install. Echten Test-Output in der State-Datei verlangen. |
 | Der Agent baut ungefragte Extras | Auf Task-Datei und Non-Goals verweisen. |
@@ -641,10 +668,18 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 **Skills und Task-Format**
 - skills.sh (Verzeichnis und Installer): https://skills.sh
 - Superpowers: https://github.com/obra/superpowers
-- Matt Pocock Skills (grill-me, grilling, grill-with-docs, domain-modeling, to-tickets): https://github.com/mattpocock/skills
+- Matt Pocock Skills (grill-me, grilling, domain-modeling): https://github.com/mattpocock/skills
 - Anthropic Skills (frontend-design): https://github.com/anthropics/skills
 - agenttasks.dev (Vorbild für die Task-Ordner): https://agenttasks.dev
 - Model Context Protocol (MCP): https://modelcontextprotocol.io
+
+**Skills je Agent**
+- Claude Code: https://code.claude.com/docs/en/skills
+- Codex: https://learn.chatgpt.com/docs/build-skills
+- OpenCode: https://opencode.ai/docs/skills
+- Antigravity: https://antigravity.google/docs/skills
+- Gemini CLI: https://geminicli.com/docs/cli/skills
+- GitHub Copilot CLI: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#skills-reference · VS Code: https://code.visualstudio.com/docs/copilot/customization/agent-skills
 
 **Sub-Agents je Agent**
 - Claude Code: https://code.claude.com/docs/en/sub-agents
