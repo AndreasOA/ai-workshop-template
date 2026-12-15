@@ -40,6 +40,9 @@ const visibleActions = {
   },
 };
 
+// All files have fixed names, so a second proof test would overwrite the first.
+let registeredTitle: string | undefined;
+
 const sizes = [
   { name: 'desktop', use: { viewport: desktop } },
   { name: 'phone', use: phone },
@@ -50,12 +53,21 @@ const sizes = [
  * @param title What the proof shows, e.g. "T03 Eintrag erscheint in der Liste".
  * @param flow The flow of the feature with real checks. Its last state becomes desktop.png and phone.png.
  * @param options Console errors that belong to the flow.
+ * @throws Error when a second proof test is registered.
  */
 export function proofTest(
   title: string,
   flow: (run: ProofFlow) => Promise<void>,
   options: ProofOptions = {},
 ): void {
+  if (registeredTitle !== undefined && registeredTitle !== title) {
+    throw new Error(
+      `Nur ein proofTest je PR: „${registeredTitle}“ und „${title}“. Fass sie zusammen.`,
+    );
+  }
+  registeredTitle = title;
+  // The trace takes its screenshots from the same recording and would shrink the video to 800 px.
+  test.use({ trace: { mode: 'retain-on-failure', screenshots: false } });
   for (const size of sizes) {
     test.describe(size.name, () => {
       test.use(size.use);
@@ -63,7 +75,7 @@ export function proofTest(
         // Highlighted clicks take half a second each, and a video may last up to 30 seconds.
         test.setTimeout(90_000);
         const file = proofFiles(size.name, testInfo);
-        const consoleErrors = collectConsoleErrors(page, options.expectedConsoleErrors ?? []);
+        const consoleErrors = collectConsoleErrors(context, options.expectedConsoleErrors ?? []);
         let steps = 0;
         const step = (name: string) => capture(page, file(`-${++steps}-${slug(name)}.png`), name);
 
@@ -75,9 +87,12 @@ export function proofTest(
         try {
           await flow({ page, context, request, testInfo, step });
           await capture(page, file('.png'), 'Endzustand');
-        } finally {
-          await page.screencast.stop();
+        } catch (error) {
+          // Saves the video up to here. A closed page must not hide the real error.
+          await page.screencast.stop().catch(() => undefined);
+          throw error;
         }
+        await page.screencast.stop();
         expect.soft(consoleErrors, 'Fehler in der Browser-Konsole').toEqual([]);
       });
     });
@@ -95,14 +110,14 @@ function proofFiles(size: string, testInfo: TestInfo): (ending: string) => strin
   return (ending) => `${folder}/${size}${ending}`;
 }
 
-/** Collects uncaught exceptions and console errors, except the expected ones. */
-function collectConsoleErrors(page: Page, expected: RegExp[]): string[] {
+/** Collects uncaught exceptions and console errors of all tabs, except the expected ones. */
+function collectConsoleErrors(context: BrowserContext, expected: RegExp[]): string[] {
   const errors: string[] = [];
   const add = (text: string) => {
     if (!expected.some((pattern) => pattern.test(text))) errors.push(text);
   };
-  page.on('pageerror', (error) => add(String(error)));
-  page.on('console', (message) => {
+  context.on('weberror', (webError) => add(String(webError.error())));
+  context.on('console', (message) => {
     if (message.type() === 'error') add(`${message.text()} (${message.location().url})`);
   });
   return errors;
@@ -119,28 +134,30 @@ async function capture(page: Page, path: string, name: string): Promise<void> {
   expect.soft(await accessibilityFindings(page), `Barrierefreiheit (${name})`).toEqual([]);
 }
 
-/** Waits for running animations with an end: a half faded-in text has too little contrast. */
+/** Waits for short animations: a half faded-in text has too little contrast. Endless and scroll-driven ones go on. */
 async function finishAnimations(page: Page): Promise<void> {
   await page.evaluate(async () => {
-    const running = document
-      .getAnimations()
-      .filter(
-        (a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity,
-      );
-    await Promise.allSettled(running.map((a) => a.finished));
+    const short = document.getAnimations().filter((animation) => {
+      const end = animation.effect?.getComputedTiming().endTime;
+      return animation.playState === 'running' && typeof end === 'number' && end <= 5000;
+    });
+    await Promise.allSettled(short.map((animation) => animation.finished));
   });
 }
 
 /** Returns nothing when the page fits, else its width and some elements that reach beyond the right edge. */
 function sidewaysScroll(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const { scrollWidth, clientWidth } = document.documentElement;
-    if (scrollWidth <= clientWidth) return [];
+  // The set screen width: without a viewport meta tag the phone page itself claims to be 980 px wide.
+  const screen = page.viewportSize()?.width ?? 0;
+  return page.evaluate((screenWidth) => {
+    // The body too: with "overflow-x: hidden" only one of the two shows the real width.
+    const width = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+    if (width <= screenWidth) return [];
     const tooWide = [...document.body.querySelectorAll('*')]
-      .filter((element) => element.getBoundingClientRect().right > clientWidth + 1)
+      .filter((element) => element.getBoundingClientRect().right > screenWidth + 1)
       .map((element) => element.outerHTML.slice(0, 80));
-    return [`Seite ${scrollWidth} px, Bildschirm ${clientWidth} px`, ...tooWide.slice(0, 3)];
-  });
+    return [`Seite ${width} px, Bildschirm ${screenWidth} px`, ...tooWide.slice(0, 3)];
+  }, screen);
 }
 
 /** Returns the serious and critical findings of axe, each with the first elements it names. */
