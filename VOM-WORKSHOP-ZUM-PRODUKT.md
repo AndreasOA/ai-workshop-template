@@ -2,7 +2,7 @@
 
 Der Workshop baut ein Produkt auf dem Render Free Tier: ohne Login, ohne E-Mail, ohne eigene Domain. Für ein echtes Produkt oder ein Startup kommen die Bausteine unten dazu.
 
-- Jeder Baustein ist ein eigenes Feature mit eigenem Task und eigenem ADR (`ADR-002-…`).
+- Jeder Baustein ist ein eigenes Feature mit eigenem Task und eigenem ADR, mit der nächsten freien Nummer (`ADR-00N-…`).
 - Der Ablauf bleibt wie im Workshop: Requirements, ADR, Task, Test zuerst, PR, Beweis, live.
 - Jedes neue Werkzeug bringt drei Dinge mit: ein Secret auf Render (nie im Repo), einen Test und einen Eintrag in der Datenschutzerklärung.
 - Die Spalte „Zum Start“ ist eine Empfehlung für ein kleines Team, keine Pflicht.
@@ -160,7 +160,7 @@ Für Node gibt es `@opentelemetry/auto-instrumentations-node`. Pakete vorher mit
 
 **Redis und Valkey:** Redis hat 2024 die Lizenz geändert. Valkey ist der offene Fork unter der Linux Foundation. Seit Redis 8 gibt es wieder eine Open-Source-Lizenz (AGPL). Render bietet „Key Value“ auf Valkey-Basis an.
 
-Die Wahl kommt als `ADR-002-Datenbank.md` in den Vault: Optionen, Entscheidung, Region, Kosten, Datum.
+Die Wahl kommt als eigenes ADR in den Vault (`ADR-00N-Datenbank.md`, nächste freie Nummer): Optionen, Entscheidung, Region, Kosten, Datum.
 
 ---
 

@@ -10,7 +10,7 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`.
 
 | Schritt | Ergebnis im Repo | Skill | Was du entscheidest |
 | --- | --- | --- | --- |
-| 1 · Setup | Repo, Vault, Agent, Vordix, Hilfs-Skills, Render-Konto, Commit „Setup“ | – | – |
+| 1 · Setup | Repo, Vault, Agent, Vordix, Hilfs-Skills, Playwright-Browser, Render-Konto, Commit „Setup“ | – | – |
 | 2 · Produktvision | `docs/01-Vision/Produktvision.md` | `/vision` | Problem, Zielgruppe, Nutzen, Erfolgsmaß, Non-Goals |
 | 3 · Requirements & Design | `docs/03-Requirements/` (Index, eine Datei je FR und NFR), `docs/04-Design/` (DESIGN.md, Style Tile, Mockups) | `/requirements`, `/design` | Features, Regeln, Fehlerfälle; Look und Screens |
 | 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, ein ADR je weiterer Entscheidung, Glossar | `/architecture` | welcher der zwei vorgeschlagenen Stacks |
@@ -99,8 +99,8 @@ Alternativ als Plugin, z. B. in Claude Code `claude plugin install mattpocock-sk
 
 ## Schritt 1 · Setup
 
-**Ziel:** Repo, Vault, Agent, Vordix, Hilfs-Skills und Render-Konto stehen. Der Commit „Setup“ liegt auf GitHub.
-Diese acht Schritte stehen auch auf der Aufgabenliste vor dem Workshop.
+**Ziel:** Repo, Vault, Agent, Vordix, Hilfs-Skills, Playwright und Render-Konto stehen. Der Commit „Setup“ liegt auf GitHub.
+Diese neun Schritte stehen auch auf der Aufgabenliste vor dem Workshop.
 
 **1.1 GitHub-Account.** Leg einen Account auf https://github.com/signup an und schalte den Zwei-Faktor-Login ein.
 
@@ -207,7 +207,40 @@ Der Agent darf Node über `nvm` und Python über `uv` auch selbst installieren, 
 - **Copilot in VS Code:** Befehlspalette → *MCP: Add Server* → *HTTP* → Adresse eingeben. Die Skills-Befehle sind gleich. Nimm danach einen neuen Chat.
 - **Andere Desktop-App oder IDE-Erweiterung:** Codex und Antigravity lesen dort dieselbe Einstellung. Starte die App neu.
 
-**1.8 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig.
+**1.8 Playwright.** Playwright öffnet deine App in einem echten Browser, klickt sich durch und macht die Beweis-Bilder und Videos. Jeder Stack in diesem Workshop nutzt es. Den Browser, ein eigenes Chromium, lädst du jetzt: Das sind einige hundert MB, und in Schritt 6a wartest du dann nicht darauf. Du brauchst dafür Node.js aus 1.7.
+
+Frag den Agenten nach der Version:
+
+```text
+Prüf das npm-Paket playwright mit Vordix. Welche Version soll ich nehmen?
+```
+
+Vordix nannte am 2026-12-15 die `1.66.0`. Nennt es dir eine andere, setz sie in jeden Befehl ein. Gib die Befehle selbst im Terminal ein, im Projektordner:
+
+```bash
+# macOS und Windows
+npx -y playwright@1.66.0 install chromium
+# Linux und WSL: auch die Systempakete, fragt nach deinem sudo-Passwort
+npx -y playwright@1.66.0 install --with-deps chromium
+```
+
+Der Kasten „without first installing your project's dependencies“ ist hier normal: Das Projekt hat noch keine Pakete.
+
+Prüfen: Der Browser öffnet eine Seite und speichert ein Bild davon.
+
+```bash
+npx -y playwright@1.66.0 screenshot https://playwright.dev e2e/proof/check.png
+```
+
+Öffne `e2e/proof/check.png`. Siehst du die Startseite von Playwright, ist alles bereit. Das Bild kommt nicht in den Commit, der Ordner steht in `.gitignore`.
+
+- **Systeme laut Playwright:** Windows 11 oder WSL, macOS ab 14, Debian 12 und 13, Ubuntu 22.04, 24.04 und 26.04. Auf einem anderen Linux kennt `--with-deps` die Pakete nicht; frag dann deinen Agenten.
+- **Windows:** Blockiert PowerShell `npx`, nimm `npx.cmd`.
+- **„error while loading shared libraries“** (Linux): Systempakete fehlen. Nimm den Befehl mit `--with-deps`.
+- **Der Download bricht ab:** Oft blockt ein Firmennetz. Nimm ein anderes Netz oder setz `HTTPS_PROXY` ([Anleitung](https://playwright.dev/docs/browsers#install-behind-a-firewall-or-a-proxy)).
+- **Jede Playwright-Version braucht ihren eigenen Browser.** In `e2e/` installiert der Agent Playwright erst in Schritt 6a. Nimmt er dort eine neuere Version, lädt er den passenden Browser nach.
+
+**1.9 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig.
 Nach der Anmeldung fragt Render gleich, welche Art von Dienst du anlegen willst. **Hör hier auf** und schließ die Seite, ohne etwas zu wählen. Dein Konto ist fertig, auch wenn es nicht so aussieht. Den Dienst legst du in Schritt 6a an, mit *New → Blueprint*.
 
 **Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable. Wie das zusammenhängt, steht in Schritt 6a unter „Secrets: lokal und auf Render“. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
@@ -229,7 +262,7 @@ Hakt etwas:
 Lies WORKSHOP-ABLAUF.md und hilf mir bei Schritt 1.5. Prüf jeden Schritt mit einem Befehl.
 ```
 
-**Fertig, wenn:** `gh auth status` grün ist, dein Agent `vordix` und `grill-me` kennt und der Commit „Setup“ auf GitHub liegt, mit den Skills und `skills-lock.json`.
+**Fertig, wenn:** `gh auth status` grün ist, dein Agent `vordix` und `grill-me` kennt, `e2e/proof/check.png` die Seite von Playwright zeigt und der Commit „Setup“ auf GitHub liegt, mit den Skills und `skills-lock.json`.
 
 ---
 
@@ -446,7 +479,7 @@ Pro Task derselbe Ablauf:
 Der Task liegt schon im Template: `docs/05-Tasks/epic-00-grundgeruest/t00-walking-skeleton/`. Dort steht, was zum Grundgerüst gehört.
 
 ```text
-Setz den Task t00-walking-skeleton um. Prüf zuerst selbst die Werkzeuge und Pakete für den Stack aus ADR-001-Stack.md mit Vordix und installier sie. Gib den Task dann nach AGENTS.md an die Sub-Agents. Sag mir Bescheid, wenn „PR ok“ grün ist. Ich merge selbst. Führ mich danach Punkt für Punkt durch „Live auf Render“.
+Setz den Task t00-walking-skeleton um. Prüf zuerst selbst die Werkzeuge und Pakete für den Stack aus ADR-001-Stack.md mit Vordix und installier sie, dazu den Browser für Playwright. Gib den Task dann nach AGENTS.md an die Sub-Agents. Sag mir Bescheid, wenn „PR ok“ grün ist. Ich merge selbst. Führ mich danach Punkt für Punkt durch „Live auf Render“.
 ```
 
 #### Live auf Render
@@ -462,7 +495,7 @@ Halte die Reihenfolge ein: Name, Merge, Blueprint, Adresse, Hook.
    - Der Lauf „Main“ nach diesem Merge meldet „Kein Deploy: Secret fehlt“. Das ist richtig, denn den Hook gibt es erst ab Punkt 5.
 3. **Du:** Render → *New* → *Blueprint* → Repo wählen. Prüf in der Vorschau den Namen des Dienstes. Hat er ein Kürzel am Ende oder meldet Render vorhandene Dienste, brich ab und geh zu Punkt 1. Render fragt nach den Werten aller Variablen mit `sync: false`:
    - `PUBLIC_ORIGIN`: leer lassen. Die Adresse kennst du erst nach dem ersten Deploy.
-   - `ADMIN_PIN_HASH`: `platzhalter`, solange es keinen Admin-Bereich gibt. Das ist kein gültiger Hash, darum kommt damit niemand hinein (NFR-S4). Baut später ein Task den Admin-Bereich, ersetzt du den Platzhalter vor dem Merge durch den echten Hash (*Service → Environment*).
+   - `ADMIN_PIN_HASH`: `platzhalter`, solange es keinen Admin-Bereich gibt. Das ist kein gültiger Hash, darum kommt damit niemand hinein (NFR-S4). Baut später ein Task den Admin-Bereich, ersetzt du den Platzhalter vor dem Merge durch den echten Hash (*Service → Environment*). Hast du den echten Hash schon, trag ihn gleich ein.
    - Dann *Deploy Blueprint*. Das ist der erste Deploy.
 4. **Du:** Nenn dem Agenten die URL, die Render am Dienst anzeigt. Rate sie nicht: Ist der Name vergeben, hängt Render ein Kürzel an. Trag die URL ohne `/` am Ende unter *Service → Environment* bei `PUBLIC_ORIGIN` ein und wähl *Save and deploy*.
 5. **Du:** Deploy-Hook verbinden. Render → Service → *Settings* → *Deploy Hook*: URL kopieren und in deiner `.env` (noch keine da: `cp .env.example .env`) hinter `RENDER_DEPLOY_HOOK_URL=` einfügen, nicht in den Chat. Wer die URL kennt, kann deployen. Schick sie dann aus deinem eigenen Terminal, im Projektordner, an GitHub. Der Agent macht das nicht, denn er liest `.env` nie.
@@ -775,6 +808,8 @@ Mehr Sub-Agents heißt mehr Tokens. Für kleine Fixes reicht eine Session.
 | Der Agent erfindet ein Paket oder meldet „fertig“ ohne Beweis | Vordix vor jedem Install. Echten Test-Output in der State-Datei verlangen. |
 | Der Agent baut ungefragte Extras | Auf Task-Datei und Non-Goals verweisen. |
 | Der Beweis-Test ist rot, aber die App läuft | Die Meldung nennt den Grund: Seite zu breit, Fehler in der Konsole oder ein Befund zur Barrierefreiheit. Die Seite reparieren, nicht den Test. Hilfe: `docs/00-Start/Test-Regeln.md`, „Beweis-Test“. |
+| Playwright meldet „Executable doesn't exist“ | Der Browser passt nicht zur installierten Version. `cd e2e && npx playwright install chromium`. |
+| Playwright meldet „error while loading shared libraries“ | Unter Linux fehlen Systempakete. Im eigenen Terminal: `cd e2e && npx playwright install --with-deps chromium` (fragt nach `sudo`). |
 | Die Pipeline meldet, dass das Skript `lint` oder `test` fehlt | Das Skript in der `package.json` des genannten Ordners ergänzen. `frontend/` braucht beide, `e2e/` nur `lint`. |
 | Ein PR zeigt gar keine Checks | Er hat einen Konflikt mit `main`. Sag dem Agenten: „Hol main in den Branch und lös die Konflikte.“ |
 | Der Git-Stand ist durcheinander | `git status` ansehen. `git stash -u` legt Änderungen ohne Commit zur Seite, `git stash pop` holt sie zurück. Sonst den Agenten fragen, bevor du etwas löschst. |
