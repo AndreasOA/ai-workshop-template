@@ -58,6 +58,8 @@ export default defineConfig({
     command: `"${venv ?? 'python'}" -m uvicorn app.main:app --host 127.0.0.1 --port ${port} --no-proxy-headers`,
     cwd: '../backend',
     // Values the app needs go into "env" here, as fixed test values. The tests must run without a .env file.
+    // DATABASE_URL is different: scripts/worktree.mjs sets it per worktree, and "env" would win over it.
+    // Write: DATABASE_URL: process.env.DATABASE_URL ?? '<local test database>'.
     url: `${baseURL}/api/health`,
     // Never test against a server that is already running: it can be an old build or another task.
     reuseExistingServer: false,

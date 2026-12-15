@@ -41,7 +41,7 @@ Prüf das Ergebnis selbst im Worktree. Warte nicht auf die Pipeline; ihre Dateie
    Er löscht die alten Dateien und schreibt neue nach `e2e/proof/`. Das und der Build sind keine Änderung am Projekt, denn Git ignoriert sie.
 2. **Jedes Bild öffnen,** mit deinem Werkzeug für Dateien oder Bilder, nicht nur die Namen auflisten. Vergleich es mit dem Zielzustand der Task-Datei und mit dem Mockup: Fehlt etwas? Ist etwas abgeschnitten, verdeckt oder falsch ausgerichtet? Stimmen Texte, Farben, Abstände und der Zustand?
    - Mockups unter `docs/04-Design/mockups/` sind HTML. Das Skript in Punkt 4 macht ein Bild davon, in beiden Größen. Öffne es neben dem Bild der App. Wer nur den Quelltext liest, übersieht Abstände und fehlende Teile.
-   - Ist die Seite länger als der Bildschirm, endet ein fester Hintergrund (`position: fixed`) im Bild vor dem unteren Rand. Das kommt vom Bild der ganzen Seite und ist kein Befund. Im Zweifel mach ein Bild ohne `fullPage`.
+   - Ist die Seite länger als der Bildschirm, endet ein fester Hintergrund (`position: fixed`) im Bild vor dem unteren Rand, und eine feste Leiste steht mitten im Bild. Das kommt vom Bild der ganzen Seite und ist kein Befund. Im Zweifel mach ein Bild ohne `fullPage`.
 3. **Den Ablauf prüfen.** Kein Agent spielt `.webm` sicher ab. Nimm darum die Bilder der Schritte. Fehlt ein wichtiger Zustand, mach das Bild in Punkt 4 selbst.
 4. **Die App selbst öffnen, immer,** auch wenn die Bilder schon einen Fehler zeigen: den ganzen Ablauf bis zum letzten Zustand, auf Desktop und Handy, dazu mindestens eine falsche Eingabe. Schreib dafür `pruefung.spec.cjs` in einen neuen Temp-Ordner außerhalb des Repos, nie nach `e2e/tests/`:
    ```js
@@ -65,8 +65,9 @@ Prüf das Ergebnis selbst im Worktree. Warte nicht auf die Pipeline; ihre Dateie
          }
        });
 
-       test('Ablauf', async ({ page, request }) => {
-         // Testdaten zuerst anlegen, über die API (request), wie die Tests in e2e/tests/.
+       test('Ablauf', async ({ page, request }, testInfo) => {
+         // Testdaten zuerst anlegen, über die API (request), wie die Tests in e2e/tests/. Desktop und Handy laufen
+         // gleichzeitig: Nimm je Größe eigene Daten, z. B. mit testInfo.testId im Namen.
          await page.goto('/');
          await bild(page, '1-start');
          // Jeder Schritt bis zum letzten Zustand, dazu eine falsche Eingabe. Vor jedem Bild auf den neuen Text warten:
