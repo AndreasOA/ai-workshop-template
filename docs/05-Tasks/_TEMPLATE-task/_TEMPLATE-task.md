@@ -40,7 +40,7 @@ Dateien, die der Task ändert: …
 2. Tests zuerst schreiben (RED).
 3. Minimal implementieren bis grün (GREEN).
 4. Aufräumen (REFACTOR), die Tests bleiben grün.
-5. Doku im Vault nachziehen, fachlich in `docs/06-Knowledge-Base/Features/<kurzname>.md`. Sichtbare Änderung: `e2e/tests/pr-proof.spec.ts` neu schreiben.
+5. Doku im Vault nachziehen, fachlich in `docs/06-Knowledge-Base/Features/<kurzname>.md`. Sichtbare Änderung: `e2e/tests/pr-proof.spec.ts` neu schreiben, mit `step(…)` für jeden Zustand aus dem Mockup.
 6. Code committen. Dann Verifikations-Output und Commit-Hash in `tXX-kurzname-state.md` festhalten, Gates abhaken, `status: done` setzen und das committen. `pr_ok` bleibt offen: Das zeigt der PR.
 7. Pushen und PR öffnen.
 8. **Haupt-Session:** Review durch den `reviewer`. Bei grünem „PR ok“ den PR als bereit melden; die Person mergt.

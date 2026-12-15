@@ -25,7 +25,7 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[NFR-S3-Eingaben]] (AC-S5) · [[Ar
 > Dieser Task kommt mit dem Template und passt zu jedem Stack: Was „der Stack“ heißt, steht in [[ADR-001-Stack]]. In Schritt 5 ergänzt der Agent nur Pakete, Dateien und Befehle.
 
 ## 1. Ist-Zustand
-- Stack, Design und Task-Baum sind freigegeben. Es gibt noch keinen App-Code. In `backend/`, `frontend/` und `e2e/` liegen nur die Manifeste und Lockfiles, die die Haupt-Session auf dem Branch dieses Tasks committet hat (siehe Ansatz, Schritt 1). Aus der Vorlage kommen `e2e/playwright.config.ts`, `e2e/viewports.ts`, `.prettierrc`, `.prettierignore` und `docs/04-Design/favicon.svg`.
+- Stack, Design und Task-Baum sind freigegeben. Es gibt noch keinen App-Code. In `backend/`, `frontend/` und `e2e/` liegen nur die Manifeste und Lockfiles, die die Haupt-Session auf dem Branch dieses Tasks committet hat (siehe Ansatz, Schritt 1). Aus der Vorlage kommen `e2e/playwright.config.ts`, `e2e/viewports.ts`, `e2e/proof-test.ts`, `.prettierrc`, `.prettierignore` und `docs/04-Design/favicon.svg`.
 - `.github/workflows/`, `.github/dependabot.yml` und `render.yaml` sind noch das Beispiel der Vorlage (Python und Node). Auf `main` werden die Test-Jobs darum übersprungen.
 
 ## 2. Zielzustand
@@ -40,7 +40,7 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[NFR-S3-Eingaben]] (AC-S5) · [[Ar
 - Linter, Formatter und strenge Typen laufen mit den Regeln aus `AGENTS.md`, „Code-Qualität“.
 - Es gibt mindestens je einen Unit-Test für Backend und Frontend. Das Skript `test` in `frontend/package.json` startet die Tests des Frontends; fehlt es, sind beide Pipelines rot.
 - Prettier prüft `frontend/` und `e2e/` mit der einen `.prettierrc`. Beide Ordner haben dafür ein Skript `lint`, das die Pipeline aufruft, z. B. `prettier --check . --ignore-path ../.prettierignore`. Kein zweites `.prettierrc`, keine Prettier-Optionen in `package.json` oder im Linter.
-- Playwright läuft unter `e2e/`, wie in `AGENTS.md` („Tech Stack“) beschrieben. `webServer` in `e2e/playwright.config.ts` startet das Backend des Stacks auf `E2E_PORT`; das Beispiel dort ist für Python. `e2e/tests/pr-proof.spec.ts` zeigt die leere Seite.
+- Playwright läuft unter `e2e/`, wie in `AGENTS.md` („Tech Stack“) beschrieben. `webServer` in `e2e/playwright.config.ts` startet das Backend des Stacks auf `E2E_PORT`; das Beispiel dort ist für Python. `e2e/tests/pr-proof.spec.ts` zeigt die leere Seite, mit `proofTest` aus `e2e/proof-test.ts` ([[Test-Regeln]], „Beweis-Test“).
 
 ### Sicherheit
 Die Regeln und der Grund stehen in [[Sicherheit-hinter-Render]], „Jede Antwort“. Sie liegen zentral, damit jeder spätere Endpunkt sie schon hat.
@@ -80,7 +80,7 @@ Die Regeln und der Grund stehen in [[Sicherheit-hinter-Render]], „Jede Antwort
 - [ ] `<URL>/api/health` antwortet `200`. Die Live-URL kommt im nächsten PR in [[Technische-Doku]], nie per Push auf `main`.
 
 ## 4. Ansatz
-1. **Haupt-Session, vor dem Start des Sub-Agenten:** Die Person nach dem Namen für den Render-Dienst fragen und ihn dem Sub-Agenten mitgeben. Branch `t00-walking-skeleton` vom aktuellen `main` anlegen, Werkzeuge und Pakete des Stacks mit Vordix prüfen und installieren, auch Linter und Test-Werkzeuge. Alle Versionen festnageln und jedes Lockfile prüfen (`AGENTS.md`, „Alles festnageln“), dann Manifeste und Lockfiles committen. Gate `packages_checked` in der State-Datei abhaken.
+1. **Haupt-Session, vor dem Start des Sub-Agenten:** Die Person nach dem Namen für den Render-Dienst fragen und ihn dem Sub-Agenten mitgeben. Branch `t00-walking-skeleton` vom aktuellen `main` anlegen, Werkzeuge und Pakete des Stacks mit Vordix prüfen und installieren, auch Linter und Test-Werkzeuge, in `e2e/` `@playwright/test` (ab 1.64) und `@axe-core/playwright`. Alle Versionen festnageln und jedes Lockfile prüfen (`AGENTS.md`, „Alles festnageln“), dann Manifeste und Lockfiles committen. Gate `packages_checked` in der State-Datei abhaken.
 2. **Ab hier der `implementer`:** Tests zuerst schreiben (RED): Health, Startseite, Security-Header, Body-Grenze, Fehlerantworten.
 3. Minimal implementieren bis grün (GREEN), dann aufräumen (REFACTOR).
 4. Linter, Typen und Playwright einrichten.

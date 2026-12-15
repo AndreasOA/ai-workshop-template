@@ -542,7 +542,7 @@ Vier Fallen:
 | --- | --- | --- |
 | Unit-Tests (Backend und Frontend) | jede Regel, jeden Endpunkt und die Logik im Frontend, nicht das Aussehen | Test zuerst rot, dann Code (TDD) |
 | E2E (Playwright, `e2e/`) | echte Abläufe im Browser, Handy und Desktop | pro Feature, das man sieht |
-| Beweis (`e2e/tests/pr-proof.spec.ts`) | das Feature des aktuellen PR, als Bild und Video | bei jeder sichtbaren Änderung |
+| Beweis (`e2e/tests/pr-proof.spec.ts`) | das Feature des aktuellen PR auf Desktop und Handy, als Bild und Video; dazu Breite, Konsole und Barrierefreiheit | bei jeder sichtbaren Änderung |
 
 - Playwright findet Elemente über `getByRole`, `getByLabel`, `getByTestId`. Kein `waitForTimeout`.
 - Jeder E2E-Test legt seine eigenen Daten an (z. B. einen eigenen Eintrag oder Nutzer). Kein Test hängt von einem anderen ab.
@@ -577,7 +577,7 @@ Die PR-Pipeline (`.github/workflows/pr.yml`) prüft nur, was der PR berührt:
 ### Du mergst, nicht der Agent
 
 Der Agent öffnet den PR und meldet ihn als bereit. Den Merge machst du, nur bei grünem „PR ok“:
-1. Beweis-Kommentar öffnen: Passen die Bilder zum Mockup und zum Task?
+1. Beweis-Kommentar öffnen: Passen Bilder und Videos zum Mockup und zum Task? Steht dort eine Warnung?
 2. Den Diff überfliegen (Reiter „Files changed“). Achte auf neue Pakete, Secrets, gelöschte Tests.
 3. Was du nicht verstehst, lässt du erklären: „Erklär mir diese Änderung in drei Sätzen. Was könnte dabei kaputtgehen?“
 4. Dann mergen: `gh pr merge <nummer> --squash` oder der Button im PR.
@@ -590,12 +590,14 @@ Optional, aber im echten Projekt Pflicht: eine Branch-Regel (Ruleset) für `main
 
 ### Beweis im PR: Bilder und Video
 
-- `e2e/tests/pr-proof.spec.ts` läuft das Feature des PR durch und speichert `proof/desktop.png` (1920 × 1080), `proof/phone.png` (414 × 896) und bei einem Ablauf `proof/flow.webm` (unter 30 Sekunden, 1280 × 720).
-- Der E2E-Job lädt die drei Dateien als Artefakte des Pipeline-Laufs hoch, ungezippt (`archive: false`). Ein Klick öffnet sie direkt im Browser.
-- Der Job „Beweis im PR verlinken“ schreibt einen Kommentar mit den drei Links in den PR. Bei jedem Push aktualisiert er denselben Kommentar.
+- `e2e/tests/pr-proof.spec.ts` läuft das Feature des PR zweimal durch, auf Desktop (1920 × 1080) und Handy (414 × 896). Je Größe speichert der Test ein Bild (`desktop.png`, `phone.png`) und ein Video mit sichtbaren Klicks (`desktop.webm`, `phone.webm`, unter 30 Sekunden).
+- Er prüft dabei selbst: Die Seite scrollt nicht seitlich, die Browser-Konsole bleibt ohne Fehler, und axe findet kein ernstes Problem mit der Barrierefreiheit. Sonst ist „PR ok“ rot.
+- Der E2E-Job lädt die vier Dateien als Artefakte des Pipeline-Laufs hoch, ungezippt (`archive: false`). Ein Klick öffnet sie direkt im Browser.
+- Der Job „Beweis im PR verlinken“ schreibt einen Kommentar mit den Links in den PR. Bei jedem Push aktualisiert er denselben Kommentar.
+- **Warnung im Kommentar:** Der PR ändert `frontend/`, aber nicht den Beweis-Test. Dann zeigen die Bilder ein früheres Feature. Sieht man die Änderung, lass den Agenten den Test neu schreiben.
 - GitHub hebt die Dateien 30 Tage auf. Schlägt E2E fehl, liegt zusätzlich der `playwright-report` bereit (7 Tage).
-- `e2e/proof/` steht in `.gitignore` und kommt nie ins Repo. Keine echten Personendaten, Tokens oder PINs auf den Bildern.
-- Der Reviewer schaut zuerst den Kommentar an: Stimmt das Bild mit dem Mockup aus `docs/04-Design/mockups/` überein?
+- `e2e/proof/` steht in `.gitignore` und kommt nie ins Repo. Keine echten Personendaten, Tokens oder PINs auf Bildern und Videos.
+- Der Reviewer wartet nicht auf die Pipeline. Er führt den Test selbst aus, öffnet jedes Bild, vergleicht es mit dem Mockup aus `docs/04-Design/mockups/` und geht den Ablauf in der App durch. Seine Antwort hat eine Zeile je Bild.
 
 **Fertig, wenn:** jeder Task-PR ein grünes „PR ok“ und einen Beweis-Kommentar hat und nach dem Merge live ist.
 

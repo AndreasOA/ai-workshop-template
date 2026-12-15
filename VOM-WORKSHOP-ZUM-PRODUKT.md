@@ -487,6 +487,8 @@ SEO zählt vor allem für die Landing Page und öffentliche Inhalte. Für eine A
 | Branch-Regeln (Rulesets) | „PR ok“ ist Pflicht, mindestens eine Freigabe durch einen Menschen, kein direkter Push auf `main` |
 | `CODEOWNERS` | legt fest, wer welche Teile prüft |
 | CodeQL oder Semgrep | scannt den eigenen Code auf Fehler und Lücken |
+| Argos | vergleicht die Bilder jedes PR mit dem Stand auf `main` und zeigt, was sich ungewollt verändert hat (Dienst, Open Source) |
+| Schemathesis | erzeugt aus der OpenAPI-Beschreibung viele Anfragen an die API und findet Abstürze und falsche Antworten (Open Source) |
 | Preview-Umgebungen | eine Test-Instanz pro PR (Render braucht dafür einen Pro-Workspace) oder eine feste Staging-Umgebung |
 | Feature Flags | Deploy und Release trennen (PostHog, Unleash, Flagsmith, Cloudflare Flagship) |
 | DORA-Kennzahlen | Deploy-Häufigkeit, Durchlaufzeit, Fehlerquote, Zeit bis zur Behebung |
@@ -590,6 +592,7 @@ Branch-Regeln auf privaten Repos brauchen je nach Funktion einen bezahlten GitHu
 - CODEOWNERS: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 - Linear: https://linear.app
 - CodeQL: https://codeql.github.com · Semgrep: https://semgrep.dev
+- Argos: https://argos-ci.com · Schemathesis: https://schemathesis.io
 - Render Preview-Umgebungen: https://render.com/docs/preview-environments
 - Unleash: https://www.getunleash.io · Flagsmith: https://www.flagsmith.com
 - Cloudflare Turnstile: https://developers.cloudflare.com/turnstile/

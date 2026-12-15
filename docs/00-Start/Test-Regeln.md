@@ -15,6 +15,51 @@ Für alle, die E2E-Tests oder Tests zu Tempo und Gleichzeitigkeit schreiben oder
 
   test.use(phone);
   ```
+- `e2e/proof-test.ts` ist der Rahmen für den Beweis-Test, siehe unten.
+
+## Beweis-Test
+`e2e/tests/pr-proof.spec.ts` zeigt das Feature des aktuellen PR. Was er speichert und wann er rot ist, steht in `AGENTS.md`, „Beweis im PR“.
+
+### Schreiben
+- **Pakete in `e2e/`:** `@playwright/test` ab 1.64 und `@axe-core/playwright`. Mit einer älteren Version zeigt das Video den getippten Text im Klartext, auch eine PIN.
+- **Eigene Testdaten:** Der Ablauf läuft auf Desktop und Handy gleichzeitig. Beide Läufe dürfen sich keine Daten teilen; nimm z. B. `testInfo.testId` im Namen. `proofTest` gibt dem Ablauf `page`, `context`, `request`, `testInfo` und `step`.
+- **`step('Leere Liste')`** nach jedem wichtigen Zustand, auch Fehler und leere Ansichten. Es speichert z. B. `phone-1-leere-liste.png` und prüft die Seite in diesem Zustand.
+- **Fehler, die zum Ablauf gehören:** Antwortet die API absichtlich mit `422`, schreibt der Browser das in die Konsole. Nenn genau diesen Fehler, nie ein Muster, das alles erlaubt:
+  ```ts
+  proofTest('T04 Leerer Text wird abgelehnt', ablauf, { expectedConsoleErrors: [/status of 422/] });
+  ```
+- **Seite zu breit:** Die Meldung nennt Elemente, die über den Rand ragen. Versteck das Scrollen nicht mit `overflow-x: hidden` auf `html` oder `body`: Der Inhalt bleibt dann abgeschnitten, und der Test bleibt rot. Eine breite Tabelle scrollt in ihrem eigenen Bereich.
+
+### Prüfen (für den Reviewer)
+Prüf das Ergebnis selbst im Worktree. Warte nicht auf die Pipeline; ihre Dateien ersetzen diese Prüfung nicht.
+1. **Test ausführen.** Bau zuerst das Frontend (`AGENTS.md`, „Lokale Befehle“), dann in `e2e/`:
+   ```bash
+   node ../scripts/worktree.mjs run -- npx playwright test --project=chromium pr-proof
+   ```
+   Er löscht die alten Dateien und schreibt neue nach `e2e/proof/`. Das und der Build sind keine Änderung am Projekt, denn Git ignoriert sie.
+2. **Jedes Bild öffnen,** mit deinem Werkzeug für Dateien oder Bilder, nicht nur die Namen auflisten. Vergleich es mit dem Mockup unter `docs/04-Design/mockups/` und mit dem Zielzustand der Task-Datei: Fehlt etwas? Ist etwas abgeschnitten, verdeckt oder falsch ausgerichtet? Stimmen Texte, Farben, Abstände und der Zustand?
+3. **Den Ablauf prüfen.** Kein Agent spielt `.webm` sicher ab. Nimm darum die Bilder der Schritte. Fehlt ein wichtiger Zustand, mach das Bild in Punkt 4 selbst.
+4. **Die App selbst öffnen,** auf Desktop und Handy, und den Ablauf durchgehen, auch mit einer falschen Eingabe. Start sie mit dem Befehl aus „Lokale Befehle“ über `worktree.mjs run` und beende sie danach. Hast du kein Browser-Werkzeug, schreib ein Skript in einen Temp-Ordner außerhalb des Repos und starte es in `e2e/` mit `node ../scripts/worktree.mjs run -- node <temp-ordner>/pruefung.cjs`:
+   ```js
+   const { chromium } = require(require.resolve('@playwright/test', { paths: [process.cwd()] }));
+   const sizes = {
+     desktop: { viewport: { width: 1920, height: 1080 } },
+     phone: { viewport: { width: 414, height: 896 }, isMobile: true, hasTouch: true },
+   };
+   (async () => {
+     const browser = await chromium.launch();
+     for (const [name, size] of Object.entries(sizes)) {
+       const page = await browser.newPage(size);
+       await page.goto(`http://127.0.0.1:${process.env.E2E_PORT || 8765}/`);
+       // Ablauf durchgehen, nach jedem Schritt ein Bild
+       await page.screenshot({ path: `${__dirname}/${name}-1.png`, fullPage: true });
+     }
+     await browser.close();
+   })();
+   ```
+5. **Antworten:** eine Zeile je Bild mit dem, was abweicht, oder „keine Abweichung“. Eine Abweichung, die ein Nutzer sieht, ist ein Befund.
+
+**Kannst du keine Bilder öffnen,** schreib „Bilder nicht geprüft“ und nenn die Dateien. Gib dann kein „PR ok“: Die Haupt-Session prüft die Bilder oder zeigt sie der Person. Welcher Agent Bilder öffnen kann, steht in [[Arbeiten-mit-Sub-Agents]], „Bilder prüfen“.
 
 ## Welcher Browser
 | Lauf | Browser | Wofür |
