@@ -433,16 +433,19 @@ Setz den Task t00-walking-skeleton um. Prüf zuerst selbst die Werkzeuge und Pak
 
 Halte die Reihenfolge ein: Name, Merge, Blueprint, Adresse, Hook.
 
-1. **Name, noch im PR von `t00`.** Der Agent fragt dich, wie dein Dienst in Render heißen soll, und schreibt genau diesen Namen in `render.yaml`. Gibt es in Render schon einen Dienst für dein Projekt, nenn ihm dessen Namen und URL; dann gilt dieser.
+1. **Name, noch im PR von `t00`.** Der Agent fragt dich, wie dein Dienst in Render heißen soll, und schreibt genau diesen Namen in `render.yaml`.
+   - **Es gibt in Render schon einen Dienst für dein Projekt?** Ein neuer Blueprint übernimmt ihn nicht, sondern legt einen zweiten mit Kürzel am Namen an. Darum:
+     - Von Hand angelegt: Lösch ihn vor Punkt 3 selbst in Render, oder nimm einen anderen Namen.
+     - Kam er aus einem Blueprint: Nenn dem Agenten Namen und URL; dann gelten diese. Lass Punkt 3 aus, denn der Merge gleicht den Dienst ab. Trag die Werte aus Punkt 3 unter *Service → Environment* ein und mach bei Punkt 4 weiter.
    - Der Name sagt Render, welchen Dienst der Blueprint meint. Steht dort später ein anderer, legt Render einen zweiten Dienst an. Der bekommt die Datenbank, aber der Deploy-Hook zeigt weiter auf den ersten. Ändere den Namen nach Punkt 3 darum nie mehr.
 2. **Du mergst den PR,** bei grünem „PR ok“. Erst danach kommt der Blueprint: Er baut `main`, und dort steht vorher nur das Beispiel der Vorlage.
    - Der Lauf „Main“ nach diesem Merge meldet „Kein Deploy: Secret fehlt“. Das ist richtig, denn den Hook gibt es erst ab Punkt 5.
-3. **Du:** Render → *New* → *Blueprint* → Repo wählen. Prüf in der Vorschau den Namen des Dienstes. Render fragt nach den Werten aller Variablen mit `sync: false`:
+3. **Du:** Render → *New* → *Blueprint* → Repo wählen. Prüf in der Vorschau den Namen des Dienstes. Hat er ein Kürzel am Ende oder meldet Render vorhandene Dienste, brich ab und geh zu Punkt 1. Render fragt nach den Werten aller Variablen mit `sync: false`:
    - `PUBLIC_ORIGIN`: leer lassen. Die Adresse kennst du erst nach dem ersten Deploy.
-   - `ADMIN_PIN_HASH`: `platzhalter`, solange es keinen Admin-Bereich gibt. Das ist kein gültiger Hash, darum kommt damit niemand hinein (NFR-S4).
+   - `ADMIN_PIN_HASH`: `platzhalter`, solange es keinen Admin-Bereich gibt. Das ist kein gültiger Hash, darum kommt damit niemand hinein (NFR-S4). Baut später ein Task den Admin-Bereich, ersetzt du den Platzhalter vor dem Merge durch den echten Hash (*Service → Environment*).
    - Dann *Deploy Blueprint*. Das ist der erste Deploy.
 4. **Du:** Nenn dem Agenten die URL, die Render am Dienst anzeigt. Rate sie nicht: Ist der Name vergeben, hängt Render ein Kürzel an. Trag die URL ohne `/` am Ende unter *Service → Environment* bei `PUBLIC_ORIGIN` ein und wähl *Save and deploy*.
-5. **Du:** Deploy-Hook verbinden. Render → Service → *Settings* → *Deploy Hook*: URL kopieren und in deiner `.env` hinter `RENDER_DEPLOY_HOOK_URL=` einfügen, nicht in den Chat. Wer die URL kennt, kann deployen. Schick sie dann aus deinem eigenen Terminal, im Projektordner, an GitHub. Der Agent macht das nicht, denn er liest `.env` nie.
+5. **Du:** Deploy-Hook verbinden. Render → Service → *Settings* → *Deploy Hook*: URL kopieren und in deiner `.env` (noch keine da: `cp .env.example .env`) hinter `RENDER_DEPLOY_HOOK_URL=` einfügen, nicht in den Chat. Wer die URL kennt, kann deployen. Schick sie dann aus deinem eigenen Terminal, im Projektordner, an GitHub. Der Agent macht das nicht, denn er liest `.env` nie.
 
    ```bash
    # macOS, Linux, Git Bash
@@ -471,7 +474,7 @@ Das macht der Agent nach dem ersten Deploy und nach jedem Merge, wenn du ihn dar
    ```bash
    gh api 'repos/{owner}/{repo}/deployments' --jq '.[:5][] | [.created_at, .environment] | @tsv'
    ```
-   Der neueste Eintrag ist so frisch wie der letzte Hook-Aufruf und nennt den Namen aus `render.yaml`. Steht dort ein anderer Name oder stehen dort zwei, gibt es zwei Dienste: Trag den Namen des Dienstes mit dem Hook in `render.yaml` ein. Den überzähligen löschst du selbst in Render.
+   Der neueste Eintrag ist so frisch wie der letzte Hook-Aufruf und nennt den Namen aus `render.yaml`. Alte Einträge eines gelöschten Dienstes zählen nicht. Nennen frische Einträge einen anderen Namen oder zwei, gibt es zwei Dienste: Trag den Namen des Dienstes mit dem Hook in `render.yaml` ein. Den überzähligen löschst du selbst in Render.
 2. **`<URL>/api/health`** antwortet `200`.
 3. **Ein Endpunkt, der Daten liest,** antwortet auch `200`, sobald es einen gibt. `/api/health` bleibt grün, wenn die Datenbank fehlt.
 
