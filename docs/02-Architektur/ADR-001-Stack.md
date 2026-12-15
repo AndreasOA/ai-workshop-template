@@ -20,7 +20,7 @@ Was verlangen die Requirements (vor allem die NFR)? Was erlaubt das Render Free 
 | Unit-Tests | | |
 | E2E-Tests | Playwright | gleiche Werkzeuge für alle |
 
-Lokale Befehle (Start, Test, Build) trägt der Agent zusätzlich in `AGENTS.md` ein.
+Lokale Befehle (Start, Test, Build) trägt das Walking Skeleton ([[t00-walking-skeleton]]) in `AGENTS.md` ein.
 
 ## Folgen
-Was wird leichter, was schwerer? Was passen wir in `render.yaml` und den Workflows an?
+Was wird leichter, was schwerer? Was passt das Walking Skeleton in `render.yaml` und den Workflows an?

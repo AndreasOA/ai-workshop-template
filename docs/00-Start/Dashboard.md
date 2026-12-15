@@ -18,6 +18,8 @@ Startseite deines Vaults. Alle Schritte, Skills und Prompts stehen in `WORKSHOP-
 
 ## 4. Tasks
 Schritt 5. Jeder Task ist ein Ordner unter `05-Tasks/<epic>/<task-id>/`; Vorlage: `05-Tasks/_TEMPLATE-task/`.
+- [[epic-00-grundgeruest]]: Schritt 6a, der erste Task ist [[t00-walking-skeleton]]. Danach kommen die Features (Schritt 6b).
+
 Der Graph View zeigt Epics, Tasks, Abhängigkeiten und ihren Bezug zu den Requirements.
 
 ## 5. Knowledge Base

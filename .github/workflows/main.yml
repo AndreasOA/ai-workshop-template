@@ -1,6 +1,7 @@
 # Main pipeline: runs on every push to main. Full suite plus the security scans. When all of them are
 # green, the last job tells Render to deploy exactly this commit (deploy hook, autoDeployTrigger: off).
-# Adapt the paths and commands to the stack in docs/02-Architektur/ADR-001-Stack.md.
+# The walking skeleton (task t00-walking-skeleton) adapts the paths and commands to the stack in
+# docs/02-Architektur/ADR-001-Stack.md.
 name: Main Pipeline
 
 on:

@@ -4,22 +4,23 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 
 ## Ablauf: `WORKSHOP-ABLAUF.md`
 - `WORKSHOP-ABLAUF.md` beschreibt, worum es im Projekt geht: die Schritte von Setup bis live, ihre Reihenfolge, Ergebnisse, Skills und Prompts.
-- Richte deine Arbeit danach aus. Kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist; kein Frontend ohne freigegebenes Design in `docs/04-Design/`; keine Implementierung vor dem freigegebenen Task-Baum.
+- Richte deine Arbeit danach aus. Kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist; kein Frontend ohne freigegebenes Design in `docs/04-Design/`; keine Implementierung vor dem freigegebenen Task-Baum, auch kein Walking Skeleton.
 - Fragt jemand nach dem Setup (GitHub CLI, Obsidian, Vordix-MCP, Render, Secrets), führ ihn durch Schritt 1 und prüf jeden Schritt mit einem Befehl.
-- **Walking Skeleton zuerst:** Der erste Code-Task bringt das leere Grundgerüst mit Pipeline und Render-Deploy live. Erst danach kommen Features, jedes als eigener PR bis live.
+- **Reihenfolge:** Architektur und Stack (Schritt 4) → Task-Baum (Schritt 5) → Walking Skeleton (Schritt 6a) → Features (Schritt 6b).
+- **Walking Skeleton ist der erste Task:** `epic-00-grundgeruest/t00-walking-skeleton` bringt das leere Grundgerüst mit Pipeline und Render-Deploy live. Erst danach kommen Features, jedes als eigener PR bis live.
 
 ## Arbeitsweise mit Sub-Agents
 - Rollen-Dateien liegen je Agent bereit: `.claude/agents/`, `.codex/agents/` (ohne `hauptsession`), `.opencode/agents/`, `.agents/agents/` (Antigravity), `.github/agents/` (Copilot), `.gemini/agents/` (Gemini CLI, nur `implementer` und `reviewer`).
-- **Session + Sub-Agents:** Arbeitest du als normale Haupt-Session, gib jeden Task an den Sub-Agenten `implementer` und lass ihn danach vom Sub-Agenten `reviewer` prüfen. Lies selbst nur deren Zusammenfassung und die State-Datei.
+- **Session + Sub-Agents:** Arbeitest du als normale Haupt-Session, gib jeden Task, auch `t00`, an den Sub-Agenten `implementer` und lass ihn danach vom Sub-Agenten `reviewer` prüfen. Lies selbst nur deren Zusammenfassung und die State-Datei.
 - **Drei Ebenen:** Läufst du als `hauptsession`, gib Epics an `manager`. Der manager verteilt an `implementer` und `reviewer`.
 
 ## Projekt & Single Source of Truth
 - Produktvision, Requirements, Design, Architektur, Epics, Tasks und Knowledge Base liegen im Obsidian-Vault unter `docs/`.
 - **Task-Format (angelehnt an `agenttasks.dev`):** Jeder Task ist ein eigener Ordner unter `docs/05-Tasks/<epic>/<task-id>/`. Die Dateien heißen wie ihr Ordner, damit der Obsidian-Graph lesbare Namen zeigt:
-  - **Task-Datei** `<task-id>.md`, z. B. `t01-grundgeruest.md`: YAML-Frontmatter mit `status`, `epic`, `depends_on`, `gates` und die 4 Pflichtteile (Ist-Zustand, Zielzustand, Verifikation, Ansatz).
+  - **Task-Datei** `<task-id>.md`, z. B. `t00-walking-skeleton.md`: YAML-Frontmatter mit `status`, `epic`, `depends_on`, `gates` und die 4 Pflichtteile (Ist-Zustand, Zielzustand, Verifikation, Ansatz).
   - **State-Datei** `<task-id>-state.md`: aktueller Fortschritt, Gates, Beweis-Outputs und Resume-Point für die nächste Session.
   - Die Epic-Datei heißt wie der Epic-Ordner (`epic-01-kern.md`). Ein Epic ist erst fertig, wenn alle Tasks darin fertig sind.
-  - Verweise sind Wikilinks, auch im Frontmatter: `epic: "[[epic-01-kern]]"`, `depends_on: ["[[t01-grundgeruest]]"]`. Im Text verlinkst du Requirements und Architektur, z. B. `[[Requirements]]`. Jeder Link ist eine Linie im Graph.
+  - Verweise sind Wikilinks, auch im Frontmatter: `epic: "[[epic-01-kern]]"`, `depends_on: ["[[t00-walking-skeleton]]"]`. Im Text verlinkst du Requirements und Architektur, z. B. `[[Requirements]]`. Jeder Link ist eine Linie im Graph.
   - Neuer Task: Ordner `_TEMPLATE-task/` kopieren und Ordner und Dateien auf die Task-ID umbenennen.
 - Lies vor jedem Task zuerst `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, `docs/03-Requirements/Requirements.md` sowie Task-Datei **und** State-Datei des jeweiligen Task-Ordners. Bei Frontend-Tasks zusätzlich `docs/04-Design/DESIGN.md` und das passende Mockup unter `docs/04-Design/mockups/`.
 
@@ -36,11 +37,11 @@ Diese Datei gilt für alle AI-Agents und Sub-Agents in diesem Repository.
 - **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere per `Dockerfile`.
 - **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`, ein Projekt `chromium`. Für Handy-Ansichten ein Chromium-Gerät wie `devices['Pixel 7']` oder ein eigener Viewport, kein iPhone-Profil (das startet WebKit). In CI nimmt `playwright.config.ts` das vorinstallierte Google Chrome (`channel: 'chrome'`, wenn `CI` gesetzt ist).
 - **Hosting:** ein einziger Render Web Service (`render.yaml`). Das Backend liefert das gebaute Frontend selbst aus.
-- **Repo-Aufbau:** `backend/`, `frontend/`, `e2e/`. Die Workflows unter `.github/workflows/` sind als Beispiel für Python und Node geschrieben. Passe Pfade und Befehle im Walking Skeleton (Schritt 4) an den Stack an, damit kein Test-Job still übersprungen wird. Schalte dabei in `.github/dependabot.yml` die Blöcke für die Paketmanager des Stacks frei.
+- **Repo-Aufbau:** `backend/`, `frontend/`, `e2e/`. Die Workflows unter `.github/workflows/` sind als Beispiel für Python und Node geschrieben. Passe Pfade und Befehle im Walking Skeleton (`t00`) an den Stack an, damit kein Test-Job still übersprungen wird. Schalte dabei in `.github/dependabot.yml` die Blöcke für die Paketmanager des Stacks frei.
 
 ## Dependency & Supply-Chain Security (`https://security.vordix.ai/`)
 - Prüfe **vor jedem** Install (`npm`, `pip`, `go get`, `cargo add`, …) alle neuen Pakete über Vordix Security (MCP `check_packages` auf `https://security.vordix.ai/mcp` oder per `curl`). Ruf `check_packages` immer mit `min_age_days: 7` auf: Dann nennt `use` die neueste Version, die schon 7 Tage öffentlich ist (wie `cooldown` in `dependabot.yml`).
-- **Installs in der Haupt-Session:** Ein Sub-Agent im Hintergrund kann keine Freigabe einholen; sein Install wird abgewiesen. Prüf und installier Werkzeuge und Pakete darum vor dem Start der Sub-Agents.
+- **Installs in der Haupt-Session:** Ein Sub-Agent im Hintergrund kann keine Freigabe einholen; sein Install wird abgewiesen. Prüf und installier Werkzeuge und Pakete darum selbst, bevor du einen Sub-Agenten startest, und committe Manifeste und Lockfiles auf dem Branch des Tasks. Das gilt auch für `t00`. Sub-Agents installieren nichts: Fehlt ein Paket, hören sie auf und melden es.
 - Installiere **niemals** Pakete mit Verdict `do_not_install` (Malware) oder `does_not_exist` (Slopsquatting).
 - Prüfe **nach** dem Installieren bzw. vor dem Release das Lockfile des Stacks (z. B. `package-lock.json`, `requirements.txt`, `go.sum`) via:
   ```bash
@@ -80,7 +81,7 @@ Angelehnt an die OWASP Top 10 for Agentic Applications.
 - **Nichts Unumkehrbares ohne Auftrag:** kein `push --force`, kein Umschreiben der Historie, kein Löschen von Branches, Daten oder Diensten.
 
 ## Code-Qualität
-Der Linter prüft diese Regeln in der PR-Pipeline. Richte ihn in Schritt 4 (Walking Skeleton) so ein, z. B. `ruff` mit `C901` und `D`, ESLint mit `complexity`.
+Der Linter prüft diese Regeln in der PR-Pipeline. Richte ihn im Walking Skeleton (`t00`) so ein, z. B. `ruff` mit `C901` und `D`, ESLint mit `complexity`.
 - **Komplexität:** höchstens 10 pro Funktion (zyklomatische Komplexität nach McCabe). Wird es mehr, teil die Funktion auf.
 - **Größe:** eine Funktion macht eine Sache. Richtwert: unter 50 Zeilen pro Funktion, unter 400 Zeilen pro Datei.
 - **Kopfkommentar:** Jede Code-Datei beginnt mit ein bis drei Sätzen: wofür sie da ist und was sie nicht tut.
@@ -116,7 +117,7 @@ test('Beweis: T03 Eintrag erscheint in der Liste', async ({ page }) => {
 ```
 
 ## Lokale Befehle
-Trag die Befehle ein, sobald der Stack in `ADR-001-Stack.md` steht. Halte sie aktuell.
+Trag die Befehle im Walking Skeleton (`t00`) ein, passend zum Stack aus `ADR-001-Stack.md`. Halte sie aktuell.
 - Backend starten: `…`
 - Backend testen: `…`
 - Frontend starten: `…`

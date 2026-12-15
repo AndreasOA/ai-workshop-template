@@ -6,7 +6,7 @@ epic: "[[epic-XX-name]]"
 status: scheduled       # scheduled | in_progress | blocked | done
 priority: normal
 owner: team
-depends_on: []          # z. B. ["[[t01-grundgeruest]]"]
+depends_on: []          # z. B. ["[[t00-walking-skeleton]]"]
 gates:
   - packages_checked
   - tests_red
@@ -31,7 +31,7 @@ Was ist konkret und beobachtbar wahr, wenn wir fertig sind?
 - [ ] Konkreter Test / Befehl 2
 
 ## 4. Ansatz
-1. Neue Pakete zuerst über `https://security.vordix.ai/` prüfen.
+1. Neue Pakete hier nennen. Die Haupt-Session prüft sie mit Vordix und installiert sie, bevor der Sub-Agent startet.
 2. Tests zuerst schreiben (RED).
 3. Minimal implementieren bis grün (GREEN).
 4. Aufräumen (REFACTOR), die Tests bleiben grün.

@@ -1,6 +1,6 @@
 # Keeps dependencies current with one grouped PR per ecosystem and month.
 # cooldown: a new version must be public for 7 days first. Most hijacked releases are found and pulled within days.
-# Step 4 (walking skeleton): remove the # in front of the blocks that match the stack in ADR-001-Stack.md.
+# Walking skeleton (task t00-walking-skeleton): remove the # in front of the blocks that match the stack in ADR-001-Stack.md.
 version: 2
 updates:
   - package-ecosystem: github-actions

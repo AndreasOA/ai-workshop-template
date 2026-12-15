@@ -13,9 +13,9 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`.
 | 1 · Setup | Repo, Vault, Agent, Vordix, Render-Konto, Commit „Setup“ | – | – |
 | 2 · Produktvision | `docs/01-Vision/Produktvision.md` | `brainstorming` (optional) | Problem, Zielgruppe, Nutzen, Erfolgsmaß, Non-Goals |
 | 3 · Requirements & Design | `Requirements.md`, `docs/04-Design/` (DESIGN.md, Style Tile, Mockups) | `grill-me`, `frontend-design` | Features, Regeln, Fehlerfälle; Look und Screens |
-| 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, Glossar, Walking Skeleton: Grundgerüst mit Pipeline live auf Render | `grill-with-docs` | welcher der zwei vorgeschlagenen Stacks; Render *New → Blueprint*, Secrets eintragen |
-| 5 · Tasks & Epics | Task-Baum unter `docs/05-Tasks/` | – (Schnitt wie `to-tickets`) | Freigabe des Task-Baums |
-| 6 · Implementierung | Code, Tests, Doku, State-Dateien, ein PR pro Task | Superpowers: `test-driven-development` u. a. | – |
+| 4 · Architektur & Stack | `Architektur.md`, `ADR-001-Stack.md`, Glossar | `grill-with-docs` | welcher der zwei vorgeschlagenen Stacks |
+| 5 · Tasks & Epics | Task-Baum unter `docs/05-Tasks/`, erster Task ist `t00-walking-skeleton` | – (Schnitt wie `to-tickets`) | Freigabe des Task-Baums |
+| 6 · Implementierung | zuerst das Walking Skeleton (`t00`): Grundgerüst mit Pipeline live auf Render; dann die Features: Code, Tests, Doku, State-Dateien, ein PR pro Task | Superpowers: `test-driven-development` u. a. | Render *New → Blueprint*, Secrets eintragen |
 | 7 · PR-Pipeline & Beweis | jeder Task als PR mit Beweis-Bildern, nach dem Merge live | – | Du mergst nach grünem „PR ok“ und Review |
 | 8 · Main-Pipeline | `main.yml`, Deploy des getesteten Commits | – | – |
 | 9 · Security | geprüfte Lockfiles, Review | – | – |
@@ -23,7 +23,7 @@ Die Leitplanken für die Idee und die Arbeitsregeln stehen in `AGENTS.md`.
 
 Schritt N entspricht Kapitel N auf den Folien und in den Vault-Seiten.
 Die Reihenfolge zählt: kein Code, bevor der Stack in `ADR-001-Stack.md` entschieden ist, kein Frontend ohne freigegebenes Design, und keine Implementierung vor dem freigegebenen Task-Baum.
-Das Grundgerüst geht schon in Schritt 4 live (Walking Skeleton). Ab dann geht jeder Task als PR durch die Pipeline und nach dem Merge live. Schritte 7 und 8 erklären diese Pipeline genauer.
+Erst Architektur und Stack (Schritt 4), dann der Task-Baum (Schritt 5), dann das Walking Skeleton als erster Task (`t00`, Schritt 6a), dann die Features (Schritt 6b). Ab `t00` geht jeder Task als PR durch die Pipeline und nach dem Merge live. Schritte 7 und 8 erklären diese Pipeline genauer.
 Was nach dem Workshop für ein echtes Produkt dazukommt, steht unter „Vom Workshop zum Produkt“.
 
 ---
@@ -108,18 +108,18 @@ Zugriff außerhalb des Projekts: Claude Code `--add-dir`, Codex `--add-dir` oder
 **1.6 IDE oder Terminal.** Nimm, was du kennst: VS Code, Cursor, JetBrains oder nur ein Terminal. Öffne den Projektordner, nicht deinen Home-Ordner.
 
 **1.7 Coding-Agent und Vordix.** Installier deinen Agenten nach seiner offiziellen Anleitung. Ein Abo für etwa 20 $ im Monat reicht. Prüfen: z. B. `claude --version`.
-`CLAUDE.md` enthält nur `@AGENTS.md`. `GEMINI.md` hat denselben Inhalt wie `AGENTS.md`. Codex, OpenCode und Copilot lesen `AGENTS.md` direkt.
+`CLAUDE.md` und `GEMINI.md` importieren `AGENTS.md`, darum gibt es die Regeln nur einmal. Codex, OpenCode und Copilot lesen `AGENTS.md` direkt.
 Richte Vordix Security ein: Öffne https://security.vordix.ai, kopier im oberen Bereich den Setup-Prompt und gib ihn deinem Agenten. Er richtet den MCP-Server selbst ein. Test:
 
 ```text
 Prüfe das Paket express mit Vordix.
 ```
 
-Dann die Skills installieren (siehe „Skills“). Node.js oder Python installierst du noch nicht: Den Stack entscheidest du in Schritt 4.
+Dann die Skills installieren (siehe „Skills“). Node.js oder Python installierst du noch nicht: Den Stack entscheidest du in Schritt 4, installiert wird er in Schritt 6a.
 
-**1.8 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig. Leg noch keinen Dienst an: Das passiert in Schritt 4 mit dem Walking Skeleton.
+**1.8 Render-Account.** Melde dich auf https://render.com mit *Sign up with GitHub* an und erlaube den Zugriff auf dein Projekt-Repo. Keine Kreditkarte nötig. Leg noch keinen Dienst an: Das passiert in Schritt 6a mit dem Walking Skeleton.
 
-**Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable. Wie das zusammenhängt, steht in Schritt 4 unter „Secrets: lokal und auf Render“. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
+**Secrets.** Lokal in `.env` (steht in `.gitignore`), auf Render als Env-Variable. Wie das zusammenhängt, steht in Schritt 6a unter „Secrets: lokal und auf Render“. Ein Secret im Chat, im Code oder in einem Commit gilt als verbrannt: sofort widerrufen und neu erzeugen.
 
 **Check in einer Minute, dann erster Commit:**
 
@@ -241,8 +241,8 @@ Für einen Tag reicht eine Bibliothek. Zwei mischen heißt doppelte Styles und d
 
 ## Schritt 4 · Architektur & Stack
 
-**Ziel:** Architektur und Stack sind entschieden und begründet. Ein Grundgerüst läuft live auf Render, mit Pipeline und grünem Test (Walking Skeleton).
-**Ergebnis:** `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, Glossar in `docs/06-Knowledge-Base/Fachliche-Doku.md`, Code mit `/api/health`, einer leeren Seite und einem grünen Test, angepasste Workflows, `render.yaml`, `dependabot.yml`, Live-URL.
+**Ziel:** Architektur und Stack sind entschieden und begründet. Code entsteht hier noch nicht.
+**Ergebnis:** `docs/02-Architektur/Architektur.md`, `docs/02-Architektur/ADR-001-Stack.md`, Glossar in `docs/06-Knowledge-Base/Fachliche-Doku.md`.
 **Skill:** `grill-with-docs`
 
 Erst die Architektur, dann der Stack. Die Stack-Regeln:
@@ -253,25 +253,100 @@ Erst die Architektur, dann der Stack. Die Stack-Regeln:
 - Ein einziger Render-Dienst liefert das gebaute Frontend selbst aus: keine zweite URL, keine CORS-Probleme.
 - AI-freundlich: starke Typen, wenig Magie, schnelle Tests.
 
-**Prompt 1, Architektur und ADR:**
-
 ```text
 /grill-with-docs Interviewe mich zur Architektur für Requirements.md. Schlag zwei passende Stacks mit UI-Bibliothek vor, mit Vor- und Nachteilen, und frag mich, welchen ich nehme. Trag meine Wahl in docs/02-Architektur/ADR-001-Stack.md ein und schreib die Begriffe ins Glossar.
 ```
 
 Das Glossar ist der Abschnitt „Glossar“ in `docs/06-Knowledge-Base/Fachliche-Doku.md`. Nach deiner Wahl bekommt der ADR `status: accepted`.
 
-**Prompt 2, Walking Skeleton:**
+**Fertig, wenn:** `Architektur.md` ausgefüllt ist, der ADR `status: accepted` hat und das Glossar steht. Commit „Architektur und Stack“ und push.
+
+---
+
+## Schritt 5 · Tasks & Epics
+
+**Ziel:** Ein freigegebener, committeter Task-Baum. Das ist die eine Freigabe des Tages.
+**Ergebnis:** `docs/05-Tasks/<epic>/<epic>.md`, je Task `docs/05-Tasks/<epic>/<task-id>/<task-id>.md` und `<task-id>-state.md` · **Skill:** keiner (Schnitt wie `to-tickets`)
+
+So sind Tasks gebaut (angelehnt an https://agenttasks.dev):
+- AI-Sessions sind flüchtig, Tasks nicht. Jeder Task ist ein Ordner im Vault. Die Dateien heißen wie der Ordner.
+- Task-Datei: `status`, `epic`, `depends_on`, `gates` und die vier Teile Ist-Zustand, Zielzustand, Verifikation, Ansatz.
+- State-Datei: was erledigt ist, mit Beweis, und wo die nächste Session weitermacht.
+- Epic = Elternordner mit der Datei `<epic>/<epic>.md`. Ein Epic ist erst fertig, wenn alle Tasks fertig sind.
+- Vertikal schneiden: jeder Task liefert einen lauffähigen Durchstich (Daten → API → UI → Test). Nicht „erst die ganze DB, dann die ganze UI“.
+- Der erste Task ist immer das Walking Skeleton. Er liegt schon im Template: `epic-00-grundgeruest/t00-walking-skeleton`. Er bringt Pipeline, Render und den ersten Beweis-Test `pr-proof.spec.ts` mit, das letzte Epic die volle E2E-Suite.
+- Die ersten Feature-Tasks hängen per `depends_on` an `t00`.
 
 ```text
-Installier die Werkzeuge für den Stack aus ADR-001-Stack.md und prüf jedes Paket vorher mit Vordix. Bau das Walking Skeleton: /api/health, eine leere Seite, ein grüner Test, Linter mit den Regeln aus „Code-Qualität“ in AGENTS.md, Security-Header aus Requirements.md mit Test. Pass pr.yml, main.yml, render.yaml und dependabot.yml an den Stack an. Öffne einen PR, warte auf grünes „PR ok“ und sag mir Bescheid. Ich merge selbst. Sag mir danach, was ich in Render klicken muss.
+Lies Vision, Requirements, Architektur und ADR-001. Der erste Task liegt schon da: epic-00-grundgeruest/t00-walking-skeleton. Ergänze dort nur, was unser Stack braucht: Pakete, Dateien, Befehle. Schneid danach die Features in 2–3 Epics mit je 2–4 vertikalen Tasks unter docs/05-Tasks/, nach der Vorlage _TEMPLATE-task; die ersten hängen per depends_on an t00. Bau noch nichts. Jedes Akzeptanzkriterium hat genau einen Task für die Unit- oder API-Ebene; die E2E-Suite darf alle abdecken.
 ```
 
+Baum und Frontmatter:
+
+```text
+05-Tasks/
+├── epic-00-grundgeruest/
+│   ├── epic-00-grundgeruest.md
+│   └── t00-walking-skeleton/
+│       ├── t00-walking-skeleton.md
+│       └── t00-walking-skeleton-state.md
+├── epic-01-kern/
+│   ├── epic-01-kern.md
+│   ├── t01-eintraege-liste/
+│   └── t02-eintraege-api/
+└── epic-02-admin/
+    ├── epic-02-admin.md
+    └── t03-pin-login/
+```
+
+```yaml
+status: scheduled
+epic: "[[epic-01-kern]]"
+depends_on: ["[[t00-walking-skeleton]]"]
+```
+
+`epic` und `depends_on` sind Wikilinks: Der Obsidian-Graph zeigt sie als Linien. Status bleibt ein Feld, kein Ordner. Ein Board nach `status` liefert Obsidian Bases oder das Kanban-Plugin.
+
+`depends_on` nur für echte Abhängigkeiten setzen: Task B braucht Code oder Daten aus Task A. Eine Kette aus Gewohnheit (T05 → T06 → T07) verhindert paralleles Arbeiten. Tasks ohne gegenseitige Abhängigkeit und ohne gemeinsame Dateien laufen parallel, je in einem eigenen Git-Worktree und PR. Tasks, die dieselben Dateien ändern, laufen nacheinander. Schreib in die Task-Datei unter „Ansatz“, welche Dateien der Task ändert. Damit gemeinsame Doku keine Konflikte bringt: je Feature ein eigener Abschnitt oder eine eigene Datei in `docs/06-Knowledge-Base/`.
+
+**Deine Freigabe:** Hat jede Task-Datei alle vier Teile? Ist das erste Feature-Epic ein echter Durchstich? Hat jedes Akzeptanzkriterium einen Task, der es testet?
+
+**Fertig, wenn:** du freigegeben hast. Commit „Task-Baum freigegeben“ und push.
+
+---
+
+## Schritt 6 · Implementierung
+
+**Ziel:** Der Agent arbeitet die freigegebenen Tasks ab. Jeder Task hat grüne Tests, Doku und eine State-Datei mit Beweis.
+**Ergebnis:** Code in `backend/`, `frontend/`, `e2e/`, aktualisierte `docs/`, ein Branch und ein PR pro Task.
+**Skills:** `test-driven-development`, `subagent-driven-development`, `verification-before-completion` (lädt der Agent meist selbst)
+
+Jeder Task geht denselben Weg, auch der erste. Zuerst kommt das Walking Skeleton (6a), danach die Features (6b).
+
+Pro Task derselbe Ablauf:
+1. Task- und State-Datei lesen, dazu Architektur, ADR, Requirements und bei Frontend-Tasks `docs/04-Design/` (DESIGN.md und das passende Mockup).
+2. Neue Pakete mit Vordix prüfen (`min_age_days: 7`) und in der Haupt-Session installieren, bevor Sub-Agents starten (Grund: `AGENTS.md`, „Installs in der Haupt-Session“).
+3. Test schreiben, er ist rot.
+4. Code schreiben, bis der Test grün ist.
+5. Aufräumen (Refactor): Duplikate raus, klare Namen, kleine Funktionen, Docstrings. Die Tests bleiben grün.
+6. Doku im Vault nachziehen (`Fachliche-Doku.md`, `Technische-Doku.md`; Requirements oder ADR, wenn der Task abweicht).
+7. Sichtbare Änderung: `e2e/tests/pr-proof.spec.ts` neu schreiben (siehe `AGENTS.md`, „Beweis im PR“).
+8. State-Datei mit echtem Test-Output und Commit-Hash, dann `status: done`.
+9. Branch pushen, PR mit `gh pr create` öffnen, frischen `reviewer` prüfen lassen. Bei grünem „PR ok“ meldet der Agent den PR als bereit. Du mergst.
+
+### 6a · Walking Skeleton (`t00`)
+
+**Ziel:** Ein Grundgerüst läuft live auf Render, mit Pipeline und grünem Test.
+**Ergebnis:** Code mit `/api/health`, einer leeren Seite und grünen Tests, angepasste Workflows, `render.yaml`, `dependabot.yml`, „Lokale Befehle“ in `AGENTS.md`, Live-URL.
+
 **Walking Skeleton** heißt: das kleinste Grundgerüst, das schon den ganzen Weg geht, vom Code über die Pipeline bis live. Jeder spätere Task geht denselben Weg. Fehler in Build, Pipeline oder Hosting zeigen sich so am ersten Tag, nicht am letzten.
+Der Task liegt schon im Template: `docs/05-Tasks/epic-00-grundgeruest/t00-walking-skeleton/`. Dort steht, was zum Grundgerüst gehört.
 
-Danach trägt der Agent die lokalen Befehle (Start, Test, Lint, Build, E2E) unter „Lokale Befehle“ in `AGENTS.md` ein.
+```text
+Setz den Task t00-walking-skeleton um. Prüf zuerst selbst die Werkzeuge und Pakete für den Stack aus ADR-001-Stack.md mit Vordix und installier sie. Gib den Task dann nach AGENTS.md an die Sub-Agents. Sag mir Bescheid, wenn „PR ok“ grün ist. Ich merge selbst. Sag mir danach, was ich in Render klicken muss.
+```
 
-### Live auf Render
+#### Live auf Render
 
 1. Der Agent passt `render.yaml` im PR des Walking Skeleton an (Beispiel im Repo: Python plus Node). Nach grünem „PR ok“ schaust du den PR an und mergst ihn selbst.
 2. **Du:** Render → *New* → *Blueprint* → Repo wählen. Render fragt nach den Werten aller Variablen mit `sync: false`. Trag sie ein (siehe „Secrets: lokal und auf Render“).
@@ -285,7 +360,7 @@ Danach trägt der Agent die lokalen Befehle (Start, Test, Lint, Build, E2E) unte
 
 Dependabot: In `.github/dependabot.yml` schaltet der Agent die Blöcke für die Paketmanager des Stacks frei. Dependabot öffnet dann einmal im Monat einen gesammelten PR, der durch dieselbe Pipeline läuft. `cooldown` wartet 7 Tage auf neue Versionen: Gekaperte Releases fallen meist in dieser Zeit auf. Schalte zusätzlich unter *Settings → Advanced Security* die *Dependabot alerts* und *security updates* ein.
 
-### Secrets: lokal und auf Render
+#### Secrets: lokal und auf Render
 
 Der Code liest jedes Secret aus einer Umgebungsvariable (`process.env.X`, `os.environ["X"]`). Woher der Wert kommt, hängt vom Ort ab:
 
@@ -315,80 +390,15 @@ So gehst du vor:
 Für Claude Code sperrt `.claude/settings.json` das Lesen von `.env` und Varianten wie `.env.local` oder `.env.production`. `.env.example` darf der Agent lesen und ändern.
 GitHub Actions braucht für dieses Projekt keine eigenen Secrets. Braucht ein Job doch eins, kommt es unter *Settings → Secrets and variables → Actions* als *Repository secret* hinein.
 
-**Fertig, wenn:** der ADR `status: accepted` hat, „PR ok“ und die Main-Pipeline grün sind, die Befehle in `AGENTS.md` stehen und `curl -s -o /dev/null -w "%{http_code}" <URL>/api/health` den Wert `200` liefert.
+**6a ist fertig, wenn:** `t00` gemergt ist, „PR ok“ und die Main-Pipeline grün sind, die Befehle in `AGENTS.md` stehen und `curl -s -o /dev/null -w "%{http_code}" <URL>/api/health` den Wert `200` liefert. Erst dann startet das erste Feature.
 
----
-
-## Schritt 5 · Tasks & Epics
-
-**Ziel:** Ein freigegebener, committeter Task-Baum. Das ist die eine Freigabe des Tages.
-**Ergebnis:** `docs/05-Tasks/<epic>/<epic>.md`, je Task `docs/05-Tasks/<epic>/<task-id>/<task-id>.md` und `<task-id>-state.md` · **Skill:** keiner (Schnitt wie `to-tickets`)
-
-So sind Tasks gebaut (angelehnt an https://agenttasks.dev):
-- AI-Sessions sind flüchtig, Tasks nicht. Jeder Task ist ein Ordner im Vault. Die Dateien heißen wie der Ordner.
-- Task-Datei: `status`, `epic`, `depends_on`, `gates` und die vier Teile Ist-Zustand, Zielzustand, Verifikation, Ansatz.
-- State-Datei: was erledigt ist, mit Beweis, und wo die nächste Session weitermacht.
-- Epic = Elternordner mit der Datei `<epic>/<epic>.md`. Ein Epic ist erst fertig, wenn alle Tasks fertig sind.
-- Vertikal schneiden: jeder Task liefert einen lauffähigen Durchstich (Daten → API → UI → Test). Nicht „erst die ganze DB, dann die ganze UI“.
-- Pipeline und Render laufen seit dem Walking Skeleton. Der erste sichtbare Task bringt den Beweis-Test `pr-proof.spec.ts` mit, das letzte Epic die volle E2E-Suite.
+### 6b · Features
 
 ```text
-Lies Vision, ADR-001 und Requirements. Schneid die Arbeit in 2–3 Epics mit je 2–4 vertikalen Tasks unter docs/05-Tasks/, nach der Vorlage _TEMPLATE-task. Jedes Akzeptanzkriterium hat genau einen Task für die Unit- oder API-Ebene; die E2E-Suite darf alle abdecken.
+Arbeite die Tasks in docs/05-Tasks/ in der Reihenfolge von depends_on ab. Prüf und installier neue Pakete selbst, bevor du einen Task an die Sub-Agents gibst. Pro Task: Test rot, Code, Test grün, aufräumen, Doku, State-Datei mit Output, Commit. Halte an, wenn ein Task nicht wie geplant geht.
 ```
 
-Baum und Frontmatter:
-
-```text
-05-Tasks/
-├── epic-01-kern/
-│   ├── epic-01-kern.md
-│   ├── t01-grundgeruest/
-│   │   ├── t01-grundgeruest.md
-│   │   └── t01-grundgeruest-state.md
-│   └── t02-eintraege-api/
-└── epic-02-admin/
-    ├── epic-02-admin.md
-    └── t03-pin-login/
-```
-
-```yaml
-status: scheduled
-epic: "[[epic-01-kern]]"
-depends_on: ["[[t01-grundgeruest]]"]
-```
-
-`epic` und `depends_on` sind Wikilinks: Der Obsidian-Graph zeigt sie als Linien. Status bleibt ein Feld, kein Ordner. Ein Board nach `status` liefert Obsidian Bases oder das Kanban-Plugin.
-
-`depends_on` nur für echte Abhängigkeiten setzen: Task B braucht Code oder Daten aus Task A. Eine Kette aus Gewohnheit (T05 → T06 → T07) verhindert paralleles Arbeiten. Tasks ohne gegenseitige Abhängigkeit und ohne gemeinsame Dateien laufen parallel, je in einem eigenen Git-Worktree und PR. Tasks, die dieselben Dateien ändern, laufen nacheinander. Schreib in die Task-Datei unter „Ansatz“, welche Dateien der Task ändert. Damit gemeinsame Doku keine Konflikte bringt: je Feature ein eigener Abschnitt oder eine eigene Datei in `docs/06-Knowledge-Base/`.
-
-**Deine Freigabe:** Hat jede Task-Datei alle vier Teile? Ist das erste Epic ein echter Durchstich? Hat jedes Akzeptanzkriterium einen Task, der es testet?
-
-**Fertig, wenn:** du freigegeben hast. Commit „Task-Baum freigegeben“ und push.
-
----
-
-## Schritt 6 · Implementierung
-
-**Ziel:** Der Agent arbeitet die freigegebenen Tasks ab. Jeder Task hat grüne Tests, Doku und eine State-Datei mit Beweis.
-**Ergebnis:** Code in `backend/`, `frontend/`, `e2e/`, aktualisierte `docs/`, ein Branch und ein PR pro Task.
-**Skills:** `test-driven-development`, `subagent-driven-development`, `verification-before-completion` (lädt der Agent meist selbst)
-
-Pro Task derselbe Ablauf:
-1. Task- und State-Datei lesen, dazu Architektur, ADR, Requirements und bei Frontend-Tasks `docs/04-Design/` (DESIGN.md und das passende Mockup).
-2. Neue Pakete mit Vordix prüfen (`min_age_days: 7`) und in der Haupt-Session installieren, bevor Sub-Agents starten. Im Hintergrund kann ein Sub-Agent keine Freigabe einholen, sein Install wird abgewiesen.
-3. Test schreiben, er ist rot.
-4. Code schreiben, bis der Test grün ist.
-5. Aufräumen (Refactor): Duplikate raus, klare Namen, kleine Funktionen, Docstrings. Die Tests bleiben grün.
-6. Doku im Vault nachziehen (`Fachliche-Doku.md`, `Technische-Doku.md`; Requirements oder ADR, wenn der Task abweicht).
-7. Sichtbare Änderung: `e2e/tests/pr-proof.spec.ts` neu schreiben (siehe `AGENTS.md`, „Beweis im PR“).
-8. State-Datei mit echtem Test-Output und Commit-Hash, dann `status: done`.
-9. Branch pushen, PR mit `gh pr create` öffnen, frischen `reviewer` prüfen lassen. Bei grünem „PR ok“ meldet der Agent den PR als bereit. Du mergst.
-
-```text
-Arbeite die Tasks in docs/05-Tasks/ in der Reihenfolge von depends_on ab. Pro Task: Test rot, Code, Test grün, aufräumen, Doku, State-Datei mit Output, Commit. Halte an, wenn ein Task nicht wie geplant geht.
-```
-
-Mit Sub-Agents (empfohlen): siehe „Sub-Agents“ unten. Eine Session pro Task, dann frisch starten.
+Wie du mit Sub-Agents arbeitest, steht unten unter „Sub-Agents“. Eine Session pro Task, dann frisch starten.
 
 Vier Fallen:
 
@@ -421,7 +431,7 @@ Vier Fallen:
 **Ziel:** Jeder Task geht als PR durch die PR-Pipeline, mit Beweis-Bildern, und ist nach dem Merge live.
 **Ergebnis:** ein PR pro Task mit grünem „PR ok“, Beweis-Kommentar und Review
 
-Die Pipeline und den Render-Dienst gibt es seit dem Walking Skeleton in Schritt 4. Hier geht es darum, wie jeder PR geprüft wird.
+Die Pipeline und den Render-Dienst gibt es seit dem Walking Skeleton in Schritt 6a. Hier geht es darum, wie jeder PR geprüft wird.
 
 Die PR-Pipeline (`.github/workflows/pr.yml`) prüft nur, was der PR berührt:
 
