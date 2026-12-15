@@ -9,6 +9,7 @@ Für alle, die E2E-Tests oder Tests zu Tempo und Gleichzeitigkeit schreiben oder
 - `e2e/playwright.config.ts` hat zwei Projekte: `chromium` für alle Tests und `fps` nur für die Bildrate. Der Block `webServer` ist ein Beispiel für Python; `t00` passt ihn an den Stack an.
 - `E2E_PORT` ist der Port der App im Test, ohne Angabe `8765`. Jeder Worktree hat seinen eigenen; `scripts/worktree.mjs run` setzt ihn. Schreib nie eine feste Adresse in einen Test: `page.goto('/')` reicht.
 - Die Config startet die App immer selbst, aber sie baut das Frontend nicht. Bau es vor jedem lokalen Lauf, sonst testest du den alten Stand. Ist der Port belegt, bricht sie ab, statt einen alten oder fremden Server zu testen.
+- `E2E_TESTS` ist der Ordner mit den Tests, ohne Angabe `e2e/tests/`. Nur der Reviewer setzt ihn, für sein eigenes Skript (siehe „Prüfen“).
 - `e2e/viewports.ts` hat die Größen. Ohne Angabe läuft ein Test auf dem Desktop. Einen Handy-Test startest du so; er geht auch in einem `describe`-Block:
   ```ts
   import { phone } from '../viewports';
@@ -38,28 +39,49 @@ Prüf das Ergebnis selbst im Worktree. Warte nicht auf die Pipeline; ihre Dateie
    node ../scripts/worktree.mjs run -- npx playwright test --project=chromium pr-proof
    ```
    Er löscht die alten Dateien und schreibt neue nach `e2e/proof/`. Das und der Build sind keine Änderung am Projekt, denn Git ignoriert sie.
-2. **Jedes Bild öffnen,** mit deinem Werkzeug für Dateien oder Bilder, nicht nur die Namen auflisten. Vergleich es mit dem Mockup unter `docs/04-Design/mockups/` und mit dem Zielzustand der Task-Datei: Fehlt etwas? Ist etwas abgeschnitten, verdeckt oder falsch ausgerichtet? Stimmen Texte, Farben, Abstände und der Zustand?
+2. **Jedes Bild öffnen,** mit deinem Werkzeug für Dateien oder Bilder, nicht nur die Namen auflisten. Vergleich es mit dem Zielzustand der Task-Datei und mit dem Mockup: Fehlt etwas? Ist etwas abgeschnitten, verdeckt oder falsch ausgerichtet? Stimmen Texte, Farben, Abstände und der Zustand?
+   - Mockups unter `docs/04-Design/mockups/` sind HTML. Das Skript in Punkt 4 macht ein Bild davon, in beiden Größen. Öffne es neben dem Bild der App. Wer nur den Quelltext liest, übersieht Abstände und fehlende Teile.
+   - Ist die Seite länger als der Bildschirm, endet ein fester Hintergrund (`position: fixed`) im Bild vor dem unteren Rand, und eine feste Leiste steht mitten im Bild. Das kommt vom Bild der ganzen Seite und ist kein Befund. Im Zweifel mach ein Bild ohne `fullPage`.
 3. **Den Ablauf prüfen.** Kein Agent spielt `.webm` sicher ab. Nimm darum die Bilder der Schritte. Fehlt ein wichtiger Zustand, mach das Bild in Punkt 4 selbst.
-4. **Die App selbst öffnen, immer,** auch wenn die Bilder schon einen Fehler zeigen: auf Desktop und Handy, und den Ablauf durchgehen, auch mit einer falschen Eingabe. Start sie mit dem Befehl aus „Lokale Befehle“ über `worktree.mjs run` und beende sie danach. Hast du kein Browser-Werkzeug, schreib ein Skript in einen Temp-Ordner außerhalb des Repos und starte es in `e2e/` mit `node ../scripts/worktree.mjs run -- node <temp-ordner>/pruefung.cjs`:
+4. **Die App selbst öffnen, immer,** auch wenn die Bilder schon einen Fehler zeigen: den ganzen Ablauf bis zum letzten Zustand, auf Desktop und Handy, dazu mindestens eine falsche Eingabe. Schreib dafür `pruefung.spec.cjs` in einen neuen Temp-Ordner außerhalb des Repos, nie nach `e2e/tests/`:
    ```js
-   const { chromium } = require(require.resolve('@playwright/test', { paths: [process.cwd()] }));
+   const { pathToFileURL } = require('node:url');
+   const e2e = process.cwd();
+   const { test } = require(require.resolve('@playwright/test', { paths: [e2e] }));
    const sizes = {
      desktop: { viewport: { width: 1920, height: 1080 } },
      phone: { viewport: { width: 414, height: 896 }, isMobile: true, hasTouch: true },
    };
-   (async () => {
-     const browser = await chromium.launch();
-     for (const [name, size] of Object.entries(sizes)) {
-       const page = await browser.newPage(size);
-       await page.goto(`http://127.0.0.1:${process.env.E2E_PORT || 8765}/`);
-       // Ablauf durchgehen, nach jedem Schritt ein Bild. Warte vorher auf den neuen Text, sonst zeigt es den Stand davor:
-       // await page.getByText('Gespeichert').waitFor();
-       await page.screenshot({ path: `${__dirname}/${name}-1.png`, fullPage: true });
-     }
-     await browser.close();
-   })();
+
+   for (const [name, use] of Object.entries(sizes)) {
+     test.describe(name, () => {
+       test.use(use);
+       const bild = (page, titel) => page.screenshot({ path: `${__dirname}/${name}-${titel}.png`, fullPage: true });
+
+       test('Mockups', async ({ page }) => {
+         for (const datei of ['start']) { // alle Mockups, die zur Änderung gehören
+           await page.goto(pathToFileURL(`${e2e}/../docs/04-Design/mockups/${datei}.html`).href);
+           await bild(page, `mockup-${datei}`);
+         }
+       });
+
+       test('Ablauf', async ({ page, request }, testInfo) => {
+         // Testdaten zuerst anlegen, über die API (request), wie die Tests in e2e/tests/. Desktop und Handy laufen
+         // gleichzeitig: Nimm je Größe eigene Daten, z. B. mit testInfo.testId im Namen.
+         await page.goto('/');
+         await bild(page, '1-start');
+         // Jeder Schritt bis zum letzten Zustand, dazu eine falsche Eingabe. Vor jedem Bild auf den neuen Text warten:
+         // await page.getByText('Gespeichert').waitFor();
+       });
+     });
+   }
    ```
-5. **Antworten:** eine Zeile je Bild mit dem, was abweicht, oder „keine Abweichung“. Eine Abweichung, die ein Nutzer sieht, ist ein Befund. Dazu eine Zeile zur App: Größen, Schritte und was du gesehen hast.
+   Starte es in `e2e/`. Playwright startet die App mit den Testwerten aus der Config und beendet sie danach. Du brauchst also keine `.env` und keinen eigenen Server:
+   ```bash
+   E2E_TESTS=<temp-ordner> node ../scripts/worktree.mjs run -- npx playwright test --project=chromium
+   ```
+   In der PowerShell setzt du die Variable vorher: `$env:E2E_TESTS = '<temp-ordner>'`, und löschst sie danach mit `Remove-Item Env:E2E_TESTS`. Öffne dann jedes Bild im Temp-Ordner.
+5. **Antworten:** eine Zeile je Bild mit dem, was abweicht, oder „keine Abweichung“, und dem Mockup-Bild, mit dem du es verglichen hast. Eine Abweichung, die ein Nutzer sieht, ist ein Befund. Dazu eine Zeile zur App: Größen, Schritte und was du gesehen hast.
 
 **Kannst du keine Bilder öffnen,** schreib „Bilder nicht geprüft“ und nenn die Dateien. Gib dann kein „PR ok“: Die Haupt-Session prüft die Bilder oder zeigt sie der Person. Welcher Agent Bilder öffnen kann, steht in [[Arbeiten-mit-Sub-Agents]], „Bilder prüfen“.
 
