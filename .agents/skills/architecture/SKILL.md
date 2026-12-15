@@ -1,0 +1,34 @@
+---
+name: architecture
+description: "Schritt 4 des Workshops: Architektur und Stack per Interview entscheiden; schreibt Architektur.md, ein ADR je Entscheidung und das Glossar. Startet nur, wenn die Person ihn aufruft."
+disable-model-invocation: true
+argument-hint: "[optional: Sprachen oder Frameworks, die du kennst oder lernen willst]"
+---
+
+# Schritt 4: Architektur & Stack
+
+Hinweise der Person (Sprachen, Frameworks) stehen in ihrer Nachricht beim Aufruf. Sie sind optional.
+
+**Vorher prüfen:** `docs/01-Vision/Produktvision.md` und `docs/03-Requirements/Requirements.md` haben `status: approved`, und `git log --grep "Design freigegeben"` findet den Design-Commit. Fehlt etwas, hör auf und verweise auf den Skill `vision`, `requirements` oder `design`.
+
+**Vorher lesen:** `Produktvision.md`, `Requirements.md` mit allen Dateien unter `FR/` und `NFR/`, `docs/04-Design/DESIGN.md`, `docs/00-Start/Workshop-Grenzen.md`, `AGENTS.md` (vor allem „Schritt-Skills“, „Tech Stack“, „Dependency & Supply-Chain Security“, „Sicherheit hinter Render“, „Code-Qualität“), die Schritte 3b („UI-Bibliotheken“) und 4 in `WORKSHOP-ABLAUF.md`, die Vorlagen unter `docs/02-Architektur/` und den Abschnitt „Glossar“ in `docs/06-Knowledge-Base/Fachliche-Doku.md`. Die gemeinsamen Regeln aus „Schritt-Skills“ gelten hier.
+
+Lade dann die Skills `grilling` und `domain-modeling` und führ das Interview nach ihrer Methode. Nimm nicht `grill-with-docs`: Den kann nur die Person starten. Diese Regeln gehen den Skills vor:
+
+1. **Erst die Architektur, dann der Stack.** Klär zuerst ohne Technik-Namen: die Teile und wie sie reden; die API, abgeleitet aus den FR (Methode, Pfad, Eingabe, Antwort, Fehlerfälle; immer `GET /api/health` → `200`); welche Daten gespeichert werden und was bei Neustart oder Deploy verloren gehen darf. Was die Requirements festlegen, fragst du nicht neu. Was du selbst nachsehen kannst (installierte Versionen, Dateien im Repo), fragst du auch nicht.
+2. **Feste Stack-Regeln:** `AGENTS.md`, „Tech Stack“, und die Liste in Schritt 4, ohne Ausnahme. Müssen Daten einen Deploy überleben, brauchen sie eine Datenbank außerhalb des Dateisystems (z. B. Render Postgres Free).
+3. **Genau zwei Stacks vorschlagen,** je mit Backend, Frontend, UI-Bibliothek (Tabelle in Schritt 3b, Theme aus `DESIGN.md`), Datenhaltung und Unit-Tests. Nenn Vor- und Nachteile für diese Requirements und diese Person, dazu deine Empfehlung mit Grund. „Ohne UI-Bibliothek, nur `tokens.css`“ ist erlaubt, wenn das Design kaum Standard-Komponenten braucht. Die Person wählt.
+4. **Pakete prüfen, nicht installieren:** Prüf jedes Paket beider Vorschläge mit Vordix, bevor du es empfiehlst. Schlag nichts mit `do_not_install`, `does_not_exist` oder `vulnerable` vor. Die Versionen aus `use` kommen mit Prüfdatum in den ADR.
+5. **Sicherheit gehört in die Architektur:** Der Abschnitt „Sicherheit“ in `Architektur.md` sagt, an welcher Stelle im Aufbau jede Regel aus „Sicherheit hinter Render“ und jede NFR-S umgesetzt wird. Secrets nennst du nur mit Namen, nie mit Wert.
+6. **Jede echte Entscheidung ist ein eigenes ADR.** Echt heißt: Es gab mindestens eine brauchbare Alternative, und ihr habt abgewogen, z. B. Datenhaltung, Sitzung für den Admin, Ort der Rate-Limit-Zähler. Dann gibt es die Datei `docs/02-Architektur/ADR-00N-<thema>.md`. Was `AGENTS.md` fest vorgibt, braucht keins. `ADR-001-Stack` bleibt der Stack.
+
+**Dateien:**
+- `docs/02-Architektur/Architektur.md`: Gliederung der Vorlage. Der Abschnitt „Entscheidungen“ verlinkt jedes ADR mit einem Satz.
+- `docs/02-Architektur/ADR-001-Stack.md`: die Tabelle mit Versionen, der verworfene Stack mit Grund, die Folgen für `render.yaml`, `.github/workflows/` und `.github/dependabot.yml`.
+- Weitere ADRs: Frontmatter wie `ADR-001` (`type`, `id`, `status`), dann „Kontext“, „Entscheidung“, „Verworfene Alternativen“ mit Grund und „Folgen“. Eine halbe Seite reicht.
+- Glossar: Zeilen „**Begriff:** Bedeutung“ in `docs/06-Knowledge-Base/Fachliche-Doku.md`. Kein `GLOSSARY.md` und kein `docs/adr/`, auch wenn `domain-modeling` das vorgibt.
+- Verweise als Wikilinks auf die Einzeldateien, z. B. `[[NFR-S2-Rate-Limits]]`, `[[ADR-001-Stack]]`.
+
+**Kein Code:** keine Installation, kein Grundgerüst, keine Änderung an `render.yaml`, Workflows, `dependabot.yml` oder `AGENTS.md`. Das macht der Task `t00-walking-skeleton` in Schritt 6a.
+
+**Abschluss:** Eigene Entscheidungen nennen, Ergebnis zeigen, Freigabe abwarten. Dann `Architektur.md` auf `status: approved` und jedes ADR auf `status: accepted` setzen und `docs/02-Architektur/` mit `Fachliche-Doku.md` unter der Meldung „Architektur und Stack“ committen. Nächster Schritt: `task-tree`. Gebaut wird erst danach.

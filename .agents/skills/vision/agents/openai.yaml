@@ -1,0 +1,6 @@
+# Nur für Codex: Der Skill startet nur, wenn die Person $vision tippt.
+interface:
+  display_name: "Schritt 2: Vision"
+  short_description: "Produktvision per Interview klären"
+policy:
+  allow_implicit_invocation: false

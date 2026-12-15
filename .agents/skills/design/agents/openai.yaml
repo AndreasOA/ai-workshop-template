@@ -1,0 +1,6 @@
+# Nur für Codex: Der Skill startet nur, wenn die Person $design tippt.
+interface:
+  display_name: "Schritt 3b: Design"
+  short_description: "Look, Tokens und Mockups festlegen"
+policy:
+  allow_implicit_invocation: false

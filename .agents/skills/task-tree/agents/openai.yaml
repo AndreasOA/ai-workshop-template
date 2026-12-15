@@ -1,0 +1,6 @@
+# Nur für Codex: Der Skill startet nur, wenn die Person $task-tree tippt.
+interface:
+  display_name: "Schritt 5: Task-Baum"
+  short_description: "Epics und vertikale Tasks planen"
+policy:
+  allow_implicit_invocation: false
