@@ -25,7 +25,8 @@ COPY backend/ ./
 COPY --from=frontend /app/frontend/dist /app/frontend/dist
 
 # The files belong to root, the server runs as "app": a break-in cannot change the code.
-RUN useradd --system --no-create-home app
+# Only /app/data is writable, e.g. for a SQLite file. It is empty again after every deploy or restart.
+RUN useradd --system --no-create-home app && install -d -o app -g app /app/data
 USER app
 
 # No secrets here: no ENV or ARG with a value, no COPY of .env. Render passes them when the container starts.

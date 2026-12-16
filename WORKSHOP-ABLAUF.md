@@ -456,7 +456,7 @@ Steht der Stack, fragt dich der Agent, wie Render die App baut und startet. Du e
 Läuft die Sprache auf Render nicht nativ (PHP, Java, .NET), gibt es nur Docker. Der Agent sagt dir das, statt zu fragen.
 
 Für beide gilt: Entwickeln und testen läuft direkt auf dem Laptop und in der Pipeline, ohne Container. Node und die Sprache des Backends brauchst du also immer.
-Das Beispiel `Dockerfile.example` mit `.dockerignore.example` ist für ein Node-Frontend und ein Python-Backend geschrieben. Unter diesem Namen tut es nichts. Das Walking Skeleton (`t00`) schaltet es frei und passt es an, oder löscht es.
+Das Beispiel `Dockerfile.example` mit `.dockerignore.example` ist für ein Node-Frontend und ein Python-Backend geschrieben. Unter diesem Namen baut es niemand. Das Walking Skeleton (`t00`) schaltet es frei und passt es an, oder löscht es.
 
 Das Glossar ist der Abschnitt „Glossar“ in `docs/06-Knowledge-Base/Fachliche-Doku.md`. Nach deiner Freigabe bekommen die ADRs `status: accepted`.
 

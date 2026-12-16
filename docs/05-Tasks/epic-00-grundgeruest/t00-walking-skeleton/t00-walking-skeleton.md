@@ -60,13 +60,14 @@ Die Regeln und der Grund stehen in [[Sicherheit-hinter-Render]], „Jede Antwort
 
 ### Nativ oder Docker
 Die Antwort steht in [[ADR-001-Stack]], Zeile „Betrieb“.
-- **Nativ:** `Dockerfile.example`, `.dockerignore.example`, der Block `docker` in `dependabot.yml` und die Zeile „Image bauen und starten“ in `AGENTS.md` sind gelöscht.
+- **Nativ:** `Dockerfile.example`, `.dockerignore.example`, der Block `docker` in `dependabot.yml` und die Zeile „Image bauen und starten“ in `AGENTS.md` sind gelöscht, dazu die Zeile zum Beispiel in `README.md`.
 - **Docker:**
-  - `Dockerfile.example` heißt `Dockerfile`, `.dockerignore.example` heißt `.dockerignore`, beide im Wurzelordner. Die Kopfkommentare beschreiben das Projekt, nicht mehr das Beispiel. Damit baut und prüft `main.yml` das Image bei jedem Lauf.
+  - `Dockerfile.example` heißt `Dockerfile`, `.dockerignore.example` heißt `.dockerignore`, beide im Wurzelordner. Die Kopfkommentare beschreiben das Projekt, nicht mehr das Beispiel. Die Zeile in `README.md` nennt die neuen Namen. Damit baut und prüft `main.yml` das Image bei jedem Lauf.
   - Das `Dockerfile` passt zum Stack und behält seine Regeln: mehrere Stufen, das Backend liefert das gebaute Frontend aus, ein Nutzer ohne Root-Rechte, genau ein Prozess, Port aus `$PORT`, feste Versionen mit Digest, kein Secret im Image. Render reicht jede Umgebungsvariable auch als Build-Argument weiter: Schreib darum nie ein `ARG` mit dem Namen eines Secrets.
+  - Schreibt die App laut ADR in eine Datei (z. B. SQLite), liegt sie im Container unter `/app/data`, dem einzigen Ordner, in den der Nutzer schreiben darf. Den Pfad bekommt die App aus einer Umgebungsvariable, im `Dockerfile` per `ENV` gesetzt. Sonst löschst du den Ordner aus dem `Dockerfile`.
   - In `render.yaml` steht `runtime: docker`. `buildCommand`, `startCommand` und die Variablen für Sprachversionen (`PYTHON_VERSION`, `NODE_VERSION`) sind gelöscht, denn das regelt das `Dockerfile`.
   - In `dependabot.yml` ist der Block `docker` aktiv.
-  - „Lokale Befehle“ in `AGENTS.md` nennt Bauen und Starten: `docker build -t <projektordner> .` und `docker run --rm -e PORT=10000 -p 127.0.0.1:10000:10000 <projektordner>`, dazu je Variable, die die App zum Start braucht, ein `-e` mit einem Testwert.
+  - „Lokale Befehle“ in `AGENTS.md` nennt Bauen und Starten: `docker build -t <projektordner> .` und `docker run --rm -e PORT=10000 -p 127.0.0.1:10000:10000 <projektordner>` (Name in Kleinbuchstaben), dazu je Variable, die die App zum Start braucht, ein `-e` mit einem Testwert.
 
 ### Doku
 - „Lokale Befehle“ in `AGENTS.md` sind ausgefüllt. [[Technische-Doku]] beschreibt Aufbau, Befehle und Deploy und nennt den Ort der Favicon-Kopie.
@@ -84,7 +85,7 @@ Die Antwort steht in [[ADR-001-Stack]], Zeile „Betrieb“.
 - [ ] `cd e2e && npx playwright test --project=chromium` grün, auch mit einem anderen `E2E_PORT` und einmal mit `CI=1` ([[Test-Regeln]], „Welcher Browser“). Ein Test prüft, dass die Startseite keinen Fehler in die Konsole schreibt.
 - [ ] Nur bei Docker, mit dem lokal gebauten Image, denn die PR-Pipeline baut es nicht:
   - Der Container startet mit einem anderen `PORT`, z. B. `12345`. `/api/health` antwortet `200`, `/` liefert die Seite.
-  - `docker exec <container> id -u` ist nicht `0`.
+  - `docker exec <container> id -u` ist nicht `0`. Gibt es `/app/data`, klappt `docker exec <container> touch /app/data/test`.
   - Trivy findet im Image nichts mit `HIGH` oder `CRITICAL`, mit dem Befehl und `TRIVY_IMAGE` aus `main.yml`. Sonst stoppt der erste Lauf auf `main`.
 - [ ] Jedes Lockfile mit Vordix geprüft, kein offener Befund (Befehl in `AGENTS.md`). Kein Workflow installiert ein Paket ohne feste Version.
 - [ ] „PR ok“ grün. Im Pipeline-Lauf sind Backend, Frontend und E2E gelaufen, nicht übersprungen.
