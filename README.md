@@ -23,8 +23,9 @@ Dann folge [`WORKSHOP-ABLAUF.md`](WORKSHOP-ABLAUF.md): der Leitfaden mit allen S
 | `scripts/worktree.mjs` | Bereitet je Task einen Git-Worktree vor, damit zwei Tasks parallel laufen (Regeln in `docs/00-Start/Arbeiten-mit-Sub-Agents.md`) |
 | `.github/workflows/pr.yml` | PR-Pipeline: nur betroffene Tests, Gitleaks, Trivy bei neuen Paketen |
 | `.github/workflows/main.yml` | Nach dem Merge: volle Suite, Gitleaks, Trivy; erst dann deployt Render |
-| `.github/dependabot.yml` | Hält die gepinnten Actions aktuell, mit 3 Tagen Wartezeit; Blöcke für pip und npm schaltest du im Walking Skeleton (`t00`) frei |
+| `.github/dependabot.yml` | Hält die gepinnten Actions aktuell, mit 3 Tagen Wartezeit; Blöcke für pip, npm und Docker schaltest du im Walking Skeleton (`t00`) frei |
 | `e2e/` | Start für Playwright: `playwright.config.ts`, Bildschirmgrößen und der Rahmen für den Beweis-Test (`proof-test.ts`). Die Tests kommen mit dem Walking Skeleton |
 | `.prettierrc`, `.prettierignore` | Ein Format für `frontend/` und `e2e/` |
 | `.env.example` | Namen der Secrets für lokal, nie Werte; die Werte kommen auf Render ins Dashboard |
+| `Dockerfile.example`, `.dockerignore.example` | Beispiel für den Betrieb mit Docker, ohne Wirkung, bis du Docker wählst (Schritt 4, „Nativ oder Docker?“) |
 | `render.yaml` | Hosting auf Render, Deploy nach grüner CI (Beispiel, das Walking Skeleton passt es an deinen Stack an) |

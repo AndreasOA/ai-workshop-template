@@ -199,7 +199,7 @@ Die Workflows der Vorlage nutzen Node 26 und Python 3.15. Unter Windows heißt d
 - **Node fehlt oder ist zu alt:** über `nvm` ([Anleitung](https://github.com/nvm-sh/nvm#git-install), Abschnitt „Git Install“), unter Windows `winget install CoreyButler.NVMforWindows`. Dann `nvm install 26` und `nvm use 26`. Starte danach ein neues Terminal und den Agenten neu, sonst findet er Node nicht.
 - **Python** kommt in 6a über `uv` (`brew install uv`, `winget install astral-sh.uv` oder `pipx install uv`), falls dein Stack es braucht. Das Python des Systems bleibt, wie es ist.
 - **`uv` ist alt:** Dann kennt es neue Python-Versionen nicht. Frag Vordix nach der Version und nimm `uv self update <version>`. Kam `uv` über einen Paketmanager, aktualisierst du es dort, z. B. `brew upgrade uv`.
-- **Docker** ist kein Muss. Du brauchst es nur für ein `Dockerfile` oder eine lokale Datenbank im Container. Meldet `docker info` „Cannot connect“, ist es installiert, aber nicht gestartet.
+- **Docker** ist kein Muss. Du brauchst es nur, wenn du in Schritt 4 Docker wählst („Nativ oder Docker?“) oder Postgres lokal laufen soll. Meldet `docker info` „Cannot connect“, ist es installiert, aber nicht gestartet.
 
 **B · Vordix eintragen.** Den Befehl für deinen Agenten zeigt die Tabelle. Die Adresse ist immer `https://security.vordix.ai/mcp`. Von Hand: Beende vorher den Agenten.
 
@@ -434,7 +434,7 @@ Für einen Tag reicht eine Bibliothek. Zwei mischen heißt doppelte Styles und d
 Erst die Architektur, dann der Stack. Die Stack-Regeln:
 - Frontend: alles, was zu HTML, CSS und JS baut (React, Vue, Svelte, schlichtes HTML). Das Backend liefert die gebauten Dateien aus.
 - UI-Bibliothek: passend zum Framework (siehe Schritt 3b, „UI-Bibliotheken“). Sie übernimmt die Tokens aus `DESIGN.md` als Theme.
-- Backend: direkt auf Render Node.js oder Bun, Python, Ruby, Go, Rust, Elixir. PHP, Java, .NET per `Dockerfile`.
+- Backend: direkt auf Render Node.js oder Bun, Python, Ruby, Go, Rust, Elixir. PHP, Java, .NET nur mit Docker.
 - E2E-Tests immer mit Playwright (TypeScript) unter `e2e/`.
 - Ein einziger Render-Dienst liefert das gebaute Frontend selbst aus: keine zweite URL, keine CORS-Probleme.
 - AI-freundlich: starke Typen, wenig Magie, schnelle Tests.
@@ -445,6 +445,19 @@ Erst die Architektur, dann der Stack. Die Stack-Regeln:
 
 Kennst du eine Sprache oder willst eine lernen, schreib sie dahinter. Der Agent schlägt zwei Stacks vor, du wählst einen.
 Jede echte Entscheidung, bei der ihr Alternativen abgewogen habt, wird ein eigenes ADR, z. B. wo die Daten liegen. `Architektur.md` verlinkt sie alle. So kann ein Task genau die Entscheidung verlinken, die er umsetzt.
+
+#### Nativ oder Docker?
+
+Steht der Stack, fragt dich der Agent, wie Render die App baut und startet. Du entscheidest, die Antwort steht in `ADR-001-Stack.md`.
+
+- **Nativ (Empfehlung):** Render installiert Sprache und Pakete selbst, du brauchst kein Docker und pflegst kein Image.
+- **Docker:** Du legst im `Dockerfile` genau fest, was läuft, und nimmst das Image später zu jedem anderen Hoster mit; dafür hältst du das Basis-Image aktuell und brauchst Docker auf dem Laptop.
+
+Läuft die Sprache auf Render nicht nativ (PHP, Java, .NET), gibt es nur Docker. Der Agent sagt dir das, statt zu fragen.
+
+Für beide gilt: Entwickeln und testen läuft direkt auf dem Laptop und in der Pipeline, ohne Container. Node und die Sprache des Backends brauchst du also immer.
+Das Beispiel `Dockerfile.example` mit `.dockerignore.example` ist für ein Node-Frontend und ein Python-Backend geschrieben. Unter diesem Namen baut es niemand. Das Walking Skeleton (`t00`) schaltet es frei und passt es an, oder löscht es.
+
 Das Glossar ist der Abschnitt „Glossar“ in `docs/06-Knowledge-Base/Fachliche-Doku.md`. Nach deiner Freigabe bekommen die ADRs `status: accepted`.
 
 **Fertig, wenn:** `Architektur.md` ausgefüllt ist, jedes ADR `status: accepted` hat und das Glossar steht. Commit „Architektur und Stack“ und push. Der Agent fragt dich vor dem Push.

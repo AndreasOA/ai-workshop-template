@@ -41,3 +41,21 @@ updates:
   #   groups:
   #     frontend:
   #       patterns: ["*"]
+
+  # Base images in the Dockerfile, only if ADR-001-Stack.md says Docker
+  # - package-ecosystem: docker
+  #   directory: /
+  #   schedule:
+  #     interval: monthly
+  #   cooldown:
+  #     default-days: 3
+  #   # Only fixes inside the same language version: the PR checks do not build the image, and the workflows use this
+  #   # version too. A new one comes in its own PR, together with .github/workflows.
+  #   ignore:
+  #     - dependency-name: python
+  #       update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  #     - dependency-name: node
+  #       update-types: ["version-update:semver-major"]
+  #   groups:
+  #     images:
+  #       patterns: ["*"]

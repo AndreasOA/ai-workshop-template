@@ -282,7 +282,7 @@ Eine Spalte umbenennen oder löschen bricht die laufende alte Version. Deshalb i
 **Zum Start:** auf Render bleiben, bis Kosten oder Grenzen drücken. Ein eigener Server (virtuell oder dediziert) lohnt sich ab mehreren Diensten oder wenn die Kosten zählen, kostet aber Betriebszeit.
 
 **Regeln**
-- Ein `Dockerfile` im Repo hält alle Wege offen.
+- Ein `Dockerfile` im Repo hält alle Wege offen. Ein Beispiel liegt in der Vorlage: `Dockerfile.example`.
 - Für Nutzer in der EU eine EU-Region wählen.
 - Eigener Server (virtuell oder dediziert): SSH nur mit Schlüssel, automatische Sicherheits-Updates (`unattended-upgrades`), Firewall nur für 80, 443 und SSH, Backups des Servers.
 - Der Deploy läuft weiter über die Main-Pipeline, nicht per Hand.
