@@ -1,7 +1,7 @@
 # Render Blueprint: ein Web Service für Frontend und Backend.
 # Beispiel für ein Python-Backend mit Node-Frontend. Das Walking Skeleton (Task t00-walking-skeleton)
 # passt runtime, buildCommand und startCommand an den Stack aus docs/02-Architektur/ADR-001-Stack.md an.
-# Native runtimes: node, python, ruby, go, rust, elixir; sonst docker (mit Dockerfile).
+# Native runtimes: node, python, ruby, go, rust, elixir; sonst docker. Nativ oder Docker steht im ADR; was dann hier steht, sagt t00.
 services:
   - type: web
     # The person chooses the name; it becomes part of the URL. After the Blueprint exists, never change it:

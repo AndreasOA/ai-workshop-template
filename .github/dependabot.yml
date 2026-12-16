@@ -41,3 +41,14 @@ updates:
   #   groups:
   #     frontend:
   #       patterns: ["*"]
+
+  # Base images in the Dockerfile, only if ADR-001-Stack.md says Docker
+  # - package-ecosystem: docker
+  #   directory: /
+  #   schedule:
+  #     interval: monthly
+  #   cooldown:
+  #     default-days: 3
+  #   groups:
+  #     images:
+  #       patterns: ["*"]

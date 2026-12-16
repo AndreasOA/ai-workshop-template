@@ -1,0 +1,19 @@
+# Belongs to Dockerfile.example. Task t00-walking-skeleton renames it to .dockerignore, or deletes it.
+# Everything stays out of the build except the two app folders: no .env, no .git, no docs.
+# Does the frontend import docs/04-Design/tokens.css from its place instead of a copy? Then add
+# "!docs/04-Design/tokens.css" here and a COPY line for it in stage 1 of the Dockerfile.
+*
+!backend
+!frontend
+
+# Inside the app folders: secrets, tests and everything the build makes itself.
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/*.db
+**/*.log
+backend/tests
+backend/requirements-dev.*

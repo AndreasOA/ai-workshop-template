@@ -61,7 +61,7 @@ Gemeinsame Regeln für die fünf ab Schritt 2:
 - **Frontend:** web-basiert, baut zu HTML, CSS und JS. Semantisches HTML (Labels und Rollen für Playwright).
 - **Design:** `docs/04-Design/DESIGN.md` ist verbindlich. Das Frontend nutzt nur die Tokens aus `docs/04-Design/tokens.css`, direkt oder als Theme der UI-Bibliothek aus `ADR-001-Stack.md` (keine eigenen Farben, Größen oder Abstände), und folgt den Mockups. Weicht ein Screen ab, ändere zuerst `DESIGN.md` und das Mockup.
 - **Größen:** Desktop 1920 × 1080, Handy 414 × 896, für Mockups, Tests und Beweis-Bilder. Was ohne Scrollen sichtbar sein muss, prüfst du auf der Seitenfläche 1920 × 950, denn Tabs, Adressleiste und Taskleiste brauchen den Rest. Welches Gerät zuerst kommt, sagt die Vision.
-- **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere per `Dockerfile`.
+- **Backend:** eine Sprache, die Render ausführt: nativ Node.js oder Bun, Python, Ruby, Go, Rust, Elixir; alles andere nur mit Docker. **Nativ oder Docker** wählt die Person in Schritt 4, es steht in `ADR-001-Stack.md`. Vorher bleibt `Dockerfile.example`, wie es ist.
 - **E2E-Tests:** immer Playwright (TypeScript) unter `e2e/`, nur in Chromium. `e2e/playwright.config.ts`, `e2e/viewports.ts` und `e2e/proof-test.ts` (Beweis-Test) liegen schon da: Port aus `E2E_PORT`, Projekt `chromium`, Desktop als Vorgabe, `phone` für Handy-Ansichten. In CI nimmt die Config das vorinstallierte Google Chrome. Das Projekt `fps` misst die Bildrate und läuft nur lokal.
 - **Hosting:** ein einziger Render Web Service (`render.yaml`). Das Backend liefert das gebaute Frontend selbst aus.
 - **Repo-Aufbau:** `backend/`, `frontend/`, `e2e/`. Die Workflows unter `.github/workflows/` sind als Beispiel für Python und Node geschrieben. Passe Pfade und Befehle im Walking Skeleton (`t00`) an den Stack an, damit kein Test-Job still übersprungen wird. Schalte dabei in `.github/dependabot.yml` die Blöcke für die Paketmanager des Stacks frei.
@@ -163,4 +163,5 @@ Trag die Befehle im Walking Skeleton (`t00`) ein, passend zum Stack aus `ADR-001
 - Backend testen: `…`
 - Frontend starten: `…`
 - Frontend bauen & prüfen: `…`
+- Image bauen und starten (nur bei Docker): `…`
 - E2E testen: `cd e2e && npx playwright test --project=chromium`

@@ -26,7 +26,7 @@ Bezug: [[NFR-S1-Security-Header]] (AC-S1) · [[NFR-S3-Eingaben]] (AC-S5) · [[Ar
 
 ## 1. Ist-Zustand
 - Stack, Design und Task-Baum sind freigegeben. Es gibt noch keinen App-Code. In `backend/`, `frontend/` und `e2e/` liegen nur die Manifeste und Lockfiles, die die Haupt-Session auf dem Branch dieses Tasks committet hat (siehe Ansatz, Schritt 1). Aus der Vorlage kommen `e2e/playwright.config.ts`, `e2e/viewports.ts`, `e2e/proof-test.ts`, `.prettierrc`, `.prettierignore` und `docs/04-Design/favicon.svg`.
-- `.github/workflows/`, `.github/dependabot.yml` und `render.yaml` sind noch das Beispiel der Vorlage (Python und Node). Auf `main` werden die Test-Jobs darum übersprungen.
+- `.github/workflows/`, `.github/dependabot.yml` und `render.yaml` sind noch das Beispiel der Vorlage (Python und Node), ebenso `Dockerfile.example` und `.dockerignore.example`. Auf `main` werden die Test-Jobs darum übersprungen.
 
 ## 2. Zielzustand
 
@@ -54,9 +54,19 @@ Die Regeln und der Grund stehen in [[Sicherheit-hinter-Render]], „Jede Antwort
 
 ### Render
 - `name` in `render.yaml` ist der Name, den die Person gewählt hat. Den Grund nennt `WORKSHOP-ABLAUF.md`, „Live auf Render“.
-- `render.yaml` passt zum Stack: `runtime`, `buildCommand`, `startCommand` und Versionen. Der Healthcheck zeigt auf `/api/health`, der Server läuft mit genau einem Prozess und ohne Proxy-Header.
+- `render.yaml` passt zum Stack: `runtime`, `buildCommand`, `startCommand` und Versionen (bei Docker siehe unten). Der Healthcheck zeigt auf `/api/health`, der Server läuft mit genau einem Prozess und ohne Proxy-Header.
 - Nennt [[ADR-001-Stack]] Render Postgres, sind `DATABASE_URL` und `databases` in `render.yaml` schon jetzt aktiv, mit `ipAllowList: []`, auch wenn noch nichts die Datenbank nutzt. Sonst sind beide Beispiele gelöscht.
 - Alle Namen aus `envVars`, deren Wert die Person einträgt, stehen auch in `.env.example`. Was das Produkt nicht braucht (z. B. `ADMIN_PIN_HASH` ohne Admin-Bereich), ist in beiden Dateien gelöscht. `RENDER_DEPLOY_HOOK_URL` bleibt in `.env.example`.
+
+### Nativ oder Docker
+Die Antwort steht in [[ADR-001-Stack]], Zeile „Betrieb“.
+- **Nativ:** `Dockerfile.example`, `.dockerignore.example`, der Block `docker` in `dependabot.yml` und die Zeile „Image bauen und starten“ in `AGENTS.md` sind gelöscht.
+- **Docker:**
+  - `Dockerfile.example` heißt `Dockerfile`, `.dockerignore.example` heißt `.dockerignore`, beide im Wurzelordner. Die Kopfkommentare beschreiben das Projekt, nicht mehr das Beispiel. Damit baut und prüft `main.yml` das Image bei jedem Lauf.
+  - Das `Dockerfile` passt zum Stack und behält seine Regeln: mehrere Stufen, das Backend liefert das gebaute Frontend aus, ein Nutzer ohne Root-Rechte, genau ein Prozess, Port aus `$PORT`, feste Versionen mit Digest, kein Secret im Image. Render reicht jede Umgebungsvariable auch als Build-Argument weiter: Schreib darum nie ein `ARG` mit dem Namen eines Secrets.
+  - In `render.yaml` steht `runtime: docker`. `buildCommand`, `startCommand` und die Variablen für Sprachversionen (`PYTHON_VERSION`, `NODE_VERSION`) sind gelöscht, denn das regelt das `Dockerfile`.
+  - In `dependabot.yml` ist der Block `docker` aktiv.
+  - „Lokale Befehle“ in `AGENTS.md` nennt Bauen und Starten: `docker build -t <projektordner> .` und `docker run --rm -e PORT=10000 -p 127.0.0.1:10000:10000 <projektordner>`, dazu je Variable, die die App zum Start braucht, ein `-e` mit einem Testwert.
 
 ### Doku
 - „Lokale Befehle“ in `AGENTS.md` sind ausgefüllt. [[Technische-Doku]] beschreibt Aufbau, Befehle und Deploy und nennt den Ort der Favicon-Kopie.
@@ -72,6 +82,10 @@ Die Regeln und der Grund stehen in [[Sicherheit-hinter-Render]], „Jede Antwort
 - [ ] Hat `render.yaml` einen Block `databases`, steht dort `ipAllowList: []`.
 - [ ] Linter, Formatter, Typprüfung und Build grün, mit den Befehlen aus „Lokale Befehle“.
 - [ ] `cd e2e && npx playwright test --project=chromium` grün, auch mit einem anderen `E2E_PORT` und einmal mit `CI=1` ([[Test-Regeln]], „Welcher Browser“). Ein Test prüft, dass die Startseite keinen Fehler in die Konsole schreibt.
+- [ ] Nur bei Docker, mit dem lokal gebauten Image, denn die PR-Pipeline baut es nicht:
+  - Der Container startet mit einem anderen `PORT`, z. B. `12345`. `/api/health` antwortet `200`, `/` liefert die Seite.
+  - `docker exec <container> id -u` ist nicht `0`.
+  - Trivy findet im Image nichts mit `HIGH` oder `CRITICAL`, mit dem Befehl und `TRIVY_IMAGE` aus `main.yml`. Sonst stoppt der erste Lauf auf `main`.
 - [ ] Jedes Lockfile mit Vordix geprüft, kein offener Befund (Befehl in `AGENTS.md`). Kein Workflow installiert ein Paket ohne feste Version.
 - [ ] „PR ok“ grün. Im Pipeline-Lauf sind Backend, Frontend und E2E gelaufen, nicht übersprungen.
 
@@ -80,11 +94,11 @@ Die Regeln und der Grund stehen in [[Sicherheit-hinter-Render]], „Jede Antwort
 - [ ] `<URL>/api/health` antwortet `200`. Die Live-URL kommt im nächsten PR in [[Technische-Doku]], nie per Push auf `main`.
 
 ## 4. Ansatz
-1. **Haupt-Session, vor dem Start des Sub-Agenten:** Die Person nach dem Namen für den Render-Dienst fragen und ihn dem Sub-Agenten mitgeben. Branch `t00-walking-skeleton` vom aktuellen `main` anlegen, Werkzeuge und Pakete des Stacks mit Vordix prüfen und installieren, auch Linter und Test-Werkzeuge, in `e2e/` `@playwright/test` (ab 1.64) und `@axe-core/playwright`. Alle Versionen festnageln und jedes Lockfile prüfen (`AGENTS.md`, „Alles festnageln“), dann Manifeste und Lockfiles committen. Danach in `e2e/` `npx playwright install chromium`: Jede Playwright-Version braucht ihren eigenen Browser, und der aus Schritt 1.8 in `WORKSHOP-ABLAUF.md` passt nur zur selben Version. Passt er, lädt der Befehl nichts. Fehlen unter Linux Systempakete, gibt die Person `npx playwright install --with-deps chromium` selbst ein (`sudo`). Gate `packages_checked` in der State-Datei abhaken.
+1. **Haupt-Session, vor dem Start des Sub-Agenten:** Die Person nach dem Namen für den Render-Dienst fragen und ihn dem Sub-Agenten mitgeben. Branch `t00-walking-skeleton` vom aktuellen `main` anlegen, Werkzeuge und Pakete des Stacks mit Vordix prüfen und installieren, auch Linter und Test-Werkzeuge, in `e2e/` `@playwright/test` (ab 1.64) und `@axe-core/playwright`. Alle Versionen festnageln und jedes Lockfile prüfen (`AGENTS.md`, „Alles festnageln“), dann Manifeste und Lockfiles committen. Danach in `e2e/` `npx playwright install chromium`: Jede Playwright-Version braucht ihren eigenen Browser, und der aus Schritt 1.8 in `WORKSHOP-ABLAUF.md` passt nur zur selben Version. Passt er, lädt der Befehl nichts. Fehlen unter Linux Systempakete, gibt die Person `npx playwright install --with-deps chromium` selbst ein (`sudo`). Bei Docker: `docker info` muss antworten, sonst startet oder installiert die Person es. Nimm je Basis-Image die Sprachversion der Workflows und einen Tag, der mindestens 3 Tage alt ist, und trag Tag und Digest im `Dockerfile` ein (`docker buildx imagetools inspect <image>:<tag>`). Vordix prüft keine fertigen Images, das macht Trivy (Verifikation). Gate `packages_checked` in der State-Datei abhaken.
 2. **Ab hier der `implementer`:** Tests zuerst schreiben (RED): Health, Startseite, Security-Header, Body-Grenze, Fehlerantworten.
 3. Minimal implementieren bis grün (GREEN), dann aufräumen (REFACTOR).
 4. Linter, Typen und Playwright einrichten.
-5. Workflows, `dependabot.yml`, `render.yaml` und `.env.example` anpassen.
+5. Workflows, `dependabot.yml`, `render.yaml` und `.env.example` anpassen, dazu „Nativ oder Docker“ umsetzen.
 6. Doku nachziehen: „Lokale Befehle“ und [[Technische-Doku]].
 7. Code committen. Dann Verifikations-Output und Commit-Hash in `t00-walking-skeleton-state.md` festhalten, Gates abhaken, `status: done` setzen und das committen. `pr_ok` bleibt offen: Das zeigt der PR.
 8. Pushen und PR öffnen.
